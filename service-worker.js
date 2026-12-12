@@ -1,0 +1,161 @@
+
+/* ========================================
+   STUDYHUB EGYPT
+   SERVICE WORKER
+   OFFLINE CACHE SYSTEM
+======================================== */
+
+const CACHE_VERSION = "studyhub-v4";
+
+const APP_FILES = [
+    "./",
+    "./index.html",
+    "./index.css",
+    "./index.js",
+    "./auth.css",
+    "./auth.js",
+    "./dashboard.css",
+    "./dashboard.html",
+    "./dashboard.js",
+    "./database.js",
+    "./education.js",
+    "./offline.html",
+    "./offline.js",
+    "./manifest.json",
+    "./login.html",
+    "./register.html",
+    "./subjects.html",
+    "./materials.html",
+    "./quizzes.html",
+    "./profile.html",
+    "./profile.js"
+];
+
+// Install and cache local files
+self.addEventListener("install", event => {
+
+    event.waitUntil(
+
+        caches.open(CACHE_VERSION)
+            .then(cache => cache.addAll(APP_FILES))
+            .then(() => self.skipWaiting())
+
+    );
+
+});
+
+// Remove old caches
+self.addEventListener("activate", event => {
+
+    event.waitUntil(
+
+        caches.keys()
+            .then(cacheNames => {
+
+                return Promise.all(
+
+                    cacheNames
+                        .filter(name => name.startsWith("studyhub-") && name !== CACHE_VERSION)
+                        .map(name => caches.delete(name))
+
+                );
+
+            })
+            .then(() => self.clients.claim())
+
+    );
+
+});
+
+// Handle requests
+self.addEventListener("fetch", event => {
+
+    const request = event.request;
+
+    // Only handle GET requests
+    if (request.method !== "GET") return;
+
+    const url = new URL(request.url);
+
+    // Never cache external websites
+    if (url.origin !== self.location.origin) return;
+
+    // Navigation requests
+    if (request.mode === "navigate") {
+
+        event.respondWith(
+
+            fetch(request)
+                .then(response => {
+
+                    if (response && response.ok) {
+
+                        const copy = response.clone();
+
+                        caches.open(CACHE_VERSION).then(cache => {
+                            cache.put(request, copy);
+                        });
+
+                    }
+
+                    return response;
+
+                })
+                .catch(async () => {
+
+                    const cachedPage = await caches.match(request, {
+                        ignoreSearch: true
+                    });
+
+                    if (cachedPage) return cachedPage;
+
+                    const fallback = await caches.match("./offline.html");
+
+                    return fallback || Response.error();
+
+                })
+
+        );
+
+        return;
+
+    }
+
+    // Local CSS, JavaScript, images and other assets
+    event.respondWith(
+
+        caches.match(request)
+            .then(cachedResponse => {
+
+                if (cachedResponse) return cachedResponse;
+
+                return fetch(request).then(response => {
+
+                    if (!response || !response.ok) {
+                        return response;
+                    }
+
+                    const copy = response.clone();
+
+                    caches.open(CACHE_VERSION).then(cache => {
+                        cache.put(request, copy);
+                    });
+
+                    return response;
+
+                });
+
+            })
+
+    );
+
+});
+
+// Allow the application to request an update
+self.addEventListener("message", event => {
+
+    if (event.data === "SKIP_WAITING") {
+        self.skipWaiting();
+    }
+
+});

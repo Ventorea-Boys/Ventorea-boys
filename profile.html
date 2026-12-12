@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f24">
+
+    <title>الملف الشخصي | StudyHub Egypt</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .profile-card {
+            padding: 28px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #3478f6;
+            color: white;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .profile-summary {
+            text-align: center;
+        }
+
+        .profile-summary h2 {
+            margin: 0 0 8px;
+        }
+
+        .profile-summary p {
+            color: #aab8d0;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 18px;
+        }
+
+        .profile-field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .profile-field label {
+            color: #aab8d0;
+            font-size: 14px;
+        }
+
+        .profile-field input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            background: #111c35;
+            color: white;
+            font-size: 15px;
+        }
+
+        .profile-field input:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .profile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .profile-stat {
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .profile-stat strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        .profile-stat span {
+            color: #aab8d0;
+            font-size: 13px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .danger-button {
+            background: #a83242;
+        }
+
+        .danger-button:hover {
+            background: #c43c4e;
+        }
+
+        @media (max-width: 800px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar" id="sidebar">
+
+            <a href="index.html" class="sidebar-brand">
+                <span class="sidebar-logo">S</span>
+                <span>StudyHub Egypt</span>
+            </a>
+
+            <div class="sidebar-section">
+                <p class="sidebar-section-title">القائمة الرئيسية</p>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard.html">لوحة التحكم</a>
+                    <a href="subjects.html">المواد الدراسية</a>
+                    <a href="materials.html">المواد التعليمية</a>
+                    <a href="quizzes.html">الاختبارات</a>
+                    <a href="profile.html" class="active">الملف الشخصي</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <button class="dashboard-button" id="logoutButton">
+                    تسجيل الخروج
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- Main -->
+        <main class="dashboard-main">
+
+            <header class="dashboard-topbar">
+
+                <div class="topbar-left">
+                    <button
+                        class="mobile-menu-button"
+                        id="menuButton"
+                        aria-label="افتح القائمة"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+
+                    <h1 class="topbar-title">الملف الشخصي</h1>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="topbar-icon" id="connectionIcon">●</span>
+                    <div class="user-avatar" id="topAvatar">ط</div>
+                </div>
+
+            </header>
+
+            <section class="dashboard-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>إعدادات حسابك</h2>
+                        <p>راجع معلومات حسابك وتقدمك الدراسي.</p>
+                    </div>
+                </div>
+
+                <div class="profile-layout">
+
+                    <!-- Account Summary -->
+                    <section class="profile-card profile-summary">
+
+                        <div class="profile-avatar" id="profileAvatar">ط</div>
+
+                        <h2 id="profileDisplayName">الطالب</h2>
+
+                        <p id="profileEmail">student@example.com</p>
+
+                        <div class="profile-stats">
+
+                            <div class="profile-stat">
+                                <strong id="subjectsStat">0</strong>
+                                <span>المواد الدراسية</span>
+                            </div>
+
+                            <div class="profile-stat">
+                                <strong id="lessonsStat">0</strong>
+                                <span>الدروس المكتملة</span>
+                            </div>
+
+                            <div class="profile-stat">
+                                <strong id="quizzesStat">0</strong>
+                                <span>الاختبارات</span>
+                            </div>
+
+                            <div class="profile-stat">
+                                <strong id="progressStat">0%</strong>
+                                <span>التقدم الدراسي</span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Account Details -->
+                    <section class="profile-card">
+
+                        <h2>معلومات الحساب</h2>
+
+                        <form id="profileForm" class="profile-details">
+
+                            <div class="profile-field">
+                                <label for="displayName">الاسم</label>
+
+                                <input
+                                    type="text"
+                                    id="displayName"
+                                    maxlength="50"
+                                    autocomplete="name"
+                                    required
+                                >
+                            </div>
+
+                            <div class="profile-field">
+                                <label for="accountEmail">البريد الإلكتروني</label>
+
+                                <input
+                                    type="email"
+                                    id="accountEmail"
+                                    disabled
+                                >
+                            </div>
+
+                            <div class="profile-field">
+                                <label for="accountCreated">تاريخ إنشاء الحساب</label>
+
+                                <input
+                                    type="text"
+                                    id="accountCreated"
+                                    disabled
+                                >
+                            </div>
+
+                            <div class="profile-actions">
+
+                                <button
+                                    type="submit"
+                                    class="dashboard-button"
+                                    id="saveProfileButton"
+                                >
+                                    حفظ التغييرات
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="dashboard-button danger-button"
+                                    id="logoutProfileButton"
+                                >
+                                    تسجيل الخروج
+                                </button>
+
+                            </div>
+
+                            <p
+                                id="profileMessage"
+                                class="auth-message"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+
+                        </form>
+
+                    </section>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="database.js"></script>
+    <script src="education.js"></script>
+    <script src="profile.js"></script>
+
+</body>
+</html>

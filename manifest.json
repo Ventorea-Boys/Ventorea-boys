@@ -1,0 +1,19 @@
+
+{
+  "id": "./",
+  "name": "StudyHub Egypt",
+  "short_name": "StudyHub",
+  "description": "منصة تعليمية للطلاب في مصر",
+  "lang": "ar-EG",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080f24",
+  "theme_color": "#080f24",
+  "categories": [
+    "education",
+    "productivity"
+  ]
+}
