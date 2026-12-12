@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#080f1e">
+    <meta name="description" content="StudyHub Egypt student dashboard">
+
+    <title>لوحة التحكم | StudyHub Egypt</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">S</div>
+
+            <div>
+                <h2>StudyHub</h2>
+                <span>التعليم في مصر</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+
+            <p class="sidebar-section-title">القائمة الرئيسية</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="active">
+                    <span class="nav-icon">⌂</span>
+                    لوحة التحكم
+                </a>
+
+                <a href="subjects.html">
+                    <span class="nav-icon">▤</span>
+                    المواد الدراسية
+                </a>
+
+                <a href="materials.html">
+                    <span class="nav-icon">▣</span>
+                    المواد التعليمية
+                </a>
+
+                <a href="quizzes.html">
+                    <span class="nav-icon">✎</span>
+                    الاختبارات
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="sidebar-section">
+
+            <p class="sidebar-section-title">الحساب</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="profile.html">
+                    <span class="nav-icon">◉</span>
+                    الملف الشخصي
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <a href="#" id="logoutButton">
+                <span class="nav-icon">↪</span>
+                تسجيل الخروج
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOPBAR -->
+        <header class="dashboard-topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    class="mobile-menu-button"
+                    id="menuButton"
+                    aria-label="افتح القائمة"
+                    aria-expanded="false">
+                    ☰
+                </button>
+
+                <div class="topbar-title">
+                    <h1>لوحة التحكم</h1>
+                    <p>مساحتك للمذاكرة</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="topbar-icon" title="حالة الاتصال">
+                    <span id="connectionIcon">●</span>
+                </div>
+
+                <div class="user-avatar" id="userAvatar">
+                    S
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME -->
+        <section class="welcome-banner">
+
+            <h2 id="welcomeMessage">
+                أهلاً بيك في StudyHub!
+            </h2>
+
+            <p>
+                جاهز تكمّل مذاكرتك؟ رحلتك التعليمية بتبدأ من هنا.
+            </p>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>إحصائياتك</h2>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">▤</div>
+
+                    <h3 id="subjectsCount">0</h3>
+
+                    <p>المواد المتاحة</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">✎</div>
+
+                    <h3 id="quizzesCount">0</h3>
+
+                    <p>اختبارات خلصتها</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">★</div>
+
+                    <h3 id="averageScore">0%</h3>
+
+                    <p>متوسط درجاتك</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">✓</div>
+
+                    <h3 id="completedLessons">0</h3>
+
+                    <p>دروس خلصتها</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SUBJECTS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <h2>موادي الدراسية</h2>
+
+                <a href="subjects.html">
+                    شوف الكل ←
+                </a>
+
+            </div>
+
+            <div class="subjects-grid" id="subjectsGrid">
+
+                <a href="subjects.html" class="subject-card">
+
+                    <div class="subject-icon">📘</div>
+
+                    <h3>الإنجليزي</h3>
+
+                    <p>كلمات وقواعد وقراءة</p>
+
+                </a>
+
+                <a href="subjects.html" class="subject-card">
+
+                    <div class="subject-icon">📚</div>
+
+                    <h3>العربي</h3>
+
+                    <p>لغة ونحو وقراءة</p>
+
+                </a>
+
+                <a href="subjects.html" class="subject-card">
+
+                    <div class="subject-icon">💻</div>
+
+                    <h3>البرمجة</h3>
+
+                    <p>البرمجة والكمبيوتر</p>
+
+                </a>
+
+                <a href="subjects.html" class="subject-card">
+
+                    <div class="subject-icon">🌍</div>
+
+                    <h3>التاريخ</h3>
+
+                    <p>أحداث تاريخية ومراجعة</p>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- PROGRESS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>تقدمك في المذاكرة</h2>
+            </div>
+
+            <div class="progress-card">
+
+                <div class="progress-info">
+
+                    <span>نسبة إنجازك</span>
+
+                    <span id="progressPercentage">0%</span>
+
+                </div>
+
+                <div
+                    class="progress-bar"
+                    role="progressbar"
+                    aria-label="نسبة إنجاز المذاكرة"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    id="progressBar">
+
+                    <div
+                        class="progress-fill"
+                        id="progressFill">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT ACTIVITY -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>آخر نشاطاتك</h2>
+            </div>
+
+            <div class="activity-list" id="activityList">
+
+                <div class="empty-state">
+
+                    <div style="font-size: 30px;">📖</div>
+
+                    <h3>لسه مفيش نشاط</h3>
+
+                    <p>
+                        ابدأ ذاكر أو حل اختبار، وهتلاقي نشاطك هنا.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="auth-copyright">
+            StudyHub Egypt © 2026. كل الحقوق محفوظة.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- LOCAL SCRIPTS -->
+<script src="auth.js"></script>
+<script src="database.js"></script>
+<script src="education.js"></script>
+<script src="dashboard.js"></script>
+
+<script>
+    // Mobile sidebar
+    const menuButton = document.getElementById("menuButton");
+    const sidebar = document.getElementById("sidebar");
+
+    menuButton.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+
+        menuButton.setAttribute("aria-expanded", isOpen);
+    });
+
+    // Close sidebar when clicking outside
+    document.addEventListener("click", (event) => {
+        if (
+            window.innerWidth <= 760 &&
+            !sidebar.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
+            sidebar.classList.remove("open");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Offline indicator
+    function updateConnectionStatus() {
+        const indicator = document.getElementById("connectionIcon");
+
+        if (navigator.onLine) {
+            indicator.style.color = "#22c55e";
+            indicator.title = "متصل بالإنترنت";
+        } else {
+            indicator.style.color = "#f59e0b";
+            indicator.title = "من غير إنترنت";
+        }
+    }
+
+    window.addEventListener("online", updateConnectionStatus);
+    window.addEventListener("offline", updateConnectionStatus);
+
+    updateConnectionStatus();
+
+    // Logout
+    document.getElementById("logoutButton")
+        .addEventListener("click", async (event) => {
+            event.preventDefault();
+            Auth.logout();
+        });
+</script>
+
+</body>
+</html>
