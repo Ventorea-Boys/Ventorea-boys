@@ -204,7 +204,12 @@ html[dir="rtl"] .password-toggle {
 }
 
 .auth-link {
+    border: 0;
+    padding: 0;
+    background: transparent;
     color: #65a0ff;
+    font: inherit;
+    cursor: pointer;
     text-decoration: none;
     transition: color 0.2s;
 }
