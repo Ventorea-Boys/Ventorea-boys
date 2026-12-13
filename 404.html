@@ -28,7 +28,7 @@
   </main>
 <script>
   (async () => {
-    const routes = new Set(["login", "register", "dashboard", "subjects", "materials", "quizzes", "profile", "welcome"]);
+    const routes = new Set(["login", "register", "dashboard", "subjects", "materials", "quizzes", "profile", "welcome", "privacy", "terms"]);
     const path = location.pathname.replace(/\/+$/, "");
     const route = path.split("/").pop();
     if (!routes.has(route)) return;
