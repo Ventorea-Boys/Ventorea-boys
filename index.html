@@ -7,7 +7,7 @@
       (function () {
         try {
           if (!localStorage.getItem('studyhub-language')) {
-            window.location.replace('welcome.html');
+            window.location.replace("./welcome");
           }
         } catch (error) {
           // Keep the site usable if browser storage is unavailable.
@@ -34,7 +34,7 @@
 
         <div class="container navbar-container">
 
-            <a href="index.html" class="navbar-brand">
+            <a href="." class="navbar-brand">
 
                 <div class="navbar-logo">S</div>
 
@@ -59,15 +59,15 @@
 
             <div class="navbar-actions">
 
-                <a href="login.html" class="btn btn-secondary" id="loginButton">
+                <a href="./login" class="btn btn-secondary" id="loginButton">
                     سجّل دخولك
                 </a>
 
-                <a href="register.html" class="btn btn-primary" id="registerButton">
+                <a href="./register" class="btn btn-primary" id="registerButton">
                     ابدأ دلوقتي
                 </a>
 
-                <a href="dashboard.html" class="btn btn-primary hidden" id="dashboardButton">
+                <a href="./dashboard" class="btn btn-primary hidden" id="dashboardButton">
                     لوحة التحكم
                 </a>
 
@@ -112,7 +112,7 @@
 
                     <div class="hero-buttons">
 
-                        <a href="register.html" class="btn btn-primary btn-large" id="heroStartButton">
+                        <a href="./register" class="btn btn-primary btn-large" id="heroStartButton">
                             يلا نبدأ مذاكرة ←
                         </a>
 
@@ -282,7 +282,7 @@
 
                 <div class="subjects-grid">
 
-                    <a href="subjects.html" class="subject-card">
+                    <a href="./subjects" class="subject-card">
 
                         <div class="subject-card-icon">📘</div>
 
@@ -293,7 +293,7 @@
                     </a>
 
 
-                    <a href="subjects.html" class="subject-card">
+                    <a href="./subjects" class="subject-card">
 
                         <div class="subject-card-icon">📚</div>
 
@@ -304,7 +304,7 @@
                     </a>
 
 
-                    <a href="subjects.html" class="subject-card">
+                    <a href="./subjects" class="subject-card">
 
                         <div class="subject-card-icon">💻</div>
 
@@ -315,7 +315,7 @@
                     </a>
 
 
-                    <a href="subjects.html" class="subject-card">
+                    <a href="./subjects" class="subject-card">
 
                         <div class="subject-card-icon">🌍</div>
 
@@ -370,7 +370,7 @@
                         اعمل حسابك وابدأ رتّب رحلتك الدراسية.
                     </p>
 
-                    <a href="register.html" class="btn btn-primary btn-large" id="ctaButton">
+                    <a href="./register" class="btn btn-primary btn-large" id="ctaButton">
                         اعمل حسابك ←
                     </a>
 
@@ -392,7 +392,7 @@
 
                 <div class="footer-about">
 
-                    <a href="index.html" class="navbar-brand">
+                    <a href="." class="navbar-brand">
 
                         <div class="navbar-logo">S</div>
 
@@ -416,8 +416,8 @@
 
                     <a href="#features">المميزات</a>
                     <a href="#subjects">المواد</a>
-                    <a href="login.html">تسجيل الدخول</a>
-                    <a href="register.html">إنشاء حساب</a>
+                    <a href="./login">تسجيل الدخول</a>
+                    <a href="./register">إنشاء حساب</a>
 
                 </div>
 
@@ -427,7 +427,7 @@
                     <h3>معلومات</h3>
 
                     <a href="#about">عن المنصة</a>
-                    <a href="profile.html">الملف الشخصي</a>
+                    <a href="./profile">الملف الشخصي</a>
 
                 </div>
 
