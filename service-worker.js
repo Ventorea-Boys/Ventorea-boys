@@ -24,6 +24,9 @@ function getRoutePageUrl(url) {
 
     const pageUrl = new URL(url);
     pageUrl.pathname = pathname.slice(0, -route.length) + page;
+    if (page === "index.html" && (route === "features" || route === "about")) {
+        pageUrl.searchParams.set("clean-route", route);
+    }
     return pageUrl;
 }
 
