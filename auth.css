@@ -61,17 +61,12 @@ body.auth-page {
 }
 
 .auth-logo {
-    width: 58px;
-    height: 58px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #3478f6, #1744a5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 120px;
+    height: 80px;
+    border-radius: 12px;
+    display: block;
+    object-fit: contain;
     margin: 0 auto 15px;
-    font-size: 25px;
-    font-weight: 800;
-    box-shadow: 0 8px 30px rgba(52, 120, 246, 0.25);
 }
 
 .auth-brand h1 {
