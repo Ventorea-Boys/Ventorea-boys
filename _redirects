@@ -1,0 +1,8 @@
+/login /login.html 200
+/register /register.html 200
+/dashboard /dashboard.html 200
+/subjects /subjects.html 200
+/materials /materials.html 200
+/quizzes /quizzes.html 200
+/profile /profile.html 200
+/welcome /welcome.html 200
