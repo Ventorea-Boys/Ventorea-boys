@@ -31,9 +31,16 @@ const server = http.createServer(async (request, response) => {
         const pathname = decodeURIComponent(
             new URL(request.url, "http://localhost").pathname
         );
-        const relativePath = pathname === "/"
+        const normalizedPath = pathname.replace(/\\/+$/, "") || "/";
+        const routePages = new Set([
+            "/login", "/register", "/dashboard", "/subjects",
+            "/materials", "/quizzes", "/profile", "/welcome"
+        ]);
+        const relativePath = normalizedPath === "/"
             ? "index.html"
-            : pathname.replace(/^\/+/, "").replace(/\//g, path.sep);
+            : routePages.has(normalizedPath)
+                ? `${normalizedPath.slice(1)}.html`
+                : normalizedPath.replace(/^\\/+/, "").replace(/\\//g, path.sep);
         filePath = path.resolve(ROOT, relativePath);
     } catch (error) {
         console.error("Invalid local request path:", error);
