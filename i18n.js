@@ -214,7 +214,7 @@
   const isEnglish = lang === "en";
   document.documentElement.lang = isEnglish ? "en" : "ar-EG";
   document.documentElement.dir = isEnglish ? "ltr" : "rtl";
-  if (!isEnglish) return;
+  if (!isEnglish) {\n    const addEnglishSwitch = () => {\n      if (document.getElementById("studyhub-language-switch")) return;\n      const button = document.createElement("button");\n      button.id = "studyhub-language-switch";\n      button.type = "button";\n      button.textContent = "English";\n      button.setAttribute("aria-label", "Switch to English");\n      button.style.cssText = "position:fixed;z-index:99999;bottom:18px;left:18px;padding:10px 16px;border:1px solid #ffffff35;border-radius:999px;background:#2563eb;color:#fff;font:600 14px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0004";\n      button.addEventListener("click", () => { try { localStorage.setItem(KEY, "en"); } catch (_) {} location.reload(); });\n      document.body.appendChild(button);\n    };\n    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addEnglishSwitch, { once: true }); else addEnglishSwitch();\n    return;\n  }
   const translateText = value => {
     const trimmed = value.trim();
     if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
