@@ -1,357 +1,184 @@
+/* StudyHub authentication powered by Supabase Auth.
+   The publishable key is safe for browser use; never put a service-role key here. */
+(() => {
+    const SUPABASE_URL = "https://anrqdmdtzhzvsimfzqts.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xR2JhFiWFy9QHsVfqwYxjQ_3BDwYasB";
 
-/* ========================================
-   STUDYHUB EGYPT
-   LOCAL AUTHENTICATION SYSTEM
-   100% OFFLINE
-======================================== */
+    if (!window.supabase?.createClient) {
+        console.error("Supabase JS did not load. Check the CDN connection.");
+        window.Auth = {
+            init: async () => { throw new Error("تعذر تحميل خدمة تسجيل الدخول."); },
+            getCurrentUser: async () => null
+        };
+        return;
+    }
 
-const Auth = (() => {
-    const DB_NAME = "StudyHubDB";
-    const DB_VERSION = 1;
-    const STORE_NAME = "users";
-
-    let database = null;
-
-    // Open local database
-    function openDatabase() {
-        return new Promise((resolve, reject) => {
-            if (!("indexedDB" in window)) {
-                reject(new Error("المتصفح ده مش بيدعم التخزين المحلي."));
-                return;
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+            auth: {
+                autoRefreshToken: true,
+                persistSession: true,
+                detectSessionInUrl: true
             }
-
-            const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-            request.onupgradeneeded = () => {
-                const db = request.result;
-
-                if (!db.objectStoreNames.contains(STORE_NAME)) {
-                    const store = db.createObjectStore(STORE_NAME, {
-                        keyPath: "id"
-                    });
-
-                    store.createIndex("email", "email", {
-                        unique: true
-                    });
-                }
-            };
-
-            request.onsuccess = () => {
-                database = request.result;
-                resolve(database);
-            };
-
-            request.onerror = () => reject(request.error);
-        });
-    }
-
-    // Access user records
-    async function getStore(mode = "readonly") {
-        if (!database) {
-            await openDatabase();
         }
+    );
 
-        return database.transaction(STORE_NAME, mode)
-            .objectStore(STORE_NAME);
+    function toPublicUser(user, profile = null) {
+        if (!user) return null;
+        const metadata = user.user_metadata || {};
+        return {
+            id: user.id,
+            name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
+            email: user.email || "",
+            createdAt: user.created_at || null
+        };
     }
 
-    // Get a user by email
-    async function findUser(email) {
-        const store = await getStore();
-        const request = store.index("email").get(email);
-
-        return new Promise((resolve, reject) => {
-            request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error);
-        });
+    async function getProfile(userId) {
+        const { data, error } = await client
+            .from("profiles")
+            .select("id, full_name, created_at")
+            .eq("id", userId)
+            .maybeSingle();
+        if (error) throw error;
+        return data;
     }
 
-    // Hash passwords using browser crypto
-    async function hashPassword(password, salt) {
-        if (!window.crypto?.subtle) {
-            throw new Error(
-                "تشفير كلمة المرور محتاج تفتح الموقع من localhost أو HTTPS."
-            );
+    async function init() {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (data.session?.user) {
+            try { await getProfile(data.session.user.id); }
+            catch (profileError) { console.warn("Profile will be created by the signup trigger:", profileError.message); }
         }
-
-        const encoder = new TextEncoder();
-        const key = await crypto.subtle.importKey(
-            "raw",
-            encoder.encode(password),
-            "PBKDF2",
-            false,
-            ["deriveBits"]
-        );
-
-        const bits = await crypto.subtle.deriveBits(
-            {
-                name: "PBKDF2",
-                salt: encoder.encode(salt),
-                iterations: 250000,
-                hash: "SHA-256"
-            },
-            key,
-            256
-        );
-
-        return Array.from(new Uint8Array(bits))
-            .map(byte => byte.toString(16).padStart(2, "0"))
-            .join("");
+        return true;
     }
 
-    // Generate a random salt
-    function generateSalt() {
-        const bytes = crypto.getRandomValues(new Uint8Array(16));
-
-        return Array.from(bytes)
-            .map(byte => byte.toString(16).padStart(2, "0"))
-            .join("");
-    }
-
-    function readSession() {
-        const storedSession = sessionStorage.getItem("studyhub_session") ||
-            localStorage.getItem("studyhub_session");
-
-        if (!storedSession) return null;
-
-        try {
-            const session = JSON.parse(storedSession);
-            return session && session.userId ? session : null;
-        } catch (error) {
-            console.error("StudyHub session could not be read:", error);
-            sessionStorage.removeItem("studyhub_session");
-            localStorage.removeItem("studyhub_session");
-            return null;
-        }
-    }
-
-    function saveSession(user, rememberMe = false) {
-        sessionStorage.removeItem("studyhub_session");
-        localStorage.removeItem("studyhub_session");
-
-        const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem("studyhub_session", JSON.stringify({
-            userId: user.id,
-            loginAt: new Date().toISOString()
-        }));
-    }
-
-    // Register a student
     async function register({ name, email, password }) {
         try {
             name = name?.trim();
             email = email?.trim().toLowerCase();
+            if (!name || name.length < 2 || name.length > 50) throw new Error("اكتب اسمًا من حرفين إلى 50 حرفًا.");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "")) throw new Error("اكتب بريدًا إلكترونيًا صحيحًا.");
+            if (!password || password.length < 8 || password.length > 128) throw new Error("كلمة المرور لازم تكون من 8 إلى 128 حرفًا.");
 
-            if (!name || !email || !password) {
-                throw new Error("كمّل البيانات المطلوبة.");
-            }
-
-            if (name.length < 2 || name.length > 50) {
-                throw new Error("يجب أن يتراوح الاسم بين حرفين و50 حرفاً.");
-            }
-
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                throw new Error("اكتب بريد إلكتروني صحيح.");
-            }
-
-            if (password.length < 8 || password.length > 128) {
-                throw new Error("كلمة المرور لازم تكون من 8 إلى 128 حرفاً.");
-            }
-
-            if (await findUser(email)) {
-                throw new Error("فيه حساب مسجل بالبريد الإلكتروني ده بالفعل.");
-            }
-
-            const salt = generateSalt();
-            const passwordHash = await hashPassword(password, salt);
-
-            const user = {
-                id: crypto.randomUUID(),
-                name,
+            const { data, error } = await client.auth.signUp({
                 email,
-                salt,
-                passwordHash,
-                createdAt: new Date().toISOString()
-            };
-
-            const store = await getStore("readwrite");
-
-            await new Promise((resolve, reject) => {
-                const request = store.add(user);
-
-                request.onsuccess = resolve;
-                request.onerror = () => reject(request.error);
+                password,
+                options: {
+                    data: { full_name: name },
+                    emailRedirectTo: window.location.origin + "/login.html"
+                }
             });
+            if (error) throw error;
 
-            saveSession(user);
+            if (!data.session) {
+                return {
+                    success: true,
+                    needsEmailConfirmation: true,
+                    message: "تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد قبل تسجيل الدخول."
+                };
+            }
 
-            return {
-                success: true,
-                message: "اتعمل حسابك بنجاح.",
-                user: publicUser(user)
-            };
+            const { error: profileError } = await client.from("profiles").upsert({
+                id: data.user.id,
+                full_name: name
+            });
+            if (profileError) console.warn("Profile sync will retry:", profileError.message);
 
+            return { success: true, user: toPublicUser(data.user, { full_name: name }) };
         } catch (error) {
             console.error("StudyHub registration failed:", error);
-            return {
-                success: false,
-                message: error.message
-            };
+            return { success: false, message: error.message || "تعذر إنشاء الحساب." };
         }
     }
 
-    // Login
-    async function login(email, password, rememberMe = false) {
+    async function login(email, password) {
         try {
             email = email?.trim().toLowerCase();
+            if (!email || !password) throw new Error("اكتب البريد الإلكتروني وكلمة المرور.");
 
-            if (!email || !password) {
-                throw new Error("اكتب البريد الإلكتروني وكلمة المرور.");
-            }
+            const { data, error } = await client.auth.signInWithPassword({ email, password });
+            if (error) throw error;
 
-            const user = await findUser(email);
+            let profile = null;
+            try { profile = await getProfile(data.user.id); }
+            catch (profileError) { console.warn("Could not load profile:", profileError.message); }
 
-            if (!user) {
-                throw new Error("البريد الإلكتروني أو كلمة المرور مش صح.");
-            }
-
-            const passwordHash = await hashPassword(
-                password,
-                user.salt
-            );
-
-            if (passwordHash !== user.passwordHash) {
-                throw new Error("البريد الإلكتروني أو كلمة المرور مش صح.");
-            }
-
-            saveSession(user, rememberMe);
-
-            return {
-                success: true,
-                message: "نورتنا تاني!",
-                user: publicUser(user)
-            };
-
+            return { success: true, user: toPublicUser(data.user, profile) };
         } catch (error) {
             console.error("StudyHub login failed:", error);
-            return {
-                success: false,
-                message: error.message
-            };
+            return { success: false, message: error.message || "تعذر تسجيل الدخول." };
         }
     }
 
-    // Hide private account fields
-    function publicUser(user) {
-        return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            createdAt: user.createdAt
-        };
-    }
-
-    // Current logged-in student
     async function getCurrentUser() {
-        const session = readSession();
-        if (!session) return null;
-
-        const store = await getStore();
-        const request = store.get(session.userId);
-
-        const user = await new Promise((resolve, reject) => {
-            request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error);
-        });
-
-        return user ? publicUser(user) : null;
+        const { data, error } = await client.auth.getUser();
+        if (error && error.name !== "AuthSessionMissingError") throw error;
+        if (!data.user) return null;
+        let profile = null;
+        try { profile = await getProfile(data.user.id); }
+        catch (profileError) { console.warn("Could not load profile:", profileError.message); }
+        return toPublicUser(data.user, profile);
     }
 
-    // Update the signed-in student's profile
     async function updateProfile({ name }) {
         try {
             name = name?.trim();
+            if (!name || name.length < 2 || name.length > 50) throw new Error("الاسم لازم يكون من حرفين إلى 50 حرفًا.");
+            const { data: userData, error: userError } = await client.auth.getUser();
+            if (userError) throw userError;
+            if (!userData.user) throw new Error("سجّل دخولك الأول.");
 
-            if (!name || name.length < 2 || name.length > 50) {
-                throw new Error("يجب أن يتراوح الاسم بين حرفين و50 حرفاً.");
-            }
-
-            const session = readSession();
-            if (!session) {
-                throw new Error("سجّل دخولك الأول عشان تحدّث بياناتك.");
-            }
-
-            const store = await getStore("readwrite");
-            const request = store.get(session.userId);
-            const user = await new Promise((resolve, reject) => {
-                request.onsuccess = () => resolve(request.result || null);
-                request.onerror = () => reject(request.error);
+            const { error: metadataError } = await client.auth.updateUser({
+                data: { full_name: name }
             });
+            if (metadataError) throw metadataError;
 
-            if (!user) {
-                throw new Error("مش قادرين نلاقي الحساب ده.");
-            }
-
-            user.name = name;
-
-            await new Promise((resolve, reject) => {
-                const updateRequest = store.put(user);
-                updateRequest.onsuccess = resolve;
-                updateRequest.onerror = () => reject(updateRequest.error);
+            const { error: profileError } = await client.from("profiles").upsert({
+                id: userData.user.id,
+                full_name: name,
+                updated_at: new Date().toISOString()
             });
+            if (profileError) throw profileError;
 
-            return {
-                success: true,
-                message: "اتحدّث الاسم بنجاح.",
-                user: publicUser(user)
-            };
+            return { success: true, message: "اتحدّث الاسم بنجاح.", user: toPublicUser({ ...userData.user, user_metadata: { ...userData.user.user_metadata, full_name: name } }, { full_name: name }) };
         } catch (error) {
             console.error("StudyHub profile update failed:", error);
-            return {
-                success: false,
-                message: error.message
-            };
+            return { success: false, message: error.message || "تعذر تحديث الملف الشخصي." };
         }
     }
 
-    // Logout
-    function logout() {
-        sessionStorage.removeItem("studyhub_session");
-        localStorage.removeItem("studyhub_session");
+    async function resetPassword(email) {
+        const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+            redirectTo: window.location.origin + "/login.html"
+        });
+        if (error) throw error;
+        return true;
+    }
+
+    async function logout() {
+        const { error } = await client.auth.signOut();
+        if (error) console.error("Supabase sign out failed:", error);
         window.location.href = "index.html";
     }
 
-    // Protect pages
     async function requireAuth() {
         const user = await getCurrentUser();
-
         if (!user) {
             window.location.href = "login.html";
             return null;
         }
-
         return user;
     }
 
-    // Initialize
-    function init() {
-        return openDatabase();
-    }
-
-    return {
-        init,
-        register,
-        login,
-        logout,
-        getCurrentUser,
-        updateProfile,
-        requireAuth
+    window.SupabaseClient = client;
+    window.Auth = {
+        init, register, login, logout, getCurrentUser,
+        updateProfile, resetPassword, requireAuth
     };
+
+    init().catch(error => console.error("Supabase initialization failed:", error));
 })();
-
-// Initialize database when script loads
-Auth.init().catch(error => {
-    console.error("StudyHub database error:", error);
-});
-
-window.Auth = Auth;
