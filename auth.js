@@ -82,12 +82,6 @@
                 };
             }
 
-            const { error: profileError } = await client.from("profiles").upsert({
-                id: data.user.id,
-                full_name: name
-            });
-            if (profileError) console.warn("Profile sync will retry:", profileError.message);
-
             return { success: true, user: toPublicUser(data.user, { full_name: name }) };
         } catch (error) {
             console.error("StudyHub registration failed:", error);
@@ -137,11 +131,10 @@
             });
             if (metadataError) throw metadataError;
 
-            const { error: profileError } = await client.from("profiles").upsert({
-                id: userData.user.id,
+            const { error: profileError } = await client.from("profiles").update({
                 full_name: name,
                 updated_at: new Date().toISOString()
-            });
+            }).eq("id", userData.user.id);
             if (profileError) throw profileError;
 
             return { success: true, message: "اتحدّث الاسم بنجاح.", user: toPublicUser({ ...userData.user, user_metadata: { ...userData.user.user_metadata, full_name: name } }, { full_name: name }) };
