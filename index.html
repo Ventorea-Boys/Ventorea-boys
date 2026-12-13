@@ -7,7 +7,7 @@
       (function () {
         try {
           if (!localStorage.getItem('studyhub-language')) {
-            const route = window.location.pathname.replace(/\\/+$/, "").split("/").pop();
+            const route = window.location.pathname.replace(/\/+$/, "").split("/").pop();
             const nextRoute = route === "about" || route === "features" ? route : "";
             const welcomeUrl = new URL("./welcome", window.location.href);
             if (nextRoute) welcomeUrl.searchParams.set("next", nextRoute);
