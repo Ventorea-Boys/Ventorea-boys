@@ -7,10 +7,18 @@
       (function () {
         try {
           if (!localStorage.getItem('studyhub-language')) {
-            const route = window.location.pathname.replace(/\/+$/, "").split("/").pop();
-            const nextRoute = route === "about" || route === "features" ? route : "";
+            const routeFromUrl = new URLSearchParams(window.location.search).get("clean-route") ||
+              window.location.pathname.replace(/\/+$/, "").split("/").pop();
+            let savedRoute = "";
+            try { savedRoute = sessionStorage.getItem("studyhub-clean-route") || ""; } catch (error) {}
+            const nextRoute = ["about", "features"].includes(routeFromUrl)
+              ? routeFromUrl
+              : ["about", "features"].includes(savedRoute) ? savedRoute : "";
             const welcomeUrl = new URL("./welcome", window.location.href);
-            if (nextRoute) welcomeUrl.searchParams.set("next", nextRoute);
+            if (nextRoute) {
+              welcomeUrl.searchParams.set("next", nextRoute);
+              try { sessionStorage.removeItem("studyhub-clean-route"); } catch (error) {}
+            }
             window.location.replace(welcomeUrl.href);
           }
         } catch (error) {

@@ -40,6 +40,9 @@
     const route = path.split("/").pop();
     const targetPage = routes.get(route);
     if (!targetPage) return;
+    if (route === "features" || route === "about") {
+      try { sessionStorage.setItem("studyhub-clean-route", route); } catch (error) {}
+    }
     const base = path.slice(0, -(route.length)).replace(/\/$/, "");
     try {
       const response = await fetch(base + "/" + targetPage);
