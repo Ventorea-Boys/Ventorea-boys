@@ -148,21 +148,35 @@ const StudyHubHome = (() => {
 
     }
 
-    // Highlight active navigation link
+    // Highlight the current clean route in the homepage navigation
+
     function setupNavigation() {
 
         const links = document.querySelectorAll(".navbar-links a");
+        const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
 
         links.forEach(link => {
 
-            link.addEventListener("click", () => {
+            const linkPath = new URL(link.getAttribute("href"), window.location.href)
+                .pathname.replace(/\/+$/, "") || "/";
 
-                links.forEach(item => item.classList.remove("active"));
+            link.classList.toggle("active", linkPath === currentPath);
 
-                link.classList.add("active");
+        });
 
-            });
+    }
 
+    // Open homepage sections through clean routes without URL fragments
+
+    function setupCleanSectionRoute() {
+
+        const route = window.location.pathname.replace(/\/+$/, "").split("/").pop();
+        const sectionId = { features: "features", about: "about" }[route];
+
+        if (!sectionId) return;
+
+        requestAnimationFrame(() => {
+            document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
         });
 
     }
@@ -171,6 +185,8 @@ const StudyHubHome = (() => {
     async function init() {
 
         setupLanguage();
+
+        setupCleanSectionRoute();
 
         setupMobileNavigation();
 
