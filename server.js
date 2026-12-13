@@ -34,7 +34,7 @@ const server = http.createServer(async (request, response) => {
         const normalizedPath = pathname.replace(/\/+$/, "") || "/";
         const routePages = new Set([
             "/login", "/register", "/dashboard", "/subjects",
-            "/materials", "/quizzes", "/profile", "/welcome"
+            "/materials", "/quizzes", "/profile", "/welcome", "/privacy", "/terms"
         ]);
         const relativePath = normalizedPath === "/"
             ? "index.html"
