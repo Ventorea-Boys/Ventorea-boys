@@ -100,17 +100,17 @@ const StudyHubHome = (() => {
 
                 if (dashboardButton) {
                     dashboardButton.classList.remove("hidden");
-                    dashboardButton.href = "dashboard.html";
+                    dashboardButton.href = "./dashboard";
                     dashboardButton.textContent = "لوحة التحكم";
                 }
 
                 if (heroButton) {
-                    heroButton.href = "dashboard.html";
+                    heroButton.href = "./dashboard";
                     heroButton.textContent = "افتح لوحة التحكم ←";
                 }
 
                 if (ctaButton) {
-                    ctaButton.href = "dashboard.html";
+                    ctaButton.href = "./dashboard";
                     ctaButton.textContent = "روح للوحة التحكم ←";
                 }
 
@@ -124,11 +124,11 @@ const StudyHubHome = (() => {
                 if (dashboardButton) dashboardButton.classList.add("hidden");
 
                 if (heroButton) {
-                    heroButton.href = "register.html";
+                    heroButton.href = "./register";
                 }
 
                 if (ctaButton) {
-                    ctaButton.href = "register.html";
+                    ctaButton.href = "./register";
                 }
 
             }
