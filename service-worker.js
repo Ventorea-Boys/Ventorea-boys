@@ -7,16 +7,23 @@
 
 const CACHE_VERSION = "studyhub-v7";
 
+const CLEAN_ROUTES = new Set([
+    "login", "register", "dashboard", "subjects",
+    "materials", "quizzes", "profile", "welcome"
+]);
+
+function getRoutePageUrl(url) {
+    const pathname = url.pathname.replace(/\/+$/, "");
+    const route = pathname.split("/").pop();
+    if (!CLEAN_ROUTES.has(route)) return null;
+
+    const pageUrl = new URL(url);
+    pageUrl.pathname = pathname.slice(0, -route.length) + route + ".html";
+    return pageUrl;
+}
+
 const APP_FILES = [
     "./",
-    "./login",
-    "./register",
-    "./dashboard",
-    "./subjects",
-    "./materials",
-    "./quizzes",
-    "./profile",
-    "./welcome",
     "./index.html",
     "./index.css",
     "./index.js",
@@ -100,13 +107,22 @@ self.addEventListener("fetch", event => {
                 .then(response => {
 
                     if (response && response.ok) {
-
                         const copy = response.clone();
-
                         caches.open(CACHE_VERSION).then(cache => {
                             cache.put(request, copy);
                         });
+                        return response;
+                    }
 
+                    const routePageUrl = getRoutePageUrl(url);
+                    if (routePageUrl) {
+                        const cachedRoutePage = await caches.match(routePageUrl.href, {
+                            ignoreSearch: true
+                        });
+                        if (cachedRoutePage) return cachedRoutePage;
+
+                        const routePage = await fetch(routePageUrl.href);
+                        if (routePage && routePage.ok) return routePage;
                     }
 
                     return response;
@@ -119,6 +135,14 @@ self.addEventListener("fetch", event => {
                     });
 
                     if (cachedPage) return cachedPage;
+
+                    const routePageUrl = getRoutePageUrl(url);
+                    if (routePageUrl) {
+                        const cachedRoutePage = await caches.match(routePageUrl.href, {
+                            ignoreSearch: true
+                        });
+                        if (cachedRoutePage) return cachedRoutePage;
+                    }
 
                     const fallback = await caches.match("./offline.html");
 
