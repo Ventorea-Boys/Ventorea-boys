@@ -65,7 +65,7 @@
 
     <main class="auth-container">
 
-        <a href="index.html" class="auth-brand">
+        <a href="." class="auth-brand">
             <span class="auth-logo">S</span>
             <span>StudyHub Egypt</span>
         </a>
@@ -204,7 +204,7 @@
 
             <p class="auth-footer">
                 عندك حساب بالفعل؟
-                <a href="login.html" class="auth-link">
+                <a href="./login" class="auth-link">
                     تسجيل الدخول
                 </a>
             </p>
@@ -239,7 +239,7 @@
                 const user = await Auth.getCurrentUser();
 
                 if (user) {
-                    window.location.href = "dashboard.html";
+                    window.location.href = "./dashboard";
                     return;
                 }
 
@@ -350,7 +350,7 @@
                     message.textContent = "تم إنشاء الحساب بنجاح.";
                     message.classList.add("success");
 
-                    window.location.href = "dashboard.html";
+                    window.location.href = "./dashboard";
 
                 } catch (error) {
 
