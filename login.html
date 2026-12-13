@@ -17,7 +17,7 @@
 
     <main class="auth-container">
 
-        <a href="index.html" class="auth-brand">
+        <a href="." class="auth-brand">
             <span class="auth-logo">S</span>
             <span>StudyHub Egypt</span>
         </a>
@@ -108,7 +108,7 @@
 
             <p class="auth-footer">
                 معندكش حساب؟
-                <a href="register.html" class="auth-link">
+                <a href="./register" class="auth-link">
                     إنشاء حساب جديد
                 </a>
             </p>
@@ -140,7 +140,7 @@
                 const currentUser = await Auth.getCurrentUser();
 
                 if (currentUser) {
-                    window.location.href = "dashboard.html";
+                    window.location.href = "./dashboard";
                     return;
                 }
             } catch (error) {
@@ -190,7 +190,7 @@
                     message.textContent = "تم تسجيل الدخول بنجاح.";
                     message.classList.add("success");
 
-                    window.location.href = "dashboard.html";
+                    window.location.href = "./dashboard";
 
                 } catch (error) {
 
