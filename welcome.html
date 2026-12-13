@@ -22,8 +22,8 @@
     <h1>Welcome! أهلاً بيك!</h1>
     <p class="sub">Choose your preferred language to continue.<br>اختار اللغة اللي تحب تكمل بيها.</p>
     <div class="choices">
-      <a class="choice" href="index.html" data-language="en"><strong>English</strong><span>Continue in English</span></a>
-      <a class="choice" href="index.html" data-language="ar"><strong>العربية</strong><span>المتابعة باللغة العربية</span></a>
+      <a class="choice" href="." data-language="en"><strong>English</strong><span>Continue in English</span></a>
+      <a class="choice" href="." data-language="ar"><strong>العربية</strong><span>المتابعة باللغة العربية</span></a>
     </div>
     <p class="note">You can change this choice later by clearing your saved site preference.<br>تقدر تغيّر اختيارك لاحقًا بمسح تفضيل اللغة المحفوظ.</p>
   </main>
@@ -32,7 +32,7 @@
       link.addEventListener('click',function(event){
         event.preventDefault();
         try { localStorage.setItem('studyhub-language',link.dataset.language); } catch(e) {}
-        window.location.href='index.html';
+        window.location.href='.';
       });
     });
   </script>
