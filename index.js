@@ -148,12 +148,35 @@ const StudyHubHome = (() => {
 
     }
 
+    // Resolve clean landing routes, including Pages and offline fallback hints
+
+    function getCleanLandingRoute() {
+
+        const pathRoute = window.location.pathname.replace(/\/+$/, "").split("/").pop();
+        const queryRoute = new URLSearchParams(window.location.search).get("clean-route");
+        let savedRoute = "";
+
+        try {
+            savedRoute = sessionStorage.getItem("studyhub-clean-route") || "";
+        } catch (error) {}
+
+        for (const route of [pathRoute, queryRoute, savedRoute]) {
+            if (route === "features" || route === "about") return route;
+        }
+
+        return "";
+
+    }
+
     // Highlight the current clean route in the homepage navigation
 
     function setupNavigation() {
 
         const links = document.querySelectorAll(".navbar-links a");
-        const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+        const cleanRoute = getCleanLandingRoute();
+        const currentPath = cleanRoute
+            ? "/" + cleanRoute
+            : window.location.pathname.replace(/\/+$/, "") || "/";
 
         links.forEach(link => {
 
@@ -170,13 +193,14 @@ const StudyHubHome = (() => {
 
     function setupCleanSectionRoute() {
 
-        const route = window.location.pathname.replace(/\/+$/, "").split("/").pop();
+        const route = getCleanLandingRoute();
         const sectionId = { features: "features", about: "about" }[route];
 
         if (!sectionId) return;
 
         requestAnimationFrame(() => {
             document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+            try { sessionStorage.removeItem("studyhub-clean-route"); } catch (error) {}
         });
 
     }
