@@ -69,7 +69,7 @@
                 password,
                 options: {
                     data: { full_name: name },
-                    emailRedirectTo: window.location.origin + "/login.html"
+                    emailRedirectTo: new URL("./login", window.location.href).href
                 }
             });
             if (error) throw error;
@@ -146,7 +146,7 @@
 
     async function resetPassword(email) {
         const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-            redirectTo: window.location.origin + "/login.html"
+            redirectTo: new URL("./login", window.location.href).href
         });
         if (error) throw error;
         return true;
@@ -155,13 +155,13 @@
     async function logout() {
         const { error } = await client.auth.signOut();
         if (error) console.error("Supabase sign out failed:", error);
-        window.location.href = "index.html";
+        window.location.href = "./";
     }
 
     async function requireAuth() {
         const user = await getCurrentUser();
         if (!user) {
-            window.location.href = "login.html";
+            window.location.href = "./login";
             return null;
         }
         return user;
