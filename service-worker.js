@@ -5,10 +5,19 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v6";
+const CACHE_VERSION = "studyhub-v7";
 
 const APP_FILES = [
     "./",
+    "./",
+    "./login",
+    "./register",
+    "./dashboard",
+    "./subjects",
+    "./materials",
+    "./quizzes",
+    "./profile",
+    "./welcome",
     "./index.html",
     "./index.css",
     "./index.js",
