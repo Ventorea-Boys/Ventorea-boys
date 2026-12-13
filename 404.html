@@ -28,13 +28,21 @@
   </main>
 <script>
   (async () => {
-    const routes = new Set(["login", "register", "dashboard", "subjects", "materials", "quizzes", "profile", "welcome", "privacy", "terms"]);
+    const routes = new Map([
+      ["login", "login.html"], ["register", "register.html"],
+      ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
+      ["materials", "materials.html"], ["quizzes", "quizzes.html"],
+      ["profile", "profile.html"], ["welcome", "welcome.html"],
+      ["privacy", "privacy.html"], ["terms", "terms.html"],
+      ["features", "index.html"], ["about", "index.html"]
+    ]);
     const path = location.pathname.replace(/\/+$/, "");
     const route = path.split("/").pop();
-    if (!routes.has(route)) return;
+    const targetPage = routes.get(route);
+    if (!targetPage) return;
     const base = path.slice(0, -(route.length)).replace(/\/$/, "");
     try {
-      const response = await fetch(`${base}/${route}.html`);
+      const response = await fetch(base + "/" + targetPage);
       if (!response.ok) return;
       const page = await response.text();
       document.open();
