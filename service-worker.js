@@ -5,11 +5,11 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v7";
+const CACHE_VERSION = "studyhub-v8";
 
 const CLEAN_ROUTES = new Set([
     "login", "register", "dashboard", "subjects",
-    "materials", "quizzes", "profile", "welcome"
+    "materials", "quizzes", "profile", "welcome", "privacy", "terms"
 ]);
 
 function getRoutePageUrl(url) {
@@ -46,6 +46,8 @@ const APP_FILES = [
     "./materials.html",
     "./quizzes.html",
     "./profile.html",
+    "./privacy.html",
+    "./terms.html",
     "./profile.js"
 ];
 
@@ -104,7 +106,7 @@ self.addEventListener("fetch", event => {
         event.respondWith(
 
             fetch(request)
-                .then(response => {
+                .then(async response => {
 
                     if (response && response.ok) {
                         const copy = response.clone();
