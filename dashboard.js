@@ -65,7 +65,7 @@ const Dashboard = (() => {
         subjects.forEach(subject => {
             const link = document.createElement("a");
             link.className = "subject-card";
-            link.href = `subjects.html?subject=${encodeURIComponent(subject.id)}`;
+            link.href = `./subjects?subject=${encodeURIComponent(subject.id)}`;
 
             const icon = document.createElement("div");
             icon.className = "subject-icon";
@@ -193,7 +193,7 @@ const Dashboard = (() => {
 
             currentUser = await Auth.getCurrentUser();
             if (!currentUser) {
-                window.location.href = "login.html";
+                window.location.href = "./login";
                 return;
             }
 
