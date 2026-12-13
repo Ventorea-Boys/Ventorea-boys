@@ -9,7 +9,6 @@ const CACHE_VERSION = "studyhub-v7";
 
 const APP_FILES = [
     "./",
-    "./",
     "./login",
     "./register",
     "./dashboard",
