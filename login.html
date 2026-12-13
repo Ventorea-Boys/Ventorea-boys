@@ -121,6 +121,7 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
     <script src="auth.js"></script>
 
     <script>
@@ -178,11 +179,7 @@
 
                 try {
 
-                    const result = await Auth.login(
-                        email,
-                        password,
-                        rememberMe.checked
-                    );
+                    const result = await Auth.login(email, password);
 
                     if (!result || result.success === false) {
                         throw new Error(
