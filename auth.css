@@ -354,6 +354,12 @@ html[dir="rtl"] .password-toggle {
     color: #64748b;
 }
 
+.auth-copyright .studio-credit {
+    display: block;
+    margin-top: 4px;
+    color: var(--auth-muted);
+}
+
 /* Responsive Design */
 
 @media (max-width: 520px) {
