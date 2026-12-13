@@ -5,20 +5,25 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v8";
+const CACHE_VERSION = "studyhub-v9";
 
-const CLEAN_ROUTES = new Set([
-    "login", "register", "dashboard", "subjects",
-    "materials", "quizzes", "profile", "welcome", "privacy", "terms"
+const CLEAN_ROUTE_PAGES = new Map([
+    ["login", "login.html"], ["register", "register.html"],
+    ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
+    ["materials", "materials.html"], ["quizzes", "quizzes.html"],
+    ["profile", "profile.html"], ["welcome", "welcome.html"],
+    ["privacy", "privacy.html"], ["terms", "terms.html"],
+    ["features", "index.html"], ["about", "index.html"]
 ]);
 
 function getRoutePageUrl(url) {
     const pathname = url.pathname.replace(/\/+$/, "");
     const route = pathname.split("/").pop();
-    if (!CLEAN_ROUTES.has(route)) return null;
+    const page = CLEAN_ROUTE_PAGES.get(route);
+    if (!page) return null;
 
     const pageUrl = new URL(url);
-    pageUrl.pathname = pathname.slice(0, -route.length) + route + ".html";
+    pageUrl.pathname = pathname.slice(0, -route.length) + page;
     return pageUrl;
 }
 
