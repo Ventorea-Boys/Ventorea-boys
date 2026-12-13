@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v5";
+const CACHE_VERSION = "studyhub-v6";
 
 const APP_FILES = [
     "./",
