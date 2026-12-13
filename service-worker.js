@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v11";
+const CACHE_VERSION = "studyhub-v12";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
@@ -48,6 +48,7 @@ const APP_FILES = [
     "./offline.html",
     "./offline.js",
     "./manifest.json",
+    "./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png",
     "./login.html",
     "./register.html",
     "./subjects.html",
