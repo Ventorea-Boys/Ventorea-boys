@@ -26,5 +26,24 @@
       <a class="en" href="/">Back to home</a><a class="ar" href="/" lang="ar" dir="rtl">الرجوع للرئيسية</a>
     </div>
   </main>
+<script>
+  (async () => {
+    const routes = new Set(["login", "register", "dashboard", "subjects", "materials", "quizzes", "profile", "welcome"]);
+    const path = location.pathname.replace(/\/+$/, "");
+    const route = path.split("/").pop();
+    if (!routes.has(route)) return;
+    const base = path.slice(0, -(route.length)).replace(/\/$/, "");
+    try {
+      const response = await fetch(`${base}/${route}.html`);
+      if (!response.ok) return;
+      const page = await response.text();
+      document.open();
+      document.write(page);
+      document.close();
+    } catch (error) {
+      console.error("Could not load the requested page:", error);
+    }
+  })();
+</script>
 </body>
 </html>
