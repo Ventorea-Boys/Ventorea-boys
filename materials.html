@@ -21,7 +21,7 @@
         <!-- Sidebar -->
         <aside class="dashboard-sidebar" id="sidebar">
 
-            <a href="index.html" class="sidebar-brand">
+            <a href="." class="sidebar-brand">
                 <span class="sidebar-logo">S</span>
                 <span>StudyHub Egypt</span>
             </a>
@@ -30,11 +30,11 @@
                 <p class="sidebar-section-title">القائمة الرئيسية</p>
 
                 <nav class="sidebar-nav">
-                    <a href="dashboard.html">لوحة التحكم</a>
-                    <a href="subjects.html">المواد الدراسية</a>
-                    <a href="materials.html" class="active">المواد التعليمية</a>
-                    <a href="quizzes.html">الاختبارات</a>
-                    <a href="profile.html">الملف الشخصي</a>
+                    <a href="./dashboard">لوحة التحكم</a>
+                    <a href="./subjects">المواد الدراسية</a>
+                    <a href="./materials" class="active">المواد التعليمية</a>
+                    <a href="./quizzes">الاختبارات</a>
+                    <a href="./profile">الملف الشخصي</a>
                 </nav>
             </div>
 
@@ -144,7 +144,7 @@
                 const user = await Auth.getCurrentUser();
 
                 if (!user) {
-                    window.location.href = "login.html";
+                    window.location.href = "./login";
                     return;
                 }
 
@@ -152,7 +152,7 @@
                     (user.name || "ط").charAt(0);
 
             } catch (error) {
-                window.location.href = "login.html";
+                window.location.href = "./login";
                 return;
             }
 
