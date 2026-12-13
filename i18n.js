@@ -245,8 +245,24 @@
       });
     }
   };
-  const apply = () => walk(document.body);
+  const apply = () => { walk(document.body); const title = translateText(document.title); if (title !== document.title) document.title = title; };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",apply,{once:true}); else apply();
+  const addLanguageSwitch = () => {
+    if (document.getElementById("studyhub-language-switch")) return;
+    const button = document.createElement("button");
+    button.id = "studyhub-language-switch";
+    button.type = "button";
+    button.textContent = "العربية";
+    button.setAttribute("aria-label", "Switch to Arabic");
+    button.style.cssText = "position:fixed;z-index:99999;bottom:18px;left:18px;padding:10px 16px;border:1px solid #ffffff35;border-radius:999px;background:#2563eb;color:#fff;font:600 14px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0004";
+    button.addEventListener("click", () => {
+      try { localStorage.setItem(KEY, "ar"); } catch (_) {}
+      location.reload();
+    });
+    document.body.appendChild(button);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addLanguageSwitch, { once: true });
+  else addLanguageSwitch();
   new MutationObserver(records => records.forEach(record => {
     if (record.type === "childList") record.addedNodes.forEach(node => {
       if (node.nodeType === Node.TEXT_NODE) {
