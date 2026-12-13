@@ -6,7 +6,7 @@
   "description": "منصة تعليمية للطلاب في مصر",
   "lang": "ar-EG",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
