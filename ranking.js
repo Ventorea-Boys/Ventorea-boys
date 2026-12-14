@@ -62,6 +62,13 @@
             averageLabel.textContent = "المتوسط";
             average.appendChild(averageLabel);
 
+            const level = document.createElement("div");
+            level.className = "ranking-value";
+            level.textContent = "المستوى " + String(student.level || 1);
+            const levelLabel = document.createElement("small");
+            levelLabel.textContent = String(student.level_points || 0) + " نقاط";
+            level.appendChild(levelLabel);
+
             const exams = document.createElement("div");
             exams.className = "ranking-value";
             exams.textContent = String(student.exams_count);
@@ -69,7 +76,7 @@
             examsLabel.textContent = "اختبارات";
             exams.appendChild(examsLabel);
 
-            row.append(position, identity, average, exams);
+            row.append(position, identity, level, average, exams);
             list.appendChild(row);
         });
     }
