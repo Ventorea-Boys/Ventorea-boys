@@ -240,6 +240,8 @@
             const confirmInput = $("confirmPassword");
             const message = $("registerMessage");
             const submitButton = $("registerSubmit");
+            const resendButton = $("resendConfirmation");
+            let confirmationEmail = "";
 
             // Redirect existing users
             try {
@@ -356,13 +358,13 @@
                     }
 
                     if (result.needsEmailConfirmation) {
-                        message.textContent = result.message || "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.";
+                        confirmationEmail = email;
+                        message.textContent = "تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني قبل تسجيل الدخول. افحص مجلد الرسائل غير المرغوب فيها أيضًا.";
                         message.classList.add("success");
                         submitButton.disabled = false;
                         submitButton.textContent = "إنشاء الحساب";
-                        form.reset();
-                        $("strengthFill").style.width = "0";
-                        $("strengthLabel").textContent = "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.";
+                        resendButton.hidden = false;
+                        resendButton.style.display = "block";
                         return;
                     }
 
