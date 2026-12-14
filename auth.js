@@ -32,6 +32,7 @@
         return {
             id: user.id,
             name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
+            avatarUrl: metadata.avatar_url || "",
             email: user.email || "",
             createdAt: user.created_at || null
         };
@@ -163,6 +164,22 @@
         }
     }
 
+    async function updateAvatar(avatarUrl) {
+        try {
+            if (typeof avatarUrl !== "string" || !avatarUrl.startsWith(SUPABASE_URL + "/storage/v1/object/public/avatars/")) {
+                throw new Error("رابط الصورة غير صالح.");
+            }
+            const { data, error } = await client.auth.updateUser({
+                data: { avatar_url: avatarUrl }
+            });
+            if (error) throw error;
+            return { success: true, user: toPublicUser(data.user) };
+        } catch (error) {
+            console.error("Avatar update failed:", error);
+            return { success: false, message: error.message || "تعذر تحديث الصورة الشخصية." };
+        }
+    }
+
     async function resetPassword(email) {
         const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
             redirectTo: new URL("./login", window.location.href).href
@@ -189,7 +206,7 @@
     window.SupabaseClient = client;
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
-        updateProfile, resetPassword, requireAuth
+        updateProfile, updateAvatar, resetPassword, requireAuth
     };
 
     // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
