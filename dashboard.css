@@ -652,3 +652,34 @@ body.dashboard-page {
     white-space: nowrap;
     flex: 0 0 auto;
 }
+
+
+/* Colored presence dot */
+.connection-status {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dash-card);
+    border: 1px solid var(--dash-border);
+    cursor: pointer;
+    flex: 0 0 42px;
+}
+
+.connection-status::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--presence-color, #22c55e);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--presence-color, #22c55e) 18%, transparent);
+}
+
+.connection-status:focus-visible {
+    outline: 2px solid var(--dash-primary, #3478f6);
+    outline-offset: 3px;
+}
