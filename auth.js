@@ -192,5 +192,23 @@
         updateProfile, resetPassword, requireAuth
     };
 
-    init().catch(error => console.error("Supabase initialization failed:", error));
+    // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
+    const ready = init().catch(error => {
+        console.error("Supabase initialization failed:", error);
+        throw error;
+    });
+
+    async function getCurrentUserAfterReady() {
+        await ready;
+        const { data, error } = await client.auth.getUser();
+        if (error && error.name !== "AuthSessionMissingError") throw error;
+        if (!data.user) return null;
+        let profile = null;
+        try { profile = await getProfile(data.user.id); }
+        catch (profileError) { console.warn("Could not load profile:", profileError.message); }
+        return toPublicUser(data.user, profile);
+    }
+
+    window.Auth.ready = ready;
+    window.Auth.getCurrentUser = getCurrentUserAfterReady;
 })();
