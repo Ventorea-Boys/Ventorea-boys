@@ -8,6 +8,7 @@
         console.error("Supabase JS did not load. Check the CDN connection.");
         window.Auth = {
             init: async () => { throw new Error("تعذر تحميل خدمة تسجيل الدخول."); },
+            loginWithGoogle: async () => ({ success: false, message: "تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى." }),
             getCurrentUser: async () => null
         };
         return;
@@ -115,11 +116,14 @@
                 provider: "google",
                 options: {
                     redirectTo,
+                    skipBrowserRedirect: true,
                     queryParams: { access_type: "online", prompt: "select_account" }
                 }
             });
             if (error) throw error;
-            return { success: true, data };
+            if (!data?.url) throw new Error("لم يُرجع Supabase رابط تسجيل الدخول من Google.");
+            window.location.assign(data.url);
+            return { success: true };
         } catch (error) {
             console.error("Google sign-in failed:", error);
             return { success: false, message: error.message || "تعذر تسجيل الدخول باستخدام Google." };
