@@ -35,7 +35,7 @@ const server = http.createServer(async (request, response) => {
         const routePages = new Map([
             ["/login", "login.html"], ["/register", "register.html"],
             ["/dashboard", "dashboard.html"], ["/subjects", "subjects.html"],
-            ["/materials", "materials.html"], ["/quizzes", "quizzes.html"],
+            ["/materials", "subjects.html"], ["/quizzes", "quizzes.html"],
             ["/profile", "profile.html"], ["/welcome", "welcome.html"],
             ["/privacy", "privacy.html"], ["/terms", "terms.html"],
             ["/features", "index.html"], ["/about", "index.html"]
