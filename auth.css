@@ -386,3 +386,30 @@ html[dir="rtl"] .password-toggle {
         animation: none !important;
     }
 }
+
+
+/* Google sign-in */
+.google-auth-button {
+    width: 100%;
+    min-height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border: 1px solid var(--auth-border);
+    border-radius: 10px;
+    background: #fff;
+    color: #202124;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, box-shadow .2s, transform .2s;
+}
+.google-auth-button svg { width: 20px; height: 20px; flex: 0 0 20px; }
+.google-auth-button:hover {
+    background: #f7f8fa;
+    box-shadow: 0 3px 12px rgba(0,0,0,.18);
+    transform: translateY(-1px);
+}
+.google-auth-button:disabled { opacity: .65; cursor: wait; transform: none; }
