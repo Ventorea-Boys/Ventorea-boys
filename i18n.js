@@ -213,25 +213,16 @@
   "عاد اتصال الشبكة.": "Connection restored.",
   "حدث خطأ أثناء تحميل المواد التعليمية.": "An error occurred while loading learning materials."
 };
-  const lang = (() => { try { return localStorage.getItem(KEY) || "ar"; } catch (_) { return "ar"; } })();
-  const isEnglish = lang === "en";
-  document.documentElement.lang = isEnglish ? "en" : "ar-EG";
-  document.documentElement.dir = isEnglish ? "ltr" : "rtl";
-  if (!isEnglish) {
-    const addEnglishSwitch = () => {
-      if (document.getElementById("studyhub-language-switch")) return;
-      const button = document.createElement("button");
-      button.id = "studyhub-language-switch";
-      button.type = "button";
-      button.textContent = "English";
-      button.setAttribute("aria-label", "Switch to English");
-      button.style.cssText = "position:fixed;z-index:99999;bottom:18px;left:18px;padding:10px 16px;border:1px solid #ffffff35;border-radius:999px;background:#2563eb;color:#fff;font:600 14px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0004";
-      button.addEventListener("click", () => { try { localStorage.setItem(KEY, "en"); } catch (_) {} location.reload(); });
-      document.body.appendChild(button);
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addEnglishSwitch, { once: true }); else addEnglishSwitch();
-    return;
-  }
+  // Efham is Arabic-only. Keep the preference locked to Arabic on every visit.
+  try { localStorage.setItem(KEY, "ar"); } catch (_) {}
+  document.documentElement.lang = "ar-EG";
+  document.documentElement.dir = "rtl";
+  window.StudyHubI18n = {
+    language: "ar",
+    t: value => value,
+    setLanguage() { try { localStorage.setItem(KEY, "ar"); } catch (_) {} }
+  };
+  return;
   const translateText = value => {
     const trimmed = value.trim();
     if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
