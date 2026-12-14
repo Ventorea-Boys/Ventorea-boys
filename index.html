@@ -7,6 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#080f1e">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem("efham-theme");
+            if (savedTheme === "light") document.documentElement.dataset.theme = "light";
+        } catch (error) {}
+    </script>
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
     <meta name="description" content="إفهم منصة تعليمية محلية للطلاب، تشتغل من غير إنترنت.">
 
@@ -60,6 +66,16 @@
                 <a href="./dashboard" class="btn btn-primary hidden" id="dashboardButton">
                     لوحة التحكم
                 </a>
+
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="تفعيل الوضع الفاتح"
+                    aria-pressed="false"
+                    title="تغيير المظهر">
+                    ☀️
+                </button>
 
                 <button
                     class="mobile-nav-button"
