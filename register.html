@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
 <title>إنشاء حساب | StudyHub Egypt</title>
 
-    <link rel="stylesheet" href="auth.css?v=auth-layout-20261213">
+    <link rel="stylesheet" href="auth.css?v=email-register-20261214">
     <link rel="stylesheet" href="index.css">
     <link rel="manifest" href="manifest.json">
 
@@ -355,9 +355,19 @@
                         );
                     }
 
+                    if (result.needsEmailConfirmation) {
+                        message.textContent = result.message || "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.";
+                        message.classList.add("success");
+                        submitButton.disabled = false;
+                        submitButton.textContent = "إنشاء الحساب";
+                        form.reset();
+                        $("strengthFill").style.width = "0";
+                        $("strengthLabel").textContent = "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.";
+                        return;
+                    }
+
                     message.textContent = "تم إنشاء الحساب بنجاح.";
                     message.classList.add("success");
-
                     window.location.href = "./dashboard";
 
                 } catch (error) {
