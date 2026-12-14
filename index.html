@@ -3,37 +3,14 @@
 <html lang="ar-EG" dir="rtl">
 
 <head>
-    <script>
-      (function () {
-        try {
-          if (!localStorage.getItem('studyhub-language')) {
-            const routeFromUrl = new URLSearchParams(window.location.search).get("clean-route") ||
-              window.location.pathname.replace(/\/+$/, "").split("/").pop();
-            let savedRoute = "";
-            try { savedRoute = sessionStorage.getItem("studyhub-clean-route") || ""; } catch (error) {}
-            const nextRoute = ["about", "features"].includes(routeFromUrl)
-              ? routeFromUrl
-              : ["about", "features"].includes(savedRoute) ? savedRoute : "";
-            const welcomeUrl = new URL("./welcome", window.location.href);
-            if (nextRoute) {
-              welcomeUrl.searchParams.set("next", nextRoute);
-              try { sessionStorage.removeItem("studyhub-clean-route"); } catch (error) {}
-            }
-            window.location.replace(welcomeUrl.href);
-          }
-        } catch (error) {
-          // Keep the site usable if browser storage is unavailable.
-        }
-      })();
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#080f1e">
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
-    <meta name="description" content="StudyHub Egypt منصة تعليمية محلية للطلاب، تشتغل من غير إنترنت.">
+    <meta name="description" content="إفهم منصة تعليمية محلية للطلاب، تشتغل من غير إنترنت.">
 
-    <title>StudyHub Egypt | ذاكر على مزاجك</title>
+    <title>إفهم | ذاكر على مزاجك</title>
 
     <link rel="stylesheet" href="index.css">
     <link rel="manifest" href="manifest.json">
@@ -52,7 +29,7 @@
                 <img class="navbar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
 
                 <div>
-                    <h2>StudyHub</h2>
+                    <h2>إفهم</h2>
                     <span>التعليم في مصر</span>
                 </div>
 
@@ -77,7 +54,7 @@
                 </a>
 
                 <a href="./register" class="btn btn-primary" id="registerButton">
-                    ابدأ دلوقتي
+                    ابدأ الآن
                 </a>
 
                 <a href="./dashboard" class="btn btn-primary hidden" id="dashboardButton">
@@ -119,14 +96,14 @@
                     </h1>
 
                     <p>
-                        أهلاً بيك في StudyHub Egypt، منصتك التعليمية المحلية.
-                        ذاكر دروسك، حل اختبارات، وتابع تقدمك حتى لو مفيش إنترنت.
+                        مرحبًا بك في إفهم، منصتك التعليمية المحلية.
+                        ذاكر دروسك، حل اختبارات، وتابع تقدمك حتى لو لا يوجد إنترنت.
                     </p>
 
                     <div class="hero-buttons">
 
                         <a href="./register" class="btn btn-primary btn-large" id="heroStartButton">
-                            يلا نبدأ مذاكرة ←
+                            لنبدأ مذاكرة ←
                         </a>
 
                         <a href="./features" class="btn btn-secondary btn-large">
@@ -155,7 +132,7 @@
                         </div>
 
                         <p style="margin-top: 12px; margin-bottom: 0;">
-                            طريقة أسهل عشان تتابع مذاكرتك.
+                            طريقة أسهل لكي تتابع مذاكرتك.
                         </p>
 
                     </div>
@@ -175,13 +152,13 @@
                 <div class="section-header">
 
                     <div class="section-label">
-                        هتلاقي إيه هنا؟
+                        ستجد إيه هنا؟
                     </div>
 
-                    <h2>كل اللي محتاجه عشان تذاكر</h2>
+                    <h2>كل الذي محتاجه لكي تذاكر</h2>
 
                     <p>
-                        StudyHub بيجمع دروسك وموادك وأنشطتك التعليمية في مكان واحد.
+                        إفهم بيجمع دروسك وموادك وأنشطتك التعليمية في مكان واحد.
                     </p>
 
                 </div>
@@ -222,7 +199,7 @@
                         <h3>متابعة تقدمك</h3>
 
                         <p>
-                            تابع الدروس اللي خلصتها ونتايج اختباراتك.
+                            تابع الدروس الذي خلصتها ونتايج اختباراتك.
                         </p>
 
                     </div>
@@ -261,7 +238,7 @@
                         <h3>مواد مترتبة</h3>
 
                         <p>
-                            هتلاقي كل درس ومادة تحت المادة الدراسية بتاعته.
+                            ستجد كل درس ومادة تحت المادة الدراسية بتاعته.
                         </p>
 
                     </div>
@@ -284,7 +261,7 @@
                         المواد الدراسية
                     </div>
 
-                    <h2>اختار المادة اللي هتذاكرها</h2>
+                    <h2>اختر المادة الذي هتذاكرها</h2>
 
                     <p>
                         افتح أي مادة وابدأ من مكانك.
@@ -353,13 +330,13 @@
                 <div class="section-header">
 
                     <div class="section-label">
-                        عن StudyHub
+                        عن إفهم
                     </div>
 
-                    <h2>خلّي مذاكرتك أرتب وأسهل</h2>
+                    <h2>اجعل مذاكرتك أرتب وأسهل</h2>
 
                     <p>
-                        StudyHub Egypt معمول عشان يساعدك ترتب مذاكرتك،
+                        إفهم معمول لكي يساعدك ترتب مذاكرتك،
                         تفتح موادك التعليمية، وتتدرّب لوحدك حتى من غير إنترنت.
                     </p>
 
@@ -410,7 +387,7 @@
                         <img class="navbar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
 
                         <div>
-                            <h2>StudyHub</h2>
+                            <h2>إفهم</h2>
                             <span>التعليم في مصر</span>
                         </div>
 
@@ -450,12 +427,12 @@
             <div class="footer-bottom">
 
                 <span>
-                    © 2026 StudyHub Egypt. كل الحقوق محفوظة.<br>
+                    © 2026 إفهم. كل الحقوق محفوظة.<br>
                     <span>Made by Ventorea Studios</span>
                 </span>
 
                 <span>
-                    معمول عشانك.
+                    معمول لكيك.
                 </span>
 
                 <nav class="legal-links" aria-label="Legal pages" style="justify-content:center;margin:12px 0">
