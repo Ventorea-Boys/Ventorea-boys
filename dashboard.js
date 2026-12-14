@@ -100,11 +100,11 @@ const Dashboard = (() => {
             empty.className = "empty-state";
 
             const heading = document.createElement("h3");
-            heading.textContent = "لسه مفيش نشاط";
+            heading.textContent = "لا توجد أنشطة حديثة";
 
             const description = document.createElement("p");
             description.textContent =
-                "ابدأ ذاكر أو حل اختبار، وهتلاقي نشاطك هنا.";
+                "ابدأ الدراسة أو أجب عن اختبار، وستظهر أنشطتك هنا.";
 
             empty.append(heading, description);
             container.appendChild(empty);
@@ -205,7 +205,7 @@ const Dashboard = (() => {
             console.log("تم تحميل لوحة التحكم.");
         } catch (error) {
             console.error("تعذر تحميل لوحة التحكم:", error);
-            updateElement("welcomeMessage", "حصلت مشكلة في تحميل لوحة التحكم.");
+            updateElement("welcomeMessage", "حدث خطأ أثناء تحميل لوحة التحكم.");
         }
     }
 
