@@ -54,6 +54,7 @@ function send(res, status, body) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
 
   const authorization = req.headers.authorization || "";
@@ -79,7 +80,12 @@ export default async function handler(req, res) {
       return send(res, 503, { error: "لم يتم إعداد GEMINI_API_KEY في Vercel Environment Variables." });
     }
 
-    const message = String(req.body?.message || "").trim();
+    let requestBody = req.body;
+    if (typeof requestBody === "string") {
+      try { requestBody = JSON.parse(requestBody); }
+      catch { return send(res, 400, { error: "صيغة الطلب غير صالحة." }); }
+    }
+    const message = String(requestBody?.message || "").trim();
     if (!message || message.length > 6000) {
       return send(res, 400, { error: "اكتب رسالة من 1 إلى 6000 حرف." });
     }
@@ -102,7 +108,13 @@ export default async function handler(req, res) {
       }
     );
 
-    const data = await geminiResponse.json();
+    const geminiText = await geminiResponse.text();
+    let data;
+    try { data = JSON.parse(geminiText); }
+    catch {
+      console.error("Gemini returned a non-JSON response:", geminiText.slice(0, 500));
+      return send(res, 502, { error: "أعاد Gemini استجابة غير مفهومة. حاول مرة أخرى لاحقًا." });
+    }
     if (!geminiResponse.ok) {
       const detail = data?.error?.message || "Gemini API request failed.";
       return send(res, geminiResponse.status === 429 ? 429 : 502, { error: detail });
