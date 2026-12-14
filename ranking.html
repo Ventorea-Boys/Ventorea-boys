@@ -62,14 +62,13 @@
             <nav class="sidebar-nav">
                 <a href="./dashboard">لوحة التحكم</a>
                 <a href="./subjects">المواد الدراسية</a>
-                <a href="./materials">المواد التعليمية</a>
                 <a href="./quizzes">الاختبارات</a>
                 <a href="./ranking" class="active">التصنيف</a>
                 <a href="./profile">الملف الشخصي</a>
             </nav>
         </div>
         <div class="sidebar-bottom">
-            <button class="dashboard-button" id="logoutButton">تسجيل الخروج</button>
+            <button class="dashboard-button" id="logoutButton" hidden>تسجيل الخروج</button>
         </div>
     </aside>
     <main class="dashboard-main">
@@ -79,13 +78,13 @@
                 <h1 class="topbar-title">تصنيف الطلاب</h1>
             </div>
             <div class="topbar-right">
-                <div class="user-avatar" id="rankingUserAvatar">ط</div>
+                <div class="user-avatar" id="rankingUserAvatar" hidden></div>
             </div>
         </header>
         <section class="dashboard-section">
             <div class="ranking-intro">
-                <h2>أفضل الطلاب أداءً</h2>
-                <p>يعرض التصنيف متوسط نتائج الاختبارات المحفوظة. يتحسن ترتيبك مع كل اختبار تنهيه.</p>
+                <h2>تصنيف الطلاب ومستوياتهم</h2>
+                <p>التصنيف متاح للجميع. يبدأ كل طالب من المستوى الأول ويتقدم عند اجتياز الاختبارات.</p>
             </div>
             <div class="ranking-summary">
                 <div class="ranking-stat"><strong id="rankingStudents">—</strong><span>طلاب في التصنيف</span></div>
@@ -94,7 +93,7 @@
             </div>
             <section class="ranking-panel">
                 <div class="ranking-panel-head">
-                    <div><h3>الترتيب العام</h3><p>الترتيب حسب متوسط الدرجات، ثم عدد الاختبارات.</p></div>
+                    <div><h3>الترتيب العام</h3><p>الترتيب حسب المستوى ونقاط التقدم، ثم متوسط الدرجات.</p></div>
                     <span id="rankingUpdated" class="ranking-panel-note">نتائج مباشرة</span>
                 </div>
                 <div id="rankingList" class="ranking-list">
