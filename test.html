@@ -83,8 +83,15 @@ document.addEventListener("DOMContentLoaded", async () => {
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
           body: JSON.stringify({ message })
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "تعذر إكمال الطلب.");
+        const responseText = await response.text();
+        let result;
+        try { result = JSON.parse(responseText); }
+        catch {
+          const contentType = response.headers.get("content-type") || "غير معروف";
+          const preview = responseText.replace(/\s+/g, " ").slice(0, 180);
+          throw new Error(`الخادم أعاد صفحة غير متوقعة بدل JSON. رمز الحالة: ${response.status}. نوع المحتوى: ${contentType}. بداية الاستجابة: ${preview || "فارغة"}`);
+        }
+        if (!response.ok) throw new Error(result.error || `تعذر إكمال الطلب. رمز الحالة: ${response.status}`);
         bubble(result.answer, "ai");
         $("status").textContent = "النموذج: " + result.model;
       } catch (error) {
