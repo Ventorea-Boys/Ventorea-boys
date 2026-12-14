@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1e">
+    <meta name="description" content="تصنيف الطلاب حسب نتائج الاختبارات في منصة إفهم">
+    <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="manifest" href="manifest.json">
+    <title>تصنيف الطلاب | إفهم</title>
+    <script src="i18n.js?v=ranking-20261214" defer></script>
+    <style>
+        .ranking-intro { margin-bottom: 24px; }
+        .ranking-intro p { color: #aab8d0; margin-top: 8px; }
+        .ranking-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+        .ranking-stat { padding: 18px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; background: rgba(255,255,255,.04); }
+        .ranking-stat strong { display:block; font-size: 24px; margin-bottom: 5px; }
+        .ranking-stat span { color:#aab8d0; font-size:13px; }
+        .ranking-panel { border:1px solid rgba(255,255,255,.09); border-radius:16px; background:rgba(255,255,255,.035); overflow:hidden; }
+        .ranking-panel-head { padding:20px 22px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .ranking-panel-head p { color:#aab8d0; font-size:13px; margin-top:5px; }
+        .ranking-list { padding:8px 18px; }
+        .ranking-row { display:grid; grid-template-columns:48px minmax(0,1fr) 110px 110px; align-items:center; gap:14px; padding:14px 4px; border-bottom:1px solid rgba(255,255,255,.07); }
+        .ranking-row:last-child { border-bottom:0; }
+        .ranking-row.me { background:rgba(52,120,246,.10); border-radius:12px; padding-inline:12px; }
+        .ranking-position { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.07); font-weight:800; }
+        .ranking-row:nth-child(1) .ranking-position { background:rgba(250,204,21,.16); color:#facc15; }
+        .ranking-row:nth-child(2) .ranking-position { background:rgba(203,213,225,.15); color:#cbd5e1; }
+        .ranking-row:nth-child(3) .ranking-position { background:rgba(217,119,6,.16); color:#fbbf24; }
+        .ranking-student { display:flex; align-items:center; gap:12px; min-width:0; }
+        .ranking-avatar { width:42px; height:42px; flex:0 0 42px; border-radius:50%; object-fit:cover; background:#3478f6; display:grid; place-items:center; color:#fff; font-weight:800; overflow:hidden; }
+        .ranking-name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .ranking-you { color:#78aaff; font-size:11px; margin-top:4px; }
+        .ranking-value { text-align:center; font-weight:800; }
+        .ranking-value small { display:block; color:#aab8d0; font-size:11px; font-weight:400; margin-top:4px; }
+        .ranking-empty { padding:46px 20px; text-align:center; color:#aab8d0; }
+        .ranking-empty strong { display:block; color:#fff; font-size:18px; margin-bottom:8px; }
+        .ranking-loading { padding:35px; text-align:center; color:#aab8d0; }
+        @media(max-width:650px) {
+            .ranking-summary { grid-template-columns:1fr; }
+            .ranking-row { grid-template-columns:36px minmax(0,1fr) 74px 74px; gap:8px; padding:12px 0; }
+            .ranking-row.me { padding-inline:8px; }
+            .ranking-avatar { width:36px; height:36px; flex-basis:36px; }
+            .ranking-position { width:30px; height:30px; }
+            .ranking-value { font-size:13px; }
+            .ranking-student { gap:8px; }
+            .ranking-name { font-size:13px; }
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar" id="sidebar">
+        <a href="./dashboard" class="sidebar-brand">
+            <img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم">
+            <span>إفهم</span>
+        </a>
+        <div class="sidebar-section">
+            <p class="sidebar-section-title">القائمة الرئيسية</p>
+            <nav class="sidebar-nav">
+                <a href="./dashboard">لوحة التحكم</a>
+                <a href="./subjects">المواد الدراسية</a>
+                <a href="./materials">المواد التعليمية</a>
+                <a href="./quizzes">الاختبارات</a>
+                <a href="./ranking" class="active">التصنيف</a>
+                <a href="./profile">الملف الشخصي</a>
+            </nav>
+        </div>
+        <div class="sidebar-bottom">
+            <button class="dashboard-button" id="logoutButton">تسجيل الخروج</button>
+        </div>
+    </aside>
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة" aria-expanded="false">☰</button>
+                <h1 class="topbar-title">تصنيف الطلاب</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="user-avatar" id="rankingUserAvatar">ط</div>
+            </div>
+        </header>
+        <section class="dashboard-section">
+            <div class="ranking-intro">
+                <h2>أفضل الطلاب أداءً</h2>
+                <p>يعرض التصنيف متوسط نتائج الاختبارات المحفوظة. يتحسن ترتيبك مع كل اختبار تنهيه.</p>
+            </div>
+            <div class="ranking-summary">
+                <div class="ranking-stat"><strong id="rankingStudents">—</strong><span>طلاب في التصنيف</span></div>
+                <div class="ranking-stat"><strong id="rankingExams">—</strong><span>اختبارات مكتملة</span></div>
+                <div class="ranking-stat"><strong id="rankingAverage">—</strong><span>متوسط نتائج الطلاب</span></div>
+            </div>
+            <section class="ranking-panel">
+                <div class="ranking-panel-head">
+                    <div><h3>الترتيب العام</h3><p>الترتيب حسب متوسط الدرجات، ثم عدد الاختبارات.</p></div>
+                    <span id="rankingUpdated" class="ranking-panel-note">نتائج مباشرة</span>
+                </div>
+                <div id="rankingList" class="ranking-list">
+                    <div class="ranking-loading">جارٍ تحميل التصنيف...</div>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js?v=ranking-20261214"></script>
+<script src="ranking.js?v=ranking-20261214"></script>
+<script>
+    const menuButton = document.getElementById("menuButton");
+    const sidebar = document.getElementById("sidebar");
+    menuButton.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        menuButton.setAttribute("aria-expanded", isOpen);
+    });
+    document.addEventListener("click", event => {
+        if (window.innerWidth <= 760 && !sidebar.contains(event.target) && !menuButton.contains(event.target)) {
+            sidebar.classList.remove("open");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+    });
+    document.getElementById("logoutButton").addEventListener("click", () => Auth.logout());
+</script>
+</body>
+</html>
