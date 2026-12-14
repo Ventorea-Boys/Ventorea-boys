@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#080f24">
-<title>مختبر الذكاء الاصطناعي | إفهم</title>
+<title>Neo | مختبر إفهم</title>
 <link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
 <link rel="stylesheet" href="./dashboard.css">
 <link rel="stylesheet" href="./auth.css">
@@ -12,7 +12,7 @@
 .test-wrap{max-width:1050px;margin:0 auto}.test-notice{padding:15px 18px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:12px;color:#f5d28b;margin-bottom:18px}
 .test-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;margin:16px 0}
 .test-chat{min-height:300px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:5px}
-.bubble{max-width:90%;padding:13px 16px;border-radius:14px;white-space:pre-wrap;line-height:1.85;overflow-wrap:anywhere}
+.bubble{max-width:90%;padding:13px 16px;border-radius:14px;white-space:normal;line-height:1.85;overflow-wrap:anywhere;direction:auto;text-align:start}.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble h1,.bubble h2,.bubble h3{margin:12px 0 7px;line-height:1.5}.bubble ul,.bubble ol{margin:6px 0;padding-inline-start:24px}.bubble li{margin:3px 0}.bubble pre{direction:ltr;text-align:left;white-space:pre;overflow:auto;padding:12px;border-radius:9px;background:#08111f;border:1px solid #334155}.bubble code{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace;background:#0a1424;padding:2px 5px;border-radius:5px}.bubble pre code{background:transparent;padding:0}.bubble strong{font-weight:800;color:#fff}
 .bubble.user{align-self:flex-start;background:#173d83}.bubble.ai{align-self:stretch;background:#111e33;border:1px solid #263650}
 .test-compose{display:flex;gap:10px;align-items:flex-end}.test-compose textarea{flex:1;min-height:65px;resize:vertical;padding:13px;border:1px solid #354463;border-radius:11px;background:#0d1729;color:white;font:inherit}
 .test-compose button{border:0;border-radius:11px;padding:13px 20px;background:#3478f6;color:white;font-weight:700;cursor:pointer}.test-compose button:disabled{opacity:.5}
@@ -32,8 +32,8 @@
 <header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><div class="topbar-title"><h1>مختبر الذكاء الاصطناعي</h1><p>بيئة تطوير خاصة بمنصة إفهم</p></div></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">م</div></div></header>
 <section class="test-wrap">
 <div class="test-notice">هذه مساحة اختبار خاصة. لا تستخدمها لإرسال بيانات الطلاب أو تعديل سجلات الإنتاج.</div>
-<section class="test-card"><h2>محادثة Gemini</h2><p class="test-meta">يعرف المساعد معلومات أساسية عن صفحات إفهم وخدماتها. هذه المعلومات مرجعية وليست فحصًا مباشرًا لقاعدة البيانات.</p>
-<div id="chat" class="test-chat" aria-live="polite"><div class="bubble ai">مرحبًا. اسألني عن بنية إفهم أو ميزاته أو تكامل Gemini.</div></div>
+<section class="test-card"><h2>محادثة Neo</h2><p class="test-meta">Neo هو مساعد إفهم الخاص بالتطوير. يعرف معلومات أساسية عن صفحات المنصة وخدماتها.</p>
+<div id="chat" class="test-chat" aria-live="polite"><div class="bubble ai">مرحبًا، أنا Neo. اسألني عن إفهم أو تطوير المنصة.</div></div>
 <p id="status" class="test-status" role="status"></p>
 <form id="chatForm" class="test-compose"><textarea id="message" maxlength="6000" placeholder="اكتب سؤالك عن موقع إفهم..." required></textarea><button id="sendButton" type="submit">إرسال</button></form>
 </section>
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       bubble(message, "user");
       $("message").value = "";
       button.disabled = true;
-      $("status").textContent = "جارٍ انتظار Gemini...";
+      $("status").textContent = "Neo يكتب الآن...";
       try {
         const response = await fetch("/api/test-chat", {
           method: "POST",
@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           throw new Error(`الخادم أعاد صفحة غير متوقعة بدل JSON. رمز الحالة: ${response.status}. نوع المحتوى: ${contentType}. بداية الاستجابة: ${preview || "فارغة"}`);
         }
         if (!response.ok) throw new Error(result.error || `تعذر إكمال الطلب. رمز الحالة: ${response.status}`);
-        bubble(result.answer, "ai");
+        bubble(result.answer, "ai", true);
         $("status").textContent = "النموذج: " + result.model;
       } catch (error) {
         bubble("تعذر الحصول على إجابة: " + error.message, "ai");
