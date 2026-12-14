@@ -1,8 +1,8 @@
 /* StudyHub authentication powered by Supabase Auth.
    The publishable key is safe for browser use; never put a service-role key here. */
 (() => {
-    const SUPABASE_URL = "https://anrqdmdtzhzvsimfzqts.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xR2JhFiWFy9QHsVfqwYxjQ_3BDwYasB";
+    const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
 
     if (!window.supabase?.createClient) {
         console.error("Supabase JS did not load. Check the CDN connection.");
@@ -112,17 +112,14 @@
     async function loginWithGoogle() {
         try {
             const redirectTo = new URL("./dashboard", window.location.origin).href;
-            const { data, error } = await client.auth.signInWithOAuth({
+            const { error } = await client.auth.signInWithOAuth({
                 provider: "google",
                 options: {
                     redirectTo,
-                    skipBrowserRedirect: true,
-                    queryParams: { access_type: "online", prompt: "select_account" }
+                    queryParams: { prompt: "select_account" }
                 }
             });
             if (error) throw error;
-            if (!data?.url) throw new Error("لم يُرجع Supabase رابط تسجيل الدخول من Google.");
-            window.location.assign(data.url);
             return { success: true };
         } catch (error) {
             console.error("Google sign-in failed:", error);
