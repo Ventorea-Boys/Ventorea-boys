@@ -58,6 +58,32 @@
         return true;
     }
 
+    function getAuthRedirectUrl() {
+        const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+        const base = isLocal ? window.location.origin : "https://www.efham.pro";
+        return base + "/login";
+    }
+
+    async function resendSignupConfirmation(email) {
+        try {
+            email = email?.trim().toLowerCase();
+            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email || "")) {
+                throw new Error("اكتب بريدًا إلكترونيًا صحيحًا أولًا.");
+            }
+
+            const { error } = await client.auth.resend({
+                type: "signup",
+                email,
+                options: { emailRedirectTo: getAuthRedirectUrl() }
+            });
+            if (error) throw error;
+            return { success: true };
+        } catch (error) {
+            console.error("Resending confirmation email failed:", error);
+            return { success: false, message: error.message || "تعذر إرسال رسالة التأكيد الآن." };
+        }
+    }
+
     async function register({ name, email, password }) {
         try {
             name = name?.trim();
@@ -71,7 +97,7 @@
                 password,
                 options: {
                     data: { full_name: name },
-                    emailRedirectTo: new URL("./login", window.location.href).href
+                    emailRedirectTo: getAuthRedirectUrl()
                 }
             });
             if (error) throw error;
@@ -213,7 +239,7 @@
     window.SupabaseClient = client;
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
-        updateProfile, updateAvatar, resetPassword, requireAuth
+        updateProfile, updateAvatar, resetPassword, resendSignupConfirmation, requireAuth
     };
 
     // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
