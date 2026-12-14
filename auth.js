@@ -67,7 +67,7 @@
     async function resendSignupConfirmation(email) {
         try {
             email = email?.trim().toLowerCase();
-            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email || "")) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "")) {
                 throw new Error("اكتب بريدًا إلكترونيًا صحيحًا أولًا.");
             }
 
