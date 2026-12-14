@@ -246,17 +246,55 @@
                 }
             });
 
-            // Password recovery placeholder
-            document.getElementById("forgotPassword").addEventListener("click", (event) => {
+            // Resend email confirmation. Keep the response generic for account privacy.
+            resendButton.addEventListener("click", async () => {
+                const email = emailInput.value.trim().toLowerCase();
+                if (!email) {
+                    message.textContent = "اكتب بريدك الإلكتروني أولًا.";
+                    message.classList.add("error");
+                    return;
+                }
 
-                event.preventDefault();
-
-                message.textContent =
-                    "استعادة كلمة المرور غير متاحة حالياً في النسخة المحلية.";
-
-                message.classList.add("error");
-
+                resendButton.disabled = true;
+                const originalText = resendButton.textContent;
+                resendButton.textContent = "جارٍ الإرسال...";
+                try {
+                    const result = await Auth.resendSignupConfirmation(email);
+                    if (!result?.success) throw new Error(result?.message || "تعذر إرسال الرسالة.");
+                    message.textContent = "إذا كان البريد مسجلًا ويحتاج إلى تأكيد، فستصلك رسالة جديدة. افحص الوارد والرسائل غير المرغوب فيها.";
+                    message.classList.remove("error");
+                    message.classList.add("success");
+                } catch (error) {
+                    message.textContent = error.message || "تعذر إرسال رسالة التأكيد.";
+                    message.classList.remove("success");
+                    message.classList.add("error");
+                } finally {
+                    resendButton.disabled = false;
+                    resendButton.textContent = originalText;
+                }
             });
+
+            // Password recovery
+            document.getElementById("forgotPassword").addEventListener("click", async () => {
+                const email = emailInput.value.trim().toLowerCase();
+                if (!email) {
+                    message.textContent = "اكتب بريدك الإلكتروني أولًا.";
+                    message.classList.add("error");
+                    return;
+                }
+                try {
+                    await Auth.resetPassword(email);
+                    message.textContent = "إذا كان البريد مسجلًا، فستصلك رسالة لإعادة تعيين كلمة المرور.";
+                    message.classList.remove("error");
+                    message.classList.add("success");
+                } catch (error) {
+                    message.textContent = error.message || "تعذر إرسال رسالة إعادة تعيين كلمة المرور.";
+                    message.classList.remove("success");
+                    message.classList.add("error");
+                }
+            });
+
+        });
 
         });
     </script>
