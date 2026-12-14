@@ -129,6 +129,7 @@
                     <a href="./subjects">المواد الدراسية</a>
                     <a href="./materials">المواد التعليمية</a>
                     <a href="./quizzes" class="active">الاختبارات</a>
+                    <a href="./ranking">التصنيف</a>
                     <a href="./profile">الملف الشخصي</a>
                 </nav>
             </div>
@@ -295,13 +296,13 @@
 
             }
 
-            await إفهمDB.init();
+            await StudyHubDB.init();
 
             // Load quizzes and subjects
             async function loadData() {
 
-                quizzes = await إفهمDB.getAll("quizzes");
-                subjects = await إفهمEducation.getSubjects();
+                quizzes = await StudyHubDB.getAll("quizzes");
+                subjects = await StudyHubEducation.getSubjects();
 
                 $("subjectFilter").innerHTML =
                     '<option value="all">جميع المواد</option>';
@@ -526,7 +527,7 @@
                 // Save result locally
                 try {
 
-                    await إفهمDB.saveQuizResult({
+                    await StudyHubDB.saveQuizResult({
                         quizId: activeQuiz.id,
                         subjectId: activeQuiz.subjectId,
                         title: activeQuiz.title,
@@ -534,7 +535,7 @@
                         total: questions.length,
                         userId: currentUser.id
                     });
-                    await إفهمDB.addActivity(
+                    await StudyHubDB.addActivity(
                         `خلصت اختبار: ${activeQuiz.title || "مراجعة"}`,
                         "quiz",
                         currentUser.id
@@ -618,7 +619,7 @@
 
             // Initialize
             try {
-                await إفهمEducation.init();
+                await StudyHubEducation.init();
                 await loadData();
             } catch (error) {
                 console.error(error);
