@@ -232,9 +232,12 @@
                 googleButton.classList.add("is-loading");
                 googleButton.querySelector("span").textContent = "جارٍ التحويل إلى Google...";
 
-                const result = await Auth.loginWithGoogle();
-                if (!result?.success) {
-                    message.textContent = result?.message || "تعذر بدء تسجيل الدخول باستخدام Google.";
+                try {
+                    const result = await Auth.loginWithGoogle();
+                    if (!result?.success) throw new Error(result?.message || "تعذر بدء تسجيل الدخول باستخدام Google.");
+                } catch (error) {
+                    console.error("Google login button failed:", error);
+                    message.textContent = error?.message || "تعذر بدء تسجيل الدخول باستخدام Google. حاول مرة أخرى.";
                     message.classList.add("error");
                     googleButton.disabled = false;
                     googleButton.classList.remove("is-loading");
