@@ -240,6 +240,23 @@ body.dashboard-page {
     color: white;
 }
 
+/* Keep uploaded profile photos inside the small circular header avatar. */
+.user-avatar {
+    flex: 0 0 42px;
+    overflow: hidden;
+    position: relative;
+}
+
+.user-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
 /* WELCOME SECTION */
 
 .welcome-banner {
