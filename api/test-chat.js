@@ -1,7 +1,7 @@
 const ALLOWED_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const recentRequests = new Map();
 
 const WEBSITE_CONTEXT = `
