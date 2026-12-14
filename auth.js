@@ -173,6 +173,13 @@
                 data: { avatar_url: avatarUrl }
             });
             if (error) throw error;
+
+            const { error: profileError } = await client.from("profiles").update({
+                avatar_url: avatarUrl,
+                updated_at: new Date().toISOString()
+            }).eq("id", data.user.id);
+            if (profileError) throw profileError;
+
             return { success: true, user: toPublicUser(data.user) };
         } catch (error) {
             console.error("Avatar update failed:", error);
