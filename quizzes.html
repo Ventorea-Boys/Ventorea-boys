@@ -278,6 +278,7 @@
             // Authentication
             try {
 
+                await Auth.ready;
                 const user = await Auth.getCurrentUser();
 
                 if (!user) {
