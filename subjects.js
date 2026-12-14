@@ -33,7 +33,7 @@ async function uploadPdf(file){
   const upload=new tus.Upload(file,{
    endpoint:"https://"+PROJECT_ID+".storage.supabase.co/storage/v1/upload/resumable",
    retryDelays:[0,3000,5000,10000,20000],
-   headers:{authorization:"Bearer "+session.access_token,apikey:client.supabaseKey||""},
+   headers:{authorization:"Bearer "+session.access_token,apikey:"sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6"},
    uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
    metadata:{bucketName:BUCKET,objectName:path,contentType:"application/pdf",cacheControl:"3600"},
    onError:error=>reject(error),
