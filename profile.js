@@ -279,54 +279,6 @@ const StudyHubProfile = (() => {
 
     }
 
-    // Presence indicator: green online, red offline, yellow away, white hidden.
-    function updateConnection() {
-        const indicator = $("connectionIcon");
-        if (!indicator) return;
-
-        let hidden = false;
-        try { hidden = localStorage.getItem("efham-presence-hidden") === "true"; } catch (error) {}
-        const state = hidden ? "hidden" : !navigator.onLine ? "offline" :
-            document.hidden ? "away" : "online";
-        const colors = { online: "#22c55e", offline: "#ef4444", away: "#facc15", hidden: "#ffffff" };
-        const labels = { online: "متصل", offline: "غير متصل", away: "بالخارج", hidden: "الحالة مخفية" };
-
-        indicator.className = "connection-status status-" + state;
-        indicator.textContent = "";
-        indicator.style.setProperty("--presence-color", colors[state]);
-        indicator.title = labels[state] + "، اضغط لتغيير إظهار الحالة";
-        indicator.setAttribute("aria-label", labels[state]);
-        indicator.setAttribute("role", "button");
-        indicator.tabIndex = 0;
-    }
-
-    function setupConnectionStatus() {
-
-        window.addEventListener("online", updateConnection);
-        window.addEventListener("offline", updateConnection);
-        document.addEventListener("visibilitychange", updateConnection);
-
-        const indicator = $("connectionIcon");
-        if (indicator) {
-            const toggleHidden = () => {
-                let hidden = false;
-                try { hidden = localStorage.getItem("efham-presence-hidden") === "true"; } catch (error) {}
-                try { localStorage.setItem("efham-presence-hidden", String(!hidden)); } catch (error) {}
-                updateConnection();
-            };
-            indicator.addEventListener("click", toggleHidden);
-            indicator.addEventListener("keydown", event => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    toggleHidden();
-                }
-            });
-        }
-
-        updateConnection();
-
-    }
-
     // Protect profile page
     async function checkAuthentication() {
 
@@ -377,9 +329,7 @@ const StudyHubProfile = (() => {
 
         setupMobileNavigation();
         setupLogout();
-        setupConnectionStatus();
-
-        try {
+try {
 
             await loadStatistics();
 
