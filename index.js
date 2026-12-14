@@ -205,10 +205,40 @@ const StudyHubHome = (() => {
 
     }
 
+    // Persistent light and dark appearance
+    function setupThemeToggle() {
+        const button = document.getElementById("themeToggle");
+        if (!button) return;
+        const root = document.documentElement;
+
+        function applyTheme(theme) {
+            const isLight = theme === "light";
+            root.dataset.theme = isLight ? "light" : "dark";
+            button.textContent = isLight ? "🌙" : "☀️";
+            button.setAttribute("aria-pressed", String(isLight));
+            button.setAttribute("aria-label", isLight ? "تفعيل الوضع الداكن" : "تفعيل الوضع الفاتح");
+            button.title = isLight ? "تفعيل الوضع الداكن" : "تفعيل الوضع الفاتح";
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) themeColor.content = isLight ? "#f5f7fc" : "#080f1e";
+        }
+
+        let savedTheme = "dark";
+        try { savedTheme = localStorage.getItem("efham-theme") || "dark"; } catch (error) {}
+        applyTheme(savedTheme);
+
+        button.addEventListener("click", () => {
+            const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
+            applyTheme(nextTheme);
+            try { localStorage.setItem("efham-theme", nextTheme); } catch (error) {}
+        });
+    }
+
     // Initialize homepage
     async function init() {
 
         setupLanguage();
+
+        setupThemeToggle();
 
         setupCleanSectionRoute();
 
