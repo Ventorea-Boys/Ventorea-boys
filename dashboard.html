@@ -357,22 +357,46 @@
         }
     });
 
-    // Offline indicator
+    // Presence indicator: green online, red offline, yellow away, white hidden.
     function updateConnectionStatus() {
         const indicator = document.getElementById("connectionIcon");
+        if (!indicator) return;
+        let hidden = false;
+        try { hidden = localStorage.getItem("efham-presence-hidden") === "true"; } catch (error) {}
+        const state = hidden ? "hidden" : !navigator.onLine ? "offline" :
+            document.hidden ? "away" : "online";
+        const colors = { online: "#22c55e", offline: "#ef4444", away: "#facc15", hidden: "#ffffff" };
+        const labels = { online: "متصل", offline: "غير متصل", away: "بالخارج", hidden: "الحالة مخفية" };
+        indicator.className = "connection-status status-" + state;
+        indicator.textContent = "";
+        indicator.style.setProperty("--presence-color", colors[state]);
+        indicator.title = labels[state] + "، اضغط لتغيير إظهار الحالة";
+        indicator.setAttribute("aria-label", labels[state]);
+        indicator.setAttribute("role", "button");
+        indicator.tabIndex = 0;
+    }
 
-        if (navigator.onLine) {
-            indicator.style.color = "#22c55e";
-            indicator.title = "متصل بالإنترنت";
-        } else {
-            indicator.style.color = "#f59e0b";
-            indicator.title = "من غير إنترنت";
-        }
+    function togglePresenceVisibility() {
+        let hidden = false;
+        try { hidden = localStorage.getItem("efham-presence-hidden") === "true"; } catch (error) {}
+        try { localStorage.setItem("efham-presence-hidden", String(!hidden)); } catch (error) {}
+        updateConnectionStatus();
+    }
+
+    const connectionIndicator = document.getElementById("connectionIcon");
+    if (connectionIndicator) {
+        connectionIndicator.addEventListener("click", togglePresenceVisibility);
+        connectionIndicator.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                togglePresenceVisibility();
+            }
+        });
     }
 
     window.addEventListener("online", updateConnectionStatus);
     window.addEventListener("offline", updateConnectionStatus);
-
+    document.addEventListener("visibilitychange", updateConnectionStatus);
     updateConnectionStatus();
 
     // Logout
