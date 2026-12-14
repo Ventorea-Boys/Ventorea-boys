@@ -77,7 +77,21 @@ function renderExam(exam){
   output.replaceChildren();
   const result=document.createElement("div");result.className="learning-doc";
   result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");
-  output.append(result);say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");
+  output.append(result);
+  if(mode==="submit"&&Array.isArray(data.feedback)){
+   data.feedback.forEach((item,index)=>{
+    const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";
+    const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);
+    const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);
+    if(!item.is_correct){
+     const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);
+     const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);
+     const reason=document.createElement("p");reason.textContent="السبب: "+item.explanation;review.append(reason);
+    }
+    output.append(review);
+   });
+  }
+  say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");
  };
  form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
  quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
