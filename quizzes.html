@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#080f24">
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
 
-    <title>الاختبارات | StudyHub Egypt</title>
+    <title>الاختبارات | إفهم</title>
 
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="auth.css">
@@ -118,7 +118,7 @@
 
             <a href="." class="sidebar-brand">
                 <img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
-                <span>StudyHub Egypt</span>
+                <span>إفهم</span>
             </a>
 
             <div class="sidebar-section">
@@ -179,7 +179,7 @@
                     <input
                         type="search"
                         id="quizSearch"
-                        placeholder="دوّر على اختبار..."
+                        placeholder="ابحث على اختبار..."
                     >
 
                     <select id="subjectFilter">
@@ -191,7 +191,7 @@
                 <div class="subjects-grid" id="quizList">
 
                     <div class="empty-state">
-                        <h3>مفيش اختبارات دلوقتي</h3>
+                        <h3>لا يوجد اختبارات الآن</h3>
                         <p>الاختبارات المحفوظة على جهازك هتظهر هنا.</p>
                     </div>
 
@@ -295,13 +295,13 @@
 
             }
 
-            await StudyHubDB.init();
+            await إفهمDB.init();
 
             // Load quizzes and subjects
             async function loadData() {
 
-                quizzes = await StudyHubDB.getAll("quizzes");
-                subjects = await StudyHubEducation.getSubjects();
+                quizzes = await إفهمDB.getAll("quizzes");
+                subjects = await إفهمEducation.getSubjects();
 
                 $("subjectFilter").innerHTML =
                     '<option value="all">جميع المواد</option>';
@@ -526,7 +526,7 @@
                 // Save result locally
                 try {
 
-                    await StudyHubDB.saveQuizResult({
+                    await إفهمDB.saveQuizResult({
                         quizId: activeQuiz.id,
                         subjectId: activeQuiz.subjectId,
                         title: activeQuiz.title,
@@ -534,7 +534,7 @@
                         total: questions.length,
                         userId: currentUser.id
                     });
-                    await StudyHubDB.addActivity(
+                    await إفهمDB.addActivity(
                         `خلصت اختبار: ${activeQuiz.title || "مراجعة"}`,
                         "quiz",
                         currentUser.id
@@ -618,7 +618,7 @@
 
             // Initialize
             try {
-                await StudyHubEducation.init();
+                await إفهمEducation.init();
                 await loadData();
             } catch (error) {
                 console.error(error);
