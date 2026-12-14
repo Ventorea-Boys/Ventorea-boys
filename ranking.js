@@ -77,14 +77,13 @@
     async function init() {
         const list = $("rankingList");
         try {
-            await Auth.ready;
-            const user = await Auth.getCurrentUser();
-            if (!user) {
-                window.location.href = "./login";
-                return;
-            }
+            let user = null;
+            try { await Auth.ready; user = await Auth.getCurrentUser(); } catch (_) {}
             const avatar = $("rankingUserAvatar");
-            if (avatar) {
+            const logout = $("logoutButton");
+            if (logout && user) logout.hidden = false;
+            if (avatar && user) {
+                avatar.hidden = false;
                 if (user.avatarUrl) {
                     avatar.textContent = "";
                     const image = document.createElement("img");
@@ -102,10 +101,10 @@
 
             const { data, error } = await SupabaseClient
                 .from("student_rankings")
-                .select("user_id, full_name, avatar_url, exams_count, average_percentage, best_percentage")
+                .select("user_id, full_name, avatar_url, exams_count, average_percentage, best_percentage, level, level_points")
+                .order("level", { ascending: false })
+                .order("level_points", { ascending: false })
                 .order("average_percentage", { ascending: false })
-                .order("exams_count", { ascending: false })
-                .order("best_percentage", { ascending: false })
                 .limit(100);
             if (error) throw error;
 
@@ -117,7 +116,7 @@
                 : 0;
             $("rankingAverage").textContent = rows.length ? average + "%" : "—";
 
-            renderRows(rows, user.id);
+            renderRows(rows, user?.id || null);
         } catch (error) {
             console.error("Ranking load failed:", error);
             list.replaceChildren();
