@@ -108,6 +108,24 @@
         }
     }
 
+    async function loginWithGoogle() {
+        try {
+            const redirectTo = new URL("./dashboard", window.location.origin).href;
+            const { data, error } = await client.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo,
+                    queryParams: { access_type: "online", prompt: "select_account" }
+                }
+            });
+            if (error) throw error;
+            return { success: true, data };
+        } catch (error) {
+            console.error("Google sign-in failed:", error);
+            return { success: false, message: error.message || "تعذر تسجيل الدخول باستخدام Google." };
+        }
+    }
+
     async function getCurrentUser() {
         const { data, error } = await client.auth.getUser();
         if (error && error.name !== "AuthSessionMissingError") throw error;
@@ -169,7 +187,7 @@
 
     window.SupabaseClient = client;
     window.Auth = {
-        init, register, login, logout, getCurrentUser,
+        init, register, login, loginWithGoogle, logout, getCurrentUser,
         updateProfile, resetPassword, requireAuth
     };
 
