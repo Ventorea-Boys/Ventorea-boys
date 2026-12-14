@@ -86,7 +86,7 @@ const StudyHubHome = (() => {
         try {
 
             if (!window.Auth) {
-                throw new Error("نظام تسجيل الدخول مش متاح حالياً.");
+                throw new Error("نظام تسجيل الدخول غير متاح حاليًا.");
             }
 
             const user = await Auth.getCurrentUser();
