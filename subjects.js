@@ -50,6 +50,39 @@ async function uploadPdf(file){
   upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start();}).catch(reject);
  });
 }
+
+function renderExam(exam){
+ const output=$("aiOutput");output.replaceChildren();
+ const heading=document.createElement("h3");heading.textContent=exam.title||"اختبار المحاضرة";output.append(heading);
+ const form=document.createElement("form");form.id="generatedExamForm";
+ exam.questions.forEach((q,index)=>{
+  const field=document.createElement("fieldset");field.className="learning-doc";field.style.margin="14px 0";
+  const legend=document.createElement("legend");legend.textContent=(index+1)+". "+q.question;field.append(legend);
+  q.options.forEach((option,choice)=>{
+   const label=document.createElement("label");label.style.display="block";label.style.padding="9px";
+   const radio=document.createElement("input");radio.type="radio";radio.name="answer-"+index;radio.value=String(choice);
+   label.append(radio,document.createTextNode(" "+option));field.append(label);
+  });
+  form.append(field);
+ });
+ const actions=document.createElement("div");actions.className="learning-actions";
+ const submit=document.createElement("button");submit.type="submit";submit.textContent="تسليم الاختبار";
+ const quit=document.createElement("button");quit.type="button";quit.textContent="إنهاء الاختبار الآن";quit.style.background="#a83242";
+ actions.append(submit,quit);form.append(actions);output.append(form);
+ const close=async mode=>{
+  submit.disabled=true;quit.disabled=true;
+  const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});
+  const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  output.replaceChildren();
+  const result=document.createElement("div");result.className="learning-doc";
+  result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");
+  output.append(result);say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");
+ };
+ form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
+ quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
+}
+
 async function requestAI(mode){
  if(busy)return;
  if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
@@ -62,6 +95,7 @@ async function requestAI(mode){
   const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
+  if(mode==="exam"){renderExam(data);return;}
   $("aiOutput").textContent=typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2);
  }finally{setBusy(false);}
 }
