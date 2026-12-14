@@ -103,6 +103,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
  try{
   await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}
   $("userAvatar").textContent=(user.name||"ط").charAt(0);
+  const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");
+  for(const attempt of (activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}
   await loadDocuments();
  }catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
  $("pdfFile").addEventListener("change",async e=>{try{await uploadPdf(e.target.files?.[0]);}catch(error){say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
