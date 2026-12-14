@@ -56,17 +56,25 @@ const StudyHubProfile = (() => {
             $("accountEmail").value = email;
         }
 
-        if ($("profileAvatar")) {
-            $("profileAvatar").textContent = initial;
-        }
+        const avatarUrl = user.avatarUrl || "";
 
-        if ($("topAvatar")) {
-            $("topAvatar").textContent = initial;
-        }
-
-        if ($("userAvatar")) {
-            $("userAvatar").textContent = initial;
-        }
+        ["profileAvatar", "topAvatar", "userAvatar"].forEach(id => {
+            const element = $(id);
+            if (!element) return;
+            if (avatarUrl) {
+                element.textContent = "";
+                let image = element.querySelector("img");
+                if (!image) {
+                    image = document.createElement("img");
+                    image.alt = "الصورة الشخصية";
+                    element.appendChild(image);
+                }
+                image.src = avatarUrl;
+            } else {
+                element.querySelector("img")?.remove();
+                element.textContent = initial;
+            }
+        });
 
         if ($("accountCreated")) {
 
@@ -169,6 +177,69 @@ const StudyHubProfile = (() => {
 
     }
 
+    // Upload and save the student's profile photo
+    async function uploadAvatar(event) {
+        const input = event.target;
+        const file = input.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+            showMessage("اختر صورة بصيغة JPG أو PNG أو WebP.", "error");
+            input.value = "";
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            showMessage("يجب ألا يتجاوز حجم الصورة 2 ميجابايت.", "error");
+            input.value = "";
+            return;
+        }
+        if (!window.SupabaseClient || !currentUser?.id || !window.Auth?.updateAvatar) {
+            showMessage("خدمة الصور غير متاحة حاليًا. حدّث الصفحة وحاول مرة أخرى.", "error");
+            input.value = "";
+            return;
+        }
+
+        const button = document.querySelector(".avatar-upload-button");
+        const originalText = button?.textContent || "تغيير الصورة الشخصية";
+        if (button) {
+            button.textContent = "جارٍ رفع الصورة...";
+            button.style.pointerEvents = "none";
+            button.style.opacity = "0.65";
+        }
+
+        try {
+            const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+            const filePath = currentUser.id + "/" + Date.now() + "." + extension;
+            const { error: uploadError } = await SupabaseClient.storage
+                .from("avatars")
+                .upload(filePath, file, {
+                    cacheControl: "3600",
+                    contentType: file.type,
+                    upsert: false
+                });
+            if (uploadError) throw uploadError;
+
+            const { data } = SupabaseClient.storage.from("avatars").getPublicUrl(filePath);
+            const result = await Auth.updateAvatar(data.publicUrl);
+            if (!result?.success) throw new Error(result?.message || "تعذر حفظ الصورة الشخصية.");
+
+            currentUser.avatarUrl = data.publicUrl;
+            renderProfile(currentUser);
+            showMessage("تم تحديث صورتك الشخصية بنجاح.", "success");
+        } catch (error) {
+            console.error("Avatar upload failed:", error);
+            showMessage(error.message || "حدث خطأ أثناء رفع الصورة.", "error");
+        } finally {
+            input.value = "";
+            if (button) {
+                button.textContent = originalText;
+                button.style.pointerEvents = "";
+                button.style.opacity = "";
+            }
+        }
+    }
+
     // Mobile navigation
     function setupMobileNavigation() {
 
@@ -269,6 +340,9 @@ const StudyHubProfile = (() => {
         if (!authenticated) return;
 
         renderProfile(currentUser);
+
+        const avatarInput = $("avatarUpload");
+        if (avatarInput) avatarInput.addEventListener("change", uploadAvatar);
 
         const profileForm = $("profileForm");
         if (profileForm) {
