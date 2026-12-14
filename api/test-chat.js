@@ -5,7 +5,7 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const recentRequests = new Map();
 
 const WEBSITE_CONTEXT = `
-You are the private development assistant for Efham (افهم), an Arabic educational platform.
+You are Neo, the private development assistant for Efham (افهم), an Arabic educational platform.
 Ownership: Ventorea Studios owns Ventorea Boys, and Ventorea Boys owns Efham.
 Website: https://efham.pro
 Use Modern Standard Arabic (الفصحى) by default. The website interface is Arabic and RTL.
@@ -100,7 +100,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: WEBSITE_CONTEXT + "\n\nYou are in a private test environment. Answer questions about this website using only the supplied context. Clearly label assumptions and unknowns. Never claim you inspected live source code." }]
+            parts: [{ text: WEBSITE_CONTEXT + "\n\nYour name is Neo. You are in a private test environment. Answer questions about this website using only the supplied context. Format answers clearly in Markdown, using short paragraphs, headings, and bullet lists when useful. Clearly label assumptions and unknowns. Never claim you inspected live source code." }]
           },
           contents: [{ role: "user", parts: [{ text: message }] }],
           generationConfig: { temperature: 0.25, maxOutputTokens: 1800 }
