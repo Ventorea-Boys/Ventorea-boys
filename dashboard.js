@@ -191,6 +191,7 @@ const Dashboard = (() => {
                 throw new Error("تعذر تحميل مكونات المنصة.");
             }
 
+            await Auth.ready;
             currentUser = await Auth.getCurrentUser();
             if (!currentUser) {
                 window.location.href = "./login";
