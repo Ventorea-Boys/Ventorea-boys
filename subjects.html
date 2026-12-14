@@ -8,7 +8,7 @@
 
     
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
-<title>المواد الدراسية | StudyHub Egypt</title>
+<title>المواد الدراسية | إفهم</title>
 
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="auth.css">
@@ -127,7 +127,7 @@
 
             <a href="." class="sidebar-brand">
                 <img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
-                <span>StudyHub Egypt</span>
+                <span>إفهم</span>
             </a>
 
             <div class="sidebar-section">
@@ -278,13 +278,13 @@
             }
 
             // Initialize local database
-            await StudyHubDB.init();
-            await StudyHubEducation.init();
+            await إفهمDB.init();
+            await إفهمEducation.init();
 
             // Load subjects
             async function loadSubjects() {
 
-                subjects = await StudyHubEducation.getSubjects();
+                subjects = await إفهمEducation.getSubjects();
 
                 renderSubjects(subjects);
 
@@ -359,7 +359,7 @@
 
                     grid.appendChild(card);
 
-                    StudyHubEducation.getLessons(subject.id)
+                    إفهمEducation.getLessons(subject.id)
                         .then(lessons => {
                             lessonCount.textContent =
                                 `عدد الدروس: ${lessons.length}`;
@@ -393,7 +393,7 @@
                 try {
 
                     const lessons =
-                        await StudyHubEducation.getLessons(subject.id);
+                        await إفهمEducation.getLessons(subject.id);
 
                     if (lessons.length === 0) {
 
@@ -436,7 +436,7 @@
                         completeButton.className = "dashboard-button";
                         completeButton.style.marginTop = "12px";
                         completeButton.textContent = "علّمت الدرس إني خلصته";
-                        StudyHubDB.find(
+                        إفهمDB.find(
                             "progress",
                             progress => progress.userId === user.id &&
                                 progress.lessonId === lesson.id &&
@@ -452,7 +452,7 @@
                         completeButton.addEventListener("click", async () => {
                             completeButton.disabled = true;
                             try {
-                                await StudyHubEducation.finishLesson(lesson.id);
+                                await إفهمEducation.finishLesson(lesson.id);
                                 completeButton.textContent = "خلصت الدرس ✓";
                                 $("subjectsMessage").textContent =
                                     "تمام! اتحفظ تقدمك في الدرس.";
