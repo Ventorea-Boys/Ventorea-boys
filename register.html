@@ -226,7 +226,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-    <script src="auth.js?v=session-ready-20261214"></script>
+    <script src="auth.js?v=auth-confirmation-20261215"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
@@ -301,6 +301,26 @@
 
                 $("strengthLabel").textContent = labels[score];
 
+            });
+
+            resendButton.addEventListener("click", async () => {
+                const emailToConfirm = confirmationEmail || emailInput.value.trim().toLowerCase();
+                resendButton.disabled = true;
+                resendButton.textContent = "جارٍ إرسال الرسالة...";
+                try {
+                    const result = await Auth.resendSignupConfirmation(emailToConfirm);
+                    if (!result?.success) throw new Error(result?.message || "تعذر إرسال الرسالة.");
+                    message.textContent = "إذا كان الحساب يحتاج إلى تأكيد، فستصلك رسالة جديدة. افحص الوارد والرسائل غير المرغوب فيها.";
+                    message.classList.remove("error");
+                    message.classList.add("success");
+                } catch (error) {
+                    message.textContent = error.message || "تعذر إرسال رسالة التأكيد.";
+                    message.classList.remove("success");
+                    message.classList.add("error");
+                } finally {
+                    resendButton.disabled = false;
+                    resendButton.textContent = "إعادة إرسال رسالة التأكيد";
+                }
             });
 
             // Registration
