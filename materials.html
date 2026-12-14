@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#080f24">
     <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
 
-    <title>المواد التعليمية | StudyHub Egypt</title>
+    <title>المواد التعليمية | إفهم</title>
 
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="auth.css">
@@ -24,7 +24,7 @@
 
             <a href="." class="sidebar-brand">
                 <img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
-                <span>StudyHub Egypt</span>
+                <span>إفهم</span>
             </a>
 
             <div class="sidebar-section">
@@ -77,23 +77,23 @@
                 <div class="section-heading">
                     <div>
                         <h2>مكتبة التعلم</h2>
-                        <p>دوّر على ملخصاتك وموادك التعليمية.</p>
+                        <p>ابحث على ملخصاتك وموادك التعليمية.</p>
                     </div>
                 </div>
 
                 <!-- Search -->
                 <div class="form-group">
-                    <label for="materialSearch">دوّر على مادة تعليمية</label>
+                    <label for="materialSearch">ابحث على مادة تعليمية</label>
                     <input
                         type="search"
                         id="materialSearch"
-                        placeholder="دوّر بالاسم أو المحتوى..."
+                        placeholder="ابحث بالاسم أو المحتوى..."
                     >
                 </div>
 
                 <!-- Filters -->
                 <div class="form-group">
-                    <label for="subjectFilter">اختار مادة</label>
+                    <label for="subjectFilter">اختر مادة</label>
                     <select id="subjectFilter">
                         <option value="all">جميع المواد</option>
                     </select>
@@ -107,7 +107,7 @@
 
                     <div class="empty-state" id="emptyState">
                         <h3>لا توجد مواد تعليمية حالياً</h3>
-                        <p>المواد التعليمية اللي محفوظة على جهازك هتظهر هنا.</p>
+                        <p>المواد التعليمية الذي محفوظة على جهازك هتظهر هنا.</p>
                     </div>
 
                 </div>
@@ -158,8 +158,8 @@
             }
 
             // Initialize local database
-            await StudyHubDB.init();
-            await StudyHubEducation.init();
+            await إفهمDB.init();
+            await إفهمEducation.init();
 
             let materials = [];
             let subjects = [];
@@ -167,8 +167,8 @@
             // Load subjects and materials
             async function loadData() {
 
-                subjects = await StudyHubEducation.getSubjects();
-                materials = await StudyHubEducation.getMaterials();
+                subjects = await إفهمEducation.getSubjects();
+                materials = await إفهمEducation.getMaterials();
 
                 populateSubjectFilter();
                 renderMaterials();
