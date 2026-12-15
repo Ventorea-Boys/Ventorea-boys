@@ -28,7 +28,7 @@
 <aside class="dashboard-sidebar" id="sidebar">
 <a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم"><span>إفهم</span></a>
 <div class="sidebar-section"><p class="sidebar-section-title">القائمة الرئيسية</p><nav class="sidebar-nav">
-<a href="./dashboard">لوحة التحكم</a><a href="./subjects" class="active">المواد الدراسية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
+<a href="./dashboard">لوحة التحكم</a><a href="./subjects" class="active">المواد الدراسية</a><a href="./summaries">ملخصاتي الذكية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
 </nav></div><div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">تسجيل الخروج</button></div>
 </aside>
 <main class="dashboard-main">
@@ -36,7 +36,7 @@
 <section class="dashboard-section learning-wrap">
 <div class="section-heading"><div><h2>مركز التعلّم الذكي</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
 <section class="learning-card">
-<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. الحد الحالي للتخزين 500 ميجابايت للملف.</p>
+<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات كبيرة حتى 100 ميجابايت للتلخيص بالذكاء الاصطناعي.</p>
 <div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">سيُحفظ الملف في مساحة خاصة بحسابك.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
 <div class="learning-progress"><div id="uploadProgress"></div></div><p id="uploadStatus" class="learning-muted" role="status"></p>
 </section>
@@ -52,7 +52,13 @@
 <p class="learning-muted">اختر عدد الأسئلة الذي تريده، حتى 200 سؤال في الاختبار الواحد حاليًا.</p>
 <div class="learning-actions"><button id="generateExamButton" type="button">إنشاء الاختبار</button></div>
 </section>
-<section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div></section>
+<section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div>
+<div id="summarySavePanel" hidden style="margin-top:18px;padding:16px;border:1px solid rgba(100,150,255,.28);border-radius:12px">
+<h4>احفظ ملخصك للرجوع إليه</h4>
+<label for="summaryFolderSelect">اختر مجلدًا</label>
+<select id="summaryFolderSelect" class="learning-select"><option value="">بدون مجلد</option></select>
+<div class="learning-actions"><button id="saveSummaryButton" type="button">حفظ في ملخصاتي</button><button id="downloadSummaryButton" type="button">طباعة / حفظ PDF</button><button id="createSummaryFolderButton" type="button">إنشاء مجلد</button><a class="learning-button" href="./summaries" style="text-decoration:none">فتح ملخصاتي</a></div>
+</div></section>
 <p id="learningMessage" class="auth-message" role="status" aria-live="polite"></p>
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
