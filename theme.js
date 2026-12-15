@@ -21,7 +21,10 @@
   const apply = settings => {
     document.documentElement.dataset.theme = settings.mode;
     document.documentElement.style.setProperty("--dash-primary", settings.accent);
+    document.documentElement.style.setProperty("--primary", settings.accent);
     document.documentElement.style.setProperty("--dash-primary-hover", settings.accent);
+    document.documentElement.style.setProperty("--primary-hover", settings.accent);
+    document.documentElement.style.setProperty("--primary-light", settings.accent);
     document.documentElement.style.setProperty("--dash-accent-soft", settings.accent + "26");
     document.documentElement.style.setProperty("--dash-accent-glow", settings.accent + "35");
     const meta = document.querySelector('meta[name="theme-color"]');
