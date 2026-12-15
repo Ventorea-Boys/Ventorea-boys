@@ -24,7 +24,7 @@ async function loadDocuments(){
 async function uploadPdf(file){
  if(!file)return;
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))throw new Error("اختر ملف PDF فقط.");
- if(file.size>100*1024*1024)throw new Error("حجم الملف أكبر من 100 ميجابايت، وهو الحد الحالي للتلخيص بالذكاء الاصطناعي.");
+ if(file.size>500*1024*1024)throw new Error("حجم الملف أكبر من 500 ميجابايت.");
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
  const {data:{session},error:sessionError}=await client.auth.getSession();
  if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
