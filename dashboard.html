@@ -16,6 +16,32 @@
     <link rel="stylesheet" href="auth.css">
     <link rel="manifest" href="manifest.json">
     <script src="i18n.js?v=msa-arabic-20261214" defer></script>
+
+<style>
+.study-plan-card{padding:22px;margin:18px 0;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.04)}
+.study-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.study-plan-day{padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(17,28,53,.7)}
+.study-plan-day h4{margin:0 0 9px}
+.study-plan-subject{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.study-plan-subject:last-child{border:0}
+.study-plan-edit{border:0;border-radius:9px;padding:10px 14px;background:#3478f6;color:#fff;font-weight:700;cursor:pointer}
+.onboarding-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,20,.88);backdrop-filter:blur(12px);overflow:auto}
+.onboarding-overlay.open{display:flex}
+.onboarding-panel{width:min(860px,100%);max-height:94vh;overflow:auto;padding:26px;border:1px solid rgba(120,160,230,.2);border-radius:20px;background:#0d1930;color:#f5f7fb;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.onboarding-panel h2{margin:0 0 8px}.onboarding-panel>p{color:#aab8d0;line-height:1.8}
+.onboarding-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.onboarding-field{display:grid;gap:8px}.onboarding-field label,.onboarding-label{font-weight:700}
+.onboarding-field select,.onboarding-field input[type=number]{width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#111f3a;color:#fff}
+.onboarding-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:9px}
+.onboarding-option{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.035);cursor:pointer}
+.onboarding-option input{accent-color:#3478f6}
+.onboarding-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px}
+.onboarding-actions button{padding:12px 18px;border:0;border-radius:10px;background:#3478f6;color:white;font-weight:700;cursor:pointer}
+.onboarding-actions button:disabled{opacity:.6;cursor:wait}
+.onboarding-message{min-height:24px;color:#ffaaaa}
+.onboarding-help{font-size:13px;color:#aab8d0}
+@media(max-width:620px){.onboarding-fields{grid-template-columns:1fr}.onboarding-panel{padding:18px}}
+</style>
 </head>
 
 <body class="dashboard-page">
@@ -133,6 +159,14 @@
             </p>
 
         </section>
+        <section class="dashboard-section study-plan-card" id="studyPlanSection" hidden>
+            <div class="section-heading">
+                <div><h2>خطتي الدراسية</h2><p id="studyPlanSummary">جدولك الأسبوعي حسب وقتك والمواد التي اخترتها.</p></div>
+                <button type="button" class="study-plan-edit" id="editStudyPlanButton">تعديل الخطة</button>
+            </div>
+            <div class="study-plan-grid" id="studyPlanGrid"></div>
+        </section>
+
 
         <!-- STATISTICS -->
         <section class="dashboard-section">
@@ -320,6 +354,71 @@
 
     </main>
 
+</div>
+
+
+<div class="onboarding-overlay" id="studyOnboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+  <section class="onboarding-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span style="color:#80aaff;font-weight:700">إعداد خطتك الدراسية</span>
+      <span class="onboarding-help">إفهم · خطتك تبدأ من هنا</span>
+    </div>
+    <h2 id="onboardingTitle">خلّينا نجهز مساحة مذاكرتك</h2>
+    <p>اختر صفك وموادك والأيام المناسبة لك. سنرتب لك جدولًا أسبوعيًا قابلًا للتعديل.</p>
+    <form id="studyOnboardingForm">
+      <div class="onboarding-fields">
+        <div class="onboarding-field">
+          <label for="studentGrade">الصف الدراسي</label>
+          <select id="studentGrade" required>
+            <option value="">اختر الصف</option>
+            <option value="7">الصف الأول الإعدادي</option>
+            <option value="8">الصف الثاني الإعدادي</option>
+            <option value="9">الصف الثالث الإعدادي</option>
+            <option value="10">الصف الأول الثانوي</option>
+            <option value="11">الصف الثاني الثانوي</option>
+            <option value="12">الصف الثالث الثانوي</option>
+          </select>
+        </div>
+        <div class="onboarding-field" id="trackField" hidden>
+          <label for="academicTrack">المسار الدراسي</label>
+          <select id="academicTrack">
+            <option value="">اختر المسار</option>
+            <option value="medicine">الطب وعلوم الحياة</option>
+            <option value="engineering">الهندسة وعلوم الحاسب</option>
+            <option value="business">الأعمال</option>
+            <option value="arts">الآداب والفنون</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="onboarding-label">المواد التي تدرسها</div>
+        <p class="onboarding-help">اختر كل المواد الموجودة في جدولك الدراسي.</p>
+        <div class="onboarding-options" id="subjectOptions"></div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="onboarding-label">الأيام المتاحة للمذاكرة</div>
+        <div class="onboarding-options" id="dayOptions">
+          <label class="onboarding-option"><input type="checkbox" value="saturday"> السبت</label>
+          <label class="onboarding-option"><input type="checkbox" value="sunday"> الأحد</label>
+          <label class="onboarding-option"><input type="checkbox" value="monday"> الاثنين</label>
+          <label class="onboarding-option"><input type="checkbox" value="tuesday"> الثلاثاء</label>
+          <label class="onboarding-option"><input type="checkbox" value="wednesday"> الأربعاء</label>
+          <label class="onboarding-option"><input type="checkbox" value="thursday"> الخميس</label>
+          <label class="onboarding-option"><input type="checkbox" value="friday"> الجمعة</label>
+        </div>
+      </div>
+      <div class="onboarding-field" style="max-width:320px;margin-top:20px">
+        <label for="studyHours">كم ساعة تستطيع المذاكرة يوميًا؟</label>
+        <input id="studyHours" type="number" min="0.5" max="12" step="0.5" value="2" required>
+        <span class="onboarding-help">اختر وقتًا واقعيًا يناسب يومك، ويمكنك تغييره لاحقًا.</span>
+      </div>
+      <p class="onboarding-message" id="onboardingMessage" role="status" aria-live="polite"></p>
+      <div class="onboarding-actions">
+        <span class="onboarding-help">يمكنك تعديل اختياراتك من ملفك الشخصي لاحقًا.</span>
+        <button type="submit" id="saveStudyPlanButton">حفظ وإنشاء الجدول</button>
+      </div>
+    </form>
+  </section>
 </div>
 
 <!-- LOCAL SCRIPTS -->
