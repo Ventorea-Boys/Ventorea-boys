@@ -132,6 +132,7 @@ async function requestAI(mode){
  const count=Number($("questionCount").value);
  if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");
  if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");
+ if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
  setBusy(true);$("aiOutput").textContent="جارٍ تجهيز طلبك...";
  try{
   const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
