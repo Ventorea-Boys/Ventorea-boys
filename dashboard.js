@@ -146,7 +146,7 @@ const Dashboard = (() => {
             if(!window.Auth||!window.StudyHubDB||!window.SupabaseClient)throw new Error("تعذر تحميل مكونات المنصة.");
             await Auth.ready;currentUser=await Auth.getCurrentUser();if(!currentUser){location.href="./login";return;}
             await StudyHubDB.init();loadUser(currentUser);setupOnboarding();await loadStudentProfile();await refresh();
-        }catch(error){console.error("Dashboard init failed:",error);updateElement("welcomeMessage","حدث خطأ أثناء تحميل لوحة التحكم.");}
+        }catch(error){console.error("Dashboard init failed:",error);updateElement("welcomeMessage","حدث خطأ أثناء تحميل لوحة التحكم: "+(error?.message||String(error)));}
     }
     return {init,refresh,getCurrentUser:()=>currentUser,openOnboarding};
 })();
