@@ -160,7 +160,28 @@ const StudyHubProfile = (() => {
 
             currentUser = await Auth.getCurrentUser();
 
-            renderProfile(currentUser);
+    
+        renderProfile(currentUser);
+        try {
+            const { data: studyProfile, error } = await SupabaseClient
+                .from("profiles")
+                .select("grade,academic_track,selected_subjects,available_days,study_hours_per_day,onboarding_completed")
+                .eq("id", currentUser.id)
+                .maybeSingle();
+            if (error) throw error;
+            const gradeNames = {7:"الصف الأول الإعدادي",8:"الصف الثاني الإعدادي",9:"الصف الثالث الإعدادي",10:"الصف الأول الثانوي",11:"الصف الثاني الثانوي",12:"الصف الثالث الثانوي"};
+            const tracks = {medicine:"الطب وعلوم الحياة",engineering:"الهندسة وعلوم الحاسب",business:"الأعمال",arts:"الآداب والفنون"};
+            const days = {saturday:"السبت",sunday:"الأحد",monday:"الاثنين",tuesday:"الثلاثاء",wednesday:"الأربعاء",thursday:"الخميس",friday:"الجمعة"};
+            $("profileGrade").textContent = gradeNames[studyProfile?.grade] || "لم تحدد بعد";
+            $("profileTrack").textContent = tracks[studyProfile?.academic_track] || (studyProfile?.grade <= 9 ? "لا يوجد مسار محدد" : "لم يحدد بعد");
+            $("profileSubjects").textContent = (studyProfile?.selected_subjects || []).join("، ") || "لم تحدد بعد";
+            $("profileDays").textContent = (studyProfile?.available_days || []).map(day => days[day] || day).join("، ") || "لم تحدد بعد";
+            $("profileHours").textContent = studyProfile?.study_hours_per_day ? Number(studyProfile.study_hours_per_day).toLocaleString("ar-EG") + " ساعة" : "لم تحدد بعد";
+        } catch (studyError) {
+            console.error("تعذر تحميل الخطة الدراسية:", studyError);
+            showMessage("تعذر تحميل بيانات خطتك الدراسية.", "error");
+        }
+
 
             showMessage("اتحدّث الاسم بنجاح.", "success");
 
