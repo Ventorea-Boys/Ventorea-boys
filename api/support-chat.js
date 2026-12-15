@@ -33,7 +33,18 @@ export default async function handler(req, res) {
     const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${match[1]}` }
     });
-    if (!userResponse.ok) return send(res, 401, { error: "انتهت جلسة الدخول. سجّل الدخول مرة أخرى." });
+    if (!userResponse.ok) {
+      const authError = await userResponse.text();
+      console.error("Efham support Supabase auth rejected request:", {
+        status: userResponse.status,
+        response: authError.slice(0, 500)
+      });
+      return send(res, userResponse.status === 401 ? 401 : 502, {
+        error: userResponse.status === 401
+          ? "رفضت خدمة تسجيل الدخول الجلسة. سجّل الخروج ثم ادخل مرة أخرى."
+          : "تعذر التحقق من جلسة الدخول حاليًا. حاول مرة أخرى لاحقًا."
+      });
+    }
     const user = await userResponse.json();
 
     const now = Date.now();
