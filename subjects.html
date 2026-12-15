@@ -18,6 +18,8 @@
 .learning-output{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere}
 .learning-muted{color:#aab8d0}.learning-progress{height:8px;border-radius:20px;background:#1c2a45;overflow:hidden;margin-top:12px}.learning-progress>div{height:100%;width:0;background:#3478f6;transition:width .2s}
 @media(max-width:700px){.learning-grid{grid-template-columns:1fr}.learning-card{padding:17px}}
+
+.summary-library-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.summary-library-toolbar select{max-width:340px}.saved-summaries-list{display:grid;gap:14px;margin-top:14px}.saved-summary-card{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035)}.saved-summary-card h4{margin:0}.saved-summary-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:#aab8d0;font-size:13px}.saved-summary-text{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:12px 0}.saved-summary-card select{max-width:280px}.saved-summary-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.saved-summary-actions button{border:0;border-radius:9px;padding:9px 13px;background:#3478f6;color:white;cursor:pointer}.saved-summary-actions button.danger{background:#a83242}
 </style>
     <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
     <script src="theme.js?v=appearance-global-20261215" defer></script>
@@ -28,7 +30,7 @@
 <aside class="dashboard-sidebar" id="sidebar">
 <a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم"><span>إفهم</span></a>
 <div class="sidebar-section"><p class="sidebar-section-title">القائمة الرئيسية</p><nav class="sidebar-nav">
-<a href="./dashboard">لوحة التحكم</a><a href="./subjects" class="active">المواد الدراسية</a><a href="./summaries">ملخصاتي الذكية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
+<a href="./dashboard">لوحة التحكم</a><a href="./subjects" class="active">المواد الدراسية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
 </nav></div><div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">تسجيل الخروج</button></div>
 </aside>
 <main class="dashboard-main">
@@ -57,12 +59,21 @@
 <h4>احفظ ملخصك للرجوع إليه</h4>
 <label for="summaryFolderSelect">اختر مجلدًا</label>
 <select id="summaryFolderSelect" class="learning-select"><option value="">بدون مجلد</option></select>
-<div class="learning-actions"><button id="saveSummaryButton" type="button">حفظ في ملخصاتي</button><button id="downloadSummaryButton" type="button">طباعة / حفظ PDF</button><button id="createSummaryFolderButton" type="button">إنشاء مجلد</button><a class="learning-button" href="./summaries" style="text-decoration:none">فتح ملخصاتي</a></div>
+<div class="learning-actions"><button id="saveSummaryButton" type="button">حفظ في ملخصاتي</button><button id="downloadSummaryButton" type="button">طباعة / حفظ PDF</button><button id="createSummaryFolderButton" type="button">إنشاء مجلد</button></div>
 </div></section>
+<section class="learning-card" id="savedSummariesSection">
+<h3>ملخصاتي المحفوظة</h3>
+<p class="learning-muted">كل الملخصات والمجلدات محفوظة هنا داخل صفحة المواد الدراسية.</p>
+<div class="summary-library-toolbar">
+<select id="savedSummaryFolderFilter" class="learning-select"><option value="all">كل الملخصات</option></select>
+<button class="learning-button" id="newSummaryFolderButton" type="button">إنشاء مجلد</button>
+</div>
+<div id="savedSummariesList" class="saved-summaries-list"><p class="learning-muted">جارٍ تحميل ملخصاتك...</p></div>
+</section>
 <p id="learningMessage" class="auth-message" role="status" aria-live="polite"></p>
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=ai-summaries-20261215"></script>
+<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=summaries-inside-subjects-20261215"></script>
 <script src="support.js?v=session-refresh-20261215"></script>
 </body></html>
