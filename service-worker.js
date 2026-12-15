@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v19";
+const CACHE_VERSION = "studyhub-v20";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
