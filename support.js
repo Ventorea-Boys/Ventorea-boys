@@ -78,15 +78,29 @@
         if (!navigator.onLine) throw new Error("الدعم الذكي يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
         const client = window.SupabaseClient;
         if (!client) throw new Error("تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
-        const { data, error } = await client.auth.getSession();
+        let { data, error } = await client.auth.getSession();
         if (error) throw error;
-        const token = data.session?.access_token;
+        let token = data.session?.access_token;
+        if (!token) {
+          const refreshed = await client.auth.refreshSession();
+          if (refreshed.error) throw refreshed.error;
+          token = refreshed.data.session?.access_token;
+        }
         if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح الدعم الذكي مرة أخرى.");
-        const response = await fetch("/api/support-chat", {
+
+        const request = accessToken => fetch("/api/support-chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
           body: JSON.stringify({ message, history })
         });
+        let response = await request(token);
+        if (response.status === 401) {
+          const refreshed = await client.auth.refreshSession();
+          if (refreshed.error || !refreshed.data.session?.access_token) {
+            throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم جرّب الدعم الذكي.");
+          }
+          response = await request(refreshed.data.session.access_token);
+        }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "تعذر إرسال رسالتك.");
         const answer = String(result.answer || "").trim();
