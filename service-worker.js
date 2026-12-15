@@ -5,13 +5,13 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v28";
+const CACHE_VERSION = "studyhub-v29";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
     ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
     ["materials", "subjects.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
-    ["profile", "profile.html"], ["summaries", "summaries.html"], ["welcome", "welcome.html"],
+    ["profile", "profile.html"], ["welcome", "welcome.html"],
     ["privacy", "privacy.html"], ["terms", "terms.html"],
     ["features", "index.html"], ["about", "index.html"]
 ]);
@@ -61,9 +61,6 @@ const APP_FILES = [
     "./ranking.html",
     "./ranking.js",
     "./profile.html",
-    "./summaries.html",
-    "./summaries.js",
-    "./summaries.css",
     "./privacy.html",
     "./terms.html",
     "./profile.js"
