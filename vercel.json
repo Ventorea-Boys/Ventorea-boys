@@ -4,5 +4,6 @@
       "source": "/test",
       "destination": "/test.html"
     }
-  ]
+  ],
+  "cleanUrls": true
 }
