@@ -49,6 +49,8 @@ const APP_FILES = [
     "./offline.js",
     "./support.css",
     "./support.js",
+    "./support.css?v=smart-support-20261215",
+    "./support.js?v=smart-support-20261215",
     "./manifest.json",
     "./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png",
     "./login.html",
