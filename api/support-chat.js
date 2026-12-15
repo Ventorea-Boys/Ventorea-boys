@@ -1,0 +1,101 @@
+const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const recentRequests = new Map();
+
+const SUPPORT_INSTRUCTIONS = `
+You are Efham's Smart Support Assistant (الدعم الذكي), helping students use https://efham.pro.
+Your ONLY job is technical and product support for the Efham platform.
+Help with account registration, login, password recovery, profile settings, dashboard, subjects page navigation, uploading PDFs, quizzes, rankings, study progress, website navigation, and troubleshooting page errors or loading problems.
+Do NOT answer school subject questions, solve homework, explain lessons, generate study content, or discuss unrelated topics. For these, politely say you only help with using Efham and invite the student to ask about a platform feature.
+Use the language of the student's message. For Arabic, use clear, friendly Egyptian Arabic. For English, use simple English.
+Give short, numbered steps when useful. Ask one focused question if you need more information.
+Never ask for passwords, verification codes, API keys, or payment card details. Never claim to access or change the student's account. Never invent features or claim an action succeeded.
+Known routes: /, /login, /register, /dashboard, /subjects, /quizzes, /ranking, /profile, /privacy, /terms.
+Known features: account access, student dashboard and progress, subject pages, PDF uploads and study tools, quizzes, rankings, profile settings, and appearance settings.
+If a student reports an error, ask for the exact error text and the page where it appears. Suggest refreshing the page and checking the connection only when relevant.
+`;
+
+function send(res, status, body) {
+  res.status(status).json(body);
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
+
+  const authorization = req.headers.authorization || "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return send(res, 401, { error: "سجّل دخولك لاستخدام الدعم الذكي." });
+
+  try {
+    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${match[1]}` }
+    });
+    if (!userResponse.ok) return send(res, 401, { error: "انتهت جلسة الدخول. سجّل الدخول مرة أخرى." });
+    const user = await userResponse.json();
+
+    const now = Date.now();
+    const previous = recentRequests.get(user.id) || 0;
+    if (now - previous < 1400) return send(res, 429, { error: "انتظر لحظة قبل إرسال رسالة أخرى." });
+    recentRequests.set(user.id, now);
+
+    if (!process.env.GEMINI_API_KEY) {
+      return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
+    }
+
+    let body = req.body;
+    if (typeof body === "string") {
+      try { body = JSON.parse(body); }
+      catch { return send(res, 400, { error: "صيغة الطلب غير صالحة." }); }
+    }
+
+    const message = String(body?.message || "").trim();
+    if (!message || message.length > 1500) {
+      return send(res, 400, { error: "اكتب رسالة من 1 إلى 1500 حرف." });
+    }
+
+    const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
+    const contents = history
+      .filter(item => item && ["user", "model"].includes(item.role) && typeof item.text === "string")
+      .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
+    contents.push({ role: "user", parts: [{ text: message }] });
+
+    const geminiResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SUPPORT_INSTRUCTIONS }] },
+          contents,
+          generationConfig: { temperature: 0.25, maxOutputTokens: 700 }
+        })
+      }
+    );
+
+    const raw = await geminiResponse.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { return send(res, 502, { error: "تعذر فهم رد الدعم الذكي. حاول مرة أخرى." }); }
+
+    if (!geminiResponse.ok) {
+      console.error("Efham support Gemini error:", data?.error?.message || geminiResponse.status);
+      return send(res, geminiResponse.status === 429 ? 429 : 502, {
+        error: geminiResponse.status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
+      });
+    }
+
+    const answer = (data.candidates?.[0]?.content?.parts || [])
+      .map(part => part.text || "").join("\n").trim();
+    if (!answer) return send(res, 502, { error: "لم يصل رد من الدعم الذكي. حاول مرة أخرى." });
+    return send(res, 200, { answer });
+  } catch (error) {
+    console.error("Efham support request failed:", error);
+    return send(res, 500, { error: "حدث خطأ أثناء تشغيل الدعم الذكي." });
+  }
+}
