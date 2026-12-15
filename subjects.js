@@ -17,7 +17,7 @@ async function loadDocuments(){
   const title=document.createElement("strong");title.textContent=doc.title;
   const meta=document.createElement("p");meta.className="learning-muted";meta.textContent=(doc.file_size/1048576).toFixed(1)+" ميجابايت · "+doc.status;
   const choose=document.createElement("button");choose.className="learning-button";choose.type="button";choose.textContent=selectedDocument?.id===doc.id?"المحاضرة المحددة":"اختيار المحاضرة";
-  choose.addEventListener("click",()=>{selectedDocument=doc;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
+  choose.addEventListener("click",()=>{selectedDocument=doc;latestSummary="";$("summarySavePanel").hidden=true;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
   card.append(title,meta,choose);list.append(card);
  });
 }
