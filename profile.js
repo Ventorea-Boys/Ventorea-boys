@@ -177,7 +177,9 @@ const StudyHubProfile = (() => {
             currentUser = await Auth.getCurrentUser();
 
     
-        renderProfile(currentUser);\n\n            try {
+        renderProfile(currentUser);
+
+            try {
             await loadStudyPlan();
         } catch (studyError) {
             console.error("تعذر تحميل الخطة الدراسية:", studyError);
