@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="auth.css">
     <link rel="manifest" href="manifest.json">
     <title>تصنيف الطلاب | إفهم</title>
-    <script src="i18n.js?v=ranking-20261214" defer></script>
+    <script src="i18n.js?v=ranking-grade-20261215" defer></script>
     <style>
         .ranking-intro { margin-bottom: 24px; }
         .ranking-intro p { color: #aab8d0; margin-top: 8px; }
@@ -21,6 +21,8 @@
         .ranking-panel { border:1px solid rgba(255,255,255,.09); border-radius:16px; background:rgba(255,255,255,.035); overflow:hidden; }
         .ranking-panel-head { padding:20px 22px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .ranking-panel-head p { color:#aab8d0; font-size:13px; margin-top:5px; }
+        .ranking-grade-picker{display:grid;gap:7px;color:#aab8d0;font-size:12px;font-weight:700}
+        .ranking-grade-picker select{min-width:190px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#111f3a;color:#fff;font:inherit;font-size:14px}
         .ranking-list { padding:8px 18px; }
         .ranking-row { display:grid; grid-template-columns:42px minmax(0,1fr) 76px 90px 90px; align-items:center; gap:14px; padding:14px 4px; border-bottom:1px solid rgba(255,255,255,.07); }
         .ranking-row:last-child { border-bottom:0; }
@@ -93,8 +95,17 @@
             </div>
             <section class="ranking-panel">
                 <div class="ranking-panel-head">
-                    <div><h3>الترتيب العام</h3><p>الترتيب حسب المستوى ونقاط التقدم، ثم متوسط الدرجات.</p></div>
-                    <span id="rankingUpdated" class="ranking-panel-note">نتائج مباشرة</span>
+                    <div><h3 id="rankingGradeTitle">تصنيف الصف</h3><p>قارن ترتيبك مع الطلاب في صفك الدراسي فقط.</p></div>
+                    <label class="ranking-grade-picker" for="rankingGradeSelect">الصف الدراسي
+                        <select id="rankingGradeSelect">
+                            <option value="7">الصف الأول الإعدادي</option>
+                            <option value="8">الصف الثاني الإعدادي</option>
+                            <option value="9">الصف الثالث الإعدادي</option>
+                            <option value="10">الصف الأول الثانوي</option>
+                            <option value="11">الصف الثاني الثانوي</option>
+                            <option value="12">الصف الثالث الثانوي</option>
+                        </select>
+                    </label>
                 </div>
                 <div id="rankingList" class="ranking-list">
                     <div class="ranking-loading">جارٍ تحميل التصنيف...</div>
