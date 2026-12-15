@@ -24,7 +24,7 @@ async function loadDocuments(){
 async function uploadPdf(file){
  if(!file)return;
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))throw new Error("اختر ملف PDF فقط.");
- if(file.size>500*1024*1024)throw new Error("حجم الملف يتجاوز الحد الحالي وهو 500 ميجابايت.");
+ if(file.size>100*1024*1024)throw new Error("حجم الملف أكبر من 100 ميجابايت، وهو الحد الحالي للتلخيص بالذكاء الاصطناعي.");
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
  const {data:{session},error:sessionError}=await client.auth.getSession();
  if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
@@ -62,7 +62,7 @@ async function loadSummaryFolders(){
 async function saveCurrentSummary(){
  if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");
  const folderId=$("summaryFolderSelect").value||null;
- const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\\.pdf$/i,"");
+ const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");
  const {error}=await client.from("study_summaries").insert({
   user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,
   title,summary_text:latestSummary,language:"ar"
@@ -76,8 +76,9 @@ function printCurrentSummary(){
  if(!popup){say("اسمح بفتح النافذة لطباعة الملخص كملف PDF.",true);return;}
  const escape=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const title="ملخص: "+(selectedDocument?.title||"المحاضرة");
- popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(latestSummary)+'</pre><script>window.onload=()=>window.print()<\\/script></body></html>');
+ popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(latestSummary)+'</pre></body></html>');
  popup.document.close();
+ popup.onload=()=>popup.print();
 }
 
 function renderExam(exam){
