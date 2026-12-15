@@ -75,6 +75,7 @@
       messages.appendChild(pending);
       messages.scrollTop = messages.scrollHeight;
       try {
+        if (!navigator.onLine) throw new Error("الدعم الذكي يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
         const client = window.SupabaseClient;
         if (!client) throw new Error("تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
         const { data, error } = await client.auth.getSession();
