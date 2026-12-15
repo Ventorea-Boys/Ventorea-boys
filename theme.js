@@ -3,7 +3,7 @@
   const STORAGE_PREFIX = "efham-appearance:";
   const DEFAULTS = { mode: "dark", accent: "#3478f6" };
   const PRESETS = ["#3478f6", "#8b5cf6", "#10b981", "#ef4444", "#f59e0b", "#ec4899"];
-  let userKey = "guest";
+  const userKey = "shared";
 
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value || "");
   const read = () => {
@@ -42,11 +42,7 @@
     apply(next);
   };
 
-  async function init() {
-    try {
-      const user = window.Auth?.getCurrentUser ? await window.Auth.getCurrentUser() : null;
-      if (user?.id) userKey = String(user.id);
-    } catch (_) {}
+  function init() {
     apply(read());
 
     document.querySelectorAll("[data-theme-mode]").forEach(button => {
