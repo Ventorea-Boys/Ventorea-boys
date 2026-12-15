@@ -47,6 +47,8 @@ const APP_FILES = [
     "./education.js",
     "./offline.html",
     "./offline.js",
+    "./support.css",
+    "./support.js",
     "./manifest.json",
     "./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png",
     "./login.html",
