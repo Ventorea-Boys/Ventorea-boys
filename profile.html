@@ -306,7 +306,30 @@
                     </section>
 
 
-                    <!-- Account Details -->
+<!-- PERSONAL APPEARANCE SETTINGS -->
+                    <section class="appearance-card" id="appearanceSettings">
+                        <h2>تخصيص شكل المنصة</h2>
+                        <p>اختار الألوان والوضع المناسب لك. إعدادات المظهر تُحفظ لكل حساب على هذا الجهاز.</p>
+                        <strong>وضع العرض</strong>
+                        <div class="appearance-group" role="group" aria-label="وضع العرض">
+                            <button type="button" class="appearance-choice" data-theme-mode="dark" aria-pressed="true">🌙 الوضع الداكن</button>
+                            <button type="button" class="appearance-choice" data-theme-mode="light" aria-pressed="false">☀️ الوضع الفاتح</button>
+                        </div>
+                        <strong>اللون الرئيسي</strong>
+                        <div class="appearance-group" role="group" aria-label="اختيار اللون الرئيسي">
+                            <button type="button" class="appearance-swatch" style="--swatch:#3478f6" data-accent="#3478f6" aria-label="أزرق" aria-pressed="true"></button>
+                            <button type="button" class="appearance-swatch" style="--swatch:#8b5cf6" data-accent="#8b5cf6" aria-label="بنفسجي" aria-pressed="false"></button>
+                            <button type="button" class="appearance-swatch" style="--swatch:#10b981" data-accent="#10b981" aria-label="أخضر" aria-pressed="false"></button>
+                            <button type="button" class="appearance-swatch" style="--swatch:#ef4444" data-accent="#ef4444" aria-label="أحمر" aria-pressed="false"></button>
+                            <button type="button" class="appearance-swatch" style="--swatch:#f59e0b" data-accent="#f59e0b" aria-label="برتقالي" aria-pressed="false"></button>
+                            <button type="button" class="appearance-swatch" style="--swatch:#ec4899" data-accent="#ec4899" aria-label="وردي" aria-pressed="false"></button>
+                            <label for="customAccentColor">لون مخصص</label>
+                            <input class="appearance-custom" id="customAccentColor" type="color" value="#3478f6" aria-label="اختيار لون مخصص">
+                        </div>
+                        <button type="button" class="appearance-choice appearance-reset" id="resetAppearance">استعادة الإعدادات الافتراضية</button>
+                    </section>
+
+                                        <!-- Account Details -->
                     <section class="profile-card">
 
                         <h2>معلومات الحساب</h2>
@@ -388,6 +411,7 @@
 <script src="auth.js?v=avatar-upload-20261214"></script>
     <script src="database.js"></script>
     <script src="education.js"></script>
+    <script src="theme.js?v=appearance-20261215"></script>
     <script src="profile.js?v=profile-data-fix-20261215"></script>
 
 </body>
