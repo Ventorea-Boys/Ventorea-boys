@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const recentRequests = new Map();
 
