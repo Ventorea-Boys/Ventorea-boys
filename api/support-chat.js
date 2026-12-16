@@ -73,31 +73,40 @@ export default async function handler(req, res) {
       .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SUPPORT_INSTRUCTIONS }] },
-          contents,
-          generationConfig: { temperature: 0.25, maxOutputTokens: 700 }
-        })
-      }
-    );
-
-    const raw = await geminiResponse.text();
+    const geminiKeys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2]
+      .filter((key, index, all) => key && all.indexOf(key) === index);
+    let geminiResponse;
     let data;
-    try { data = JSON.parse(raw); }
-    catch { return send(res, 502, { error: "تعذر فهم رد الدعم الذكي. حاول مرة أخرى." }); }
 
-    if (!geminiResponse.ok) {
-      console.error("Efham support Gemini error:", data?.error?.message || geminiResponse.status);
-      return send(res, geminiResponse.status === 429 ? 429 : 502, {
-        error: geminiResponse.status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
+    for (const apiKey of geminiKeys) {
+      geminiResponse = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SUPPORT_INSTRUCTIONS }] },
+            contents,
+            generationConfig: { temperature: 0.25, maxOutputTokens: 700 }
+          })
+        }
+      );
+
+      const raw = await geminiResponse.text();
+      try { data = JSON.parse(raw); }
+      catch { data = null; }
+
+      if (geminiResponse.ok) break;
+      console.error("Efham support Gemini key failed:", geminiResponse.status, data?.error?.message || "Invalid response");
+    }
+
+    if (!geminiResponse?.ok) {
+      const status = geminiResponse?.status || 502;
+      return send(res, status === 429 ? 429 : 502, {
+        error: status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
       });
     }
 
