@@ -94,7 +94,7 @@ function renderSavedSummaries(){
   });
   const content=document.createElement("p");content.className="saved-summary-text";content.textContent=item.summary_text;
   const actions=document.createElement("div");actions.className="saved-summary-actions";
-  const pdf=document.createElement("button");pdf.type="button";pdf.textContent="طباعة / حفظ PDF";pdf.addEventListener("click",()=>printSummaryDocument(item.title,item.summary_text));
+  const pdf=document.createElement("button");pdf.type="button";pdf.textContent="تنزيل الملخص بصيغة PDF";pdf.addEventListener("click",()=>printSummaryDocument(item.title,item.summary_text));
   const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";
   remove.addEventListener("click",async()=>{
    if(!confirm("هل تريد حذف هذا الملخص؟"))return;
@@ -128,10 +128,10 @@ async function saveCurrentSummary(){
 }
 function printSummaryDocument(title,body){
  const popup=window.open("","_blank","width=900,height=700");
- if(!popup){say("اسمح بفتح النافذة لطباعة الملخص كملف PDF.",true);return;}
+ if(!popup){say("اسمح بفتح نافذة الطباعة، ثم اختر حفظ كملف PDF.",true);return;}
  const escape=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(body)+'</pre></body></html>');
- popup.document.close();popup.onload=()=>popup.print();
+ popup.document.close();popup.onload=()=>{popup.focus();popup.print();};
 }
 function printCurrentSummary(){
  if(!latestSummary)return;
