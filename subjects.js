@@ -50,180 +50,58 @@ async function uploadPdf(file){
   upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start();}).catch(reject);
  });
 }
-
-
 async function loadSummaryFolders(){
- const {data,error}=await client.from("study_summary_folders").select("id,name").order("name");
- if(error)throw error;
- summaryFolders=data||[];
- const select=$("summaryFolderSelect"),filter=$("savedSummaryFolderFilter");
- select.replaceChildren();filter.replaceChildren();
+ const {data,error}=await client.from("study_summary_folders").select("id,name").order("name");if(error)throw error;
+ summaryFolders=data||[];const select=$("summaryFolderSelect"),filter=$("savedSummaryFolderFilter");select.replaceChildren();filter.replaceChildren();
  const none=document.createElement("option");none.value="";none.textContent="بدون مجلد";select.append(none);
  const all=document.createElement("option");all.value="all";all.textContent="كل الملخصات";filter.append(all);
- summaryFolders.forEach(folder=>{
-  const option=document.createElement("option");option.value=folder.id;option.textContent=folder.name;select.append(option);
-  const filterOption=document.createElement("option");filterOption.value=folder.id;filterOption.textContent=folder.name;filter.append(filterOption);
- });
- filter.value=activeSavedFolder;
+ summaryFolders.forEach(folder=>{const option=document.createElement("option");option.value=folder.id;option.textContent=folder.name;select.append(option);const filterOption=document.createElement("option");filterOption.value=folder.id;filterOption.textContent=folder.name;filter.append(filterOption);});filter.value=activeSavedFolder;
 }
 async function loadSavedSummaries(){
- const {data,error}=await client.from("study_summaries").select("id,title,summary_text,folder_id,document_id,created_at").order("created_at",{ascending:false});
- if(error)throw error;
- savedSummaries=data||[];
- renderSavedSummaries();
+ const {data,error}=await client.from("study_summaries").select("id,title,summary_text,folder_id,document_id,created_at").order("created_at",{ascending:false});if(error)throw error;savedSummaries=data||[];renderSavedSummaries();
 }
 function renderSavedSummaries(){
- const root=$("savedSummariesList");root.replaceChildren();
- const rows=savedSummaries.filter(item=>activeSavedFolder==="all"||item.folder_id===activeSavedFolder);
+ const root=$("savedSummariesList");root.replaceChildren();const rows=savedSummaries.filter(item=>activeSavedFolder==="all"||item.folder_id===activeSavedFolder);
  if(!rows.length){const empty=document.createElement("p");empty.className="learning-muted";empty.textContent="لا توجد ملخصات محفوظة في هذا القسم بعد.";root.append(empty);return;}
  rows.forEach(item=>{
-  const card=document.createElement("article");card.className="saved-summary-card";
-  const meta=document.createElement("div");meta.className="saved-summary-meta";
-  const title=document.createElement("h4");title.textContent=item.title;
-  const date=document.createElement("span");date.textContent=new Date(item.created_at).toLocaleDateString("ar-EG");
-  meta.append(title,date);
-  const folder=document.createElement("select");folder.className="learning-select";folder.setAttribute("aria-label","مجلد الملخص");
-  const none=document.createElement("option");none.value="";none.textContent="بدون مجلد";folder.append(none);
-  summaryFolders.forEach(f=>{const o=document.createElement("option");o.value=f.id;o.textContent=f.name;folder.append(o);});
-  folder.value=item.folder_id||"";
-  folder.addEventListener("change",async()=>{
-   const {error}=await client.from("study_summaries").update({folder_id:folder.value||null}).eq("id",item.id).eq("user_id",user.id);
-   if(error){say(error.message,true);return;}
-   item.folder_id=folder.value||null;say("تم نقل الملخص إلى المجلد.");
-   if(activeSavedFolder!=="all"&&activeSavedFolder!==item.folder_id)renderSavedSummaries();
-  });
-  const content=document.createElement("p");content.className="saved-summary-text";content.textContent=item.summary_text;
-  const actions=document.createElement("div");actions.className="saved-summary-actions";
+  const card=document.createElement("article");card.className="saved-summary-card";const meta=document.createElement("div");meta.className="saved-summary-meta";
+  const title=document.createElement("h4");title.textContent=item.title;const date=document.createElement("span");date.textContent=new Date(item.created_at).toLocaleDateString("ar-EG");meta.append(title,date);
+  const folder=document.createElement("select");folder.className="learning-select";folder.setAttribute("aria-label","مجلد الملخص");const none=document.createElement("option");none.value="";none.textContent="بدون مجلد";folder.append(none);
+  summaryFolders.forEach(f=>{const o=document.createElement("option");o.value=f.id;o.textContent=f.name;folder.append(o);});folder.value=item.folder_id||"";
+  folder.addEventListener("change",async()=>{const {error}=await client.from("study_summaries").update({folder_id:folder.value||null}).eq("id",item.id).eq("user_id",user.id);if(error){say(error.message,true);return;}item.folder_id=folder.value||null;say("تم نقل الملخص إلى المجلد.");if(activeSavedFolder!=="all"&&activeSavedFolder!==item.folder_id)renderSavedSummaries();});
+  const content=document.createElement("p");content.className="saved-summary-text";content.textContent=item.summary_text;const actions=document.createElement("div");actions.className="saved-summary-actions";
   const pdf=document.createElement("button");pdf.type="button";pdf.textContent="تنزيل الملخص بصيغة PDF";pdf.addEventListener("click",()=>printSummaryDocument(item.title,item.summary_text));
-  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";
-  remove.addEventListener("click",async()=>{
-   if(!confirm("هل تريد حذف هذا الملخص؟"))return;
-   const {error}=await client.from("study_summaries").delete().eq("id",item.id).eq("user_id",user.id);
-   if(error){say(error.message,true);return;}
-   savedSummaries=savedSummaries.filter(x=>x.id!==item.id);renderSavedSummaries();say("تم حذف الملخص.");
-  });
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا الملخص؟"))return;const {error}=await client.from("study_summaries").delete().eq("id",item.id).eq("user_id",user.id);if(error){say(error.message,true);return;}savedSummaries=savedSummaries.filter(x=>x.id!==item.id);renderSavedSummaries();say("تم حذف الملخص.");});
   actions.append(pdf,remove);card.append(meta,folder,content,actions);root.append(card);
  });
 }
-async function createSummaryFolder(){
- const name=prompt("اكتب اسم المجلد الجديد");
- if(!name?.trim())return;
- const {data,error}=await client.from("study_summary_folders").insert({user_id:user.id,name:name.trim()}).select("id,name").single();
- if(error)throw error;
- summaryFolders.push(data);await loadSummaryFolders();
- $("summaryFolderSelect").value=data.id;$("savedSummaryFolderFilter").value=activeSavedFolder;
- say("تم إنشاء المجلد.");
-}
-async function saveCurrentSummary(){
- if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");
- const folderId=$("summaryFolderSelect").value||null;
- const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");
- const {error}=await client.from("study_summaries").insert({
-  user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,
-  title,summary_text:latestSummary,language:"ar"
- });
- if(error)throw error;
- await loadSavedSummaries();
- say("تم حفظ الملخص في ملخصاتي المحفوظة أسفل الصفحة.");
-}
-function printSummaryDocument(title,body){
- const popup=window.open("","_blank","width=900,height=700");
- if(!popup){say("اسمح بفتح نافذة الطباعة، ثم اختر حفظ كملف PDF.",true);return;}
- const escape=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(body)+'</pre></body></html>');
- popup.document.close();popup.onload=()=>{popup.focus();popup.print();};
-}
-function printCurrentSummary(){
- if(!latestSummary)return;
- printSummaryDocument("ملخص: "+(selectedDocument?.title||"المحاضرة"),latestSummary);
-}
-
+async function createSummaryFolder(){const name=prompt("اكتب اسم المجلد الجديد");if(!name?.trim())return;const {data,error}=await client.from("study_summary_folders").insert({user_id:user.id,name:name.trim()}).select("id,name").single();if(error)throw error;summaryFolders.push(data);await loadSummaryFolders();$("summaryFolderSelect").value=data.id;$("savedSummaryFolderFilter").value=activeSavedFolder;say("تم إنشاء المجلد.");}
+async function saveCurrentSummary(){if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");const folderId=$("summaryFolderSelect").value||null;const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");const {error}=await client.from("study_summaries").insert({user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,title,summary_text:latestSummary,language:"ar"});if(error)throw error;await loadSavedSummaries();say("تم حفظ الملخص في ملخصاتي المحفوظة أسفل الصفحة.");}
+function printSummaryDocument(title,body){const popup=window.open("","_blank","width=900,height=700");if(!popup){say("اسمح بفتح نافذة الطباعة، ثم اختر حفظ كملف PDF.",true);return;}const escape=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(body)+'</pre></body></html>');popup.document.close();popup.onload=()=>{popup.focus();popup.print();};}
+function printCurrentSummary(){if(!latestSummary)return;printSummaryDocument("ملخص: "+(selectedDocument?.title||"المحاضرة"),latestSummary);}
 function renderExam(exam){
- const output=$("aiOutput");output.replaceChildren();
- const heading=document.createElement("h3");heading.textContent=exam.title||"اختبار المحاضرة";output.append(heading);
- const form=document.createElement("form");form.id="generatedExamForm";
- exam.questions.forEach((q,index)=>{
-  const field=document.createElement("fieldset");field.className="learning-doc";field.style.margin="14px 0";
-  const legend=document.createElement("legend");legend.textContent=(index+1)+". "+q.question;field.append(legend);
-  q.options.forEach((option,choice)=>{
-   const label=document.createElement("label");label.style.display="block";label.style.padding="9px";
-   const radio=document.createElement("input");radio.type="radio";radio.name="answer-"+index;radio.value=String(choice);
-   label.append(radio,document.createTextNode(" "+option));field.append(label);
-  });
-  form.append(field);
- });
- const actions=document.createElement("div");actions.className="learning-actions";
- const submit=document.createElement("button");submit.type="submit";submit.textContent="تسليم الاختبار";
- const quit=document.createElement("button");quit.type="button";quit.textContent="إنهاء الاختبار الآن";quit.style.background="#a83242";
- actions.append(submit,quit);form.append(actions);output.append(form);
- const close=async mode=>{
-  submit.disabled=true;quit.disabled=true;
-  const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});
-  const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});
-  if(error)throw error;if(data?.error)throw new Error(data.error);
-  output.replaceChildren();
-  const result=document.createElement("div");result.className="learning-doc";
-  result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");
-  output.append(result);
-  if(mode==="submit"&&Array.isArray(data.feedback)){
-   data.feedback.forEach((item,index)=>{
-    const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";
-    const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);
-    const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);
-    const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);
-    const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);
-    const reason=document.createElement("p");reason.textContent="السبب: "+(item.explanation||"لم يتوفر تفسير لهذا السؤال.");review.append(reason);
-    output.append(review);
-   });
-  }
-  say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");
- };
- form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
- quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
+ const output=$("aiOutput");output.replaceChildren();const heading=document.createElement("h3");heading.textContent=exam.title||"اختبار المحاضرة";output.append(heading);const form=document.createElement("form");form.id="generatedExamForm";
+ exam.questions.forEach((q,index)=>{const field=document.createElement("fieldset");field.className="learning-doc";field.style.margin="14px 0";const legend=document.createElement("legend");legend.textContent=(index+1)+". "+q.question;field.append(legend);q.options.forEach((option,choice)=>{const label=document.createElement("label");label.style.display="block";label.style.padding="9px";const radio=document.createElement("input");radio.type="radio";radio.name="answer-"+index;radio.value=String(choice);label.append(radio,document.createTextNode(" "+option));field.append(label);});form.append(field);});
+ const actions=document.createElement("div");actions.className="learning-actions";const submit=document.createElement("button");submit.type="submit";submit.textContent="تسليم الاختبار";const quit=document.createElement("button");quit.type="button";quit.textContent="إنهاء الاختبار الآن";quit.style.background="#a83242";actions.append(submit,quit);form.append(actions);output.append(form);
+ const close=async mode=>{submit.disabled=true;quit.disabled=true;const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});if(error)throw error;if(data?.error)throw new Error(data.error);output.replaceChildren();const result=document.createElement("div");result.className="learning-doc";result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");output.append(result);if(mode==="submit"&&Array.isArray(data.feedback)){data.feedback.forEach((item,index)=>{const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);const reason=document.createElement("p");reason.textContent="السبب: "+(item.explanation||"لم يتوفر تفسير لهذا السؤال.");review.append(reason);output.append(review);});}say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");};
+ form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
 }
-
 async function requestAI(mode){
- if(busy)return;
- if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
- const question=$("aiRequest").value.trim();
- const count=Number($("questionCount").value);
- if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");
- if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");
- if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
+ if(busy)return;if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");const question=$("aiRequest").value.trim();const count=Number($("questionCount").value);
+ if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
  setBusy(true);$("aiOutput").textContent="جارٍ تجهيز طلبك...";
  try{
   const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
-  if(error)throw error;
+  if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
   if(data?.error)throw new Error(data.error);
-  if(mode==="exam"){renderExam(data);return;}
-  const resultText=typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2);
-  $("aiOutput").textContent=resultText;
-  if(mode==="summary"){
-   latestSummary=resultText;
-   $("summarySavePanel").hidden=false;
-  }
+  const resultText=typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2);$("aiOutput").textContent=resultText;
+  if(mode==="summary"){latestSummary=resultText;$("summarySavePanel").hidden=false;}
  }finally{setBusy(false);}
 }
 document.addEventListener("DOMContentLoaded",async()=>{
- try{
-  await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}
-  $("userAvatar").textContent=(user.name||"ط").charAt(0);
-  const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");
-  for(const attempt of (activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}
-  await loadDocuments();
-  await loadSummaryFolders();
-  await loadSavedSummaries();
- }catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
+ try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
+ catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
  $("pdfFile").addEventListener("change",async e=>{try{await uploadPdf(e.target.files?.[0]);}catch(error){say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
- $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));
- $("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));
- $("downloadSummaryButton").addEventListener("click",printCurrentSummary);
- $("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));
- $("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));
- $("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});
- $("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));
- $("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));
- $("logoutButton").addEventListener("click",()=>Auth.logout());
- $("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
+ $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));$("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));$("downloadSummaryButton").addEventListener("click",printCurrentSummary);$("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});$("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));$("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));$("logoutButton").addEventListener("click",()=>Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
 });
 })();
