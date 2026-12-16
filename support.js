@@ -78,28 +78,35 @@
         if (!navigator.onLine) throw new Error("الدعم الذكي يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
         const client = window.SupabaseClient;
         if (!client) throw new Error("تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
-        let { data, error } = await client.auth.getSession();
-        if (error) throw error;
-        let token = data.session?.access_token;
-        if (!token) {
+        const getAccessToken = async () => {
+          const { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          if (data.session?.access_token) return data.session.access_token;
+
           const refreshed = await client.auth.refreshSession();
           if (refreshed.error) throw refreshed.error;
-          token = refreshed.data.session?.access_token;
-        }
-        if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح الدعم الذكي مرة أخرى.");
+          const token = refreshed.data.session?.access_token;
+          if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح الدعم الذكي مرة أخرى.");
+          return token;
+        };
 
         const request = accessToken => fetch("/api/support-chat", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
           body: JSON.stringify({ message, history })
         });
-        let response = await request(token);
+
+        let response = await request(await getAccessToken());
         if (response.status === 401) {
+          // Supabase may have rotated the refresh token or updated the session
+          // after getSession returned. Refresh once, then read the stored session
+          // again to ensure the retry uses the latest access token.
           const refreshed = await client.auth.refreshSession();
-          if (refreshed.error || !refreshed.data.session?.access_token) {
+          if (refreshed.error) {
             throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم جرّب الدعم الذكي.");
           }
-          response = await request(refreshed.data.session.access_token);
+          const freshToken = await getAccessToken();
+          response = await request(freshToken);
         }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "تعذر إرسال رسالتك.");
