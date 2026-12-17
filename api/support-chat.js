@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     if (now - previous < 1400) return send(res, 429, { error: "انتظر لحظة قبل إرسال رسالة أخرى." });
     recentRequests.set(user.id, now);
 
-    if (!process.env.GEMINI_API_KEY_2) {
+    if (!process.env.GEMINI_API_KEY_3) {
       return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
     }
 
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
       .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const geminiKeys = [process.env.GEMINI_API_KEY_2].filter(Boolean);
+    const geminiKeys = [process.env.GEMINI_API_KEY_3].filter(Boolean);
     let geminiResponse;
     let data;
 
