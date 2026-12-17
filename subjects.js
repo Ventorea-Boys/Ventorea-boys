@@ -8,7 +8,7 @@ let user=null, selectedDocument=null, busy=false, latestSummary="", summaryFolde
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
 function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton"].forEach(id=>$(id).disabled=value);}
 async function loadDocuments(){
- const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at").order("created_at",{ascending:false});
+ const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at,storage_path").order("created_at",{ascending:false});
  if(error)throw error;
  const list=$("documentsList");list.replaceChildren();
  if(!data?.length){const p=document.createElement("p");p.className="learning-muted";p.textContent="لم ترفع أي محاضرات بعد.";list.append(p);return;}
@@ -87,15 +87,44 @@ function renderExam(exam){
  form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
 }
 async function requestAI(mode){
- if(busy)return;if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");const question=$("aiRequest").value.trim();const count=Number($("questionCount").value);
- if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
- setBusy(true);$("aiOutput").textContent="جارٍ تجهيز طلبك...";
+ if(busy)return;
+ if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
+ const question=$("aiRequest").value.trim();
+ const count=Number($("questionCount").value);
+ if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");
+ if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");
+ if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
+ setBusy(true);
+ $("aiOutput").textContent=mode==="summary"?"جارٍ تحليل ملف PDF وتجهيز الملخص...":"جارٍ تجهيز طلبك...";
  try{
-  const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
-  if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
-  if(data?.error)throw new Error(data.error);
-  const resultText=typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2);$("aiOutput").textContent=resultText;
-  if(mode==="summary"){latestSummary=resultText;$("summarySavePanel").hidden=false;}
+  let data;
+  if(mode==="summary"){
+   if(!selectedDocument.storage_path)throw new Error("مسار ملف المحاضرة غير موجود. أعد رفع ملف PDF.");
+   const {data:file,error:downloadError}=await client.storage.from(BUCKET).download(selectedDocument.storage_path);
+   if(downloadError||!file)throw new Error(downloadError?.message||"تعذر تنزيل ملف PDF من التخزين.");
+   const buffer=await file.arrayBuffer();
+   let binary="";
+   const bytes=new Uint8Array(buffer);
+   for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+32768,bytes.length)));
+   const pdfBase64=btoa(binary);
+   const {data:{session},error:sessionError}=await client.auth.getSession();
+   if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
+   const response=await fetch("/api/summarize-pdf",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({pdfBase64,mimeType:"application/pdf",language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"})});
+   data=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(data?.error||data?.details||"فشل تلخيص PDF.");
+   if(!data?.summary)throw new Error("وصل رد فارغ من خدمة التلخيص.");
+   const resultText=data.summary;
+   $("aiOutput").textContent=resultText;
+   latestSummary=resultText;
+   $("summarySavePanel").hidden=false;
+  }else{
+   const {data:edgeData,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
+   if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
+   if(edgeData?.error)throw new Error(edgeData.error);
+   const resultText=typeof edgeData?.result==="string"?edgeData.result:JSON.stringify(edgeData?.result,null,2);
+   $("aiOutput").textContent=resultText;
+   data=edgeData;
+  }
  }finally{setBusy(false);}
 }
 document.addEventListener("DOMContentLoaded",async()=>{
