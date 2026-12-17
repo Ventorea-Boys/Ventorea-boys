@@ -73,8 +73,7 @@ export default async function handler(req, res) {
       .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const geminiKeys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2]
-      .filter((key, index, all) => key && all.indexOf(key) === index);
+    const geminiKeys = [process.env.GEMINI_API_KEY].filter(Boolean);
     let geminiResponse;
     let data;
 
