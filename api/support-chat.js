@@ -120,7 +120,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const answer = (data.candidates?.[0]?.content?.parts || [])
+   const answer = data.choices?.[0]?.message?.content?.trim();
       .map(part => part.text || "").join("\n").trim();
     if (!answer) return send(res, 502, { error: "لم يصل رد من الدعم الذكي. حاول مرة أخرى." });
     return send(res, 200, { answer });
