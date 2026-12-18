@@ -1,4 +1,4 @@
-/* Efham Smart Support chat. Uses the signed-in Supabase session. */
+/* Neo AI support chat. Uses the signed-in Supabase session. */
 (() => {
   const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
   const SUPABASE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
@@ -13,23 +13,23 @@
     const launcher = document.createElement("button");
     launcher.id = "efham-support-launcher";
     launcher.type = "button";
-    launcher.setAttribute("aria-label", "افتح الدعم الذكي");
+    launcher.setAttribute("aria-label", "افتح Neo AI");
     launcher.setAttribute("aria-expanded", "false");
-    launcher.title = "الدعم الذكي";
+    launcher.title = "Neo AI";
     launcher.textContent = "💬";
 
     const panel = document.createElement("section");
     panel.id = "efham-support-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "الدعم الذكي");
+    panel.setAttribute("aria-label", "Neo AI");
     panel.innerHTML = `
       <header class="efham-support-head">
         <div class="efham-support-avatar">🤖</div>
-        <div class="efham-support-head-copy"><strong>الدعم الذكي</strong><small>مساعدك لاستخدام منصة إفهم</small></div>
+        <div class="efham-support-head-copy"><strong>Neo AI</strong><small>مساعدك الذكي في منصة إفهم</small></div>
         <button class="efham-support-close" type="button" aria-label="إغلاق">×</button>
       </header>
       <div class="efham-support-messages" aria-live="polite">
-        <div class="efham-support-message bot">أهلًا بك! أنا مساعد الدعم الذكي في إفهم. أقدر أساعدك في تسجيل الدخول، الملف الشخصي، الاختبارات، أو حل مشكلات المنصة. تحب أساعدك في إيه؟</div>
+        <div class="efham-support-message bot">أهلًا بك! أنا مساعد Neo AI في إفهم. أقدر أساعدك في تسجيل الدخول، الملف الشخصي، الاختبارات، أو حل مشكلات المنصة. تحب أساعدك في إيه؟</div>
       </div>
       <div class="efham-support-suggestions">
         <button type="button" data-question="مش عارف أسجل الدخول">مشكلة في الدخول</button>
@@ -40,7 +40,7 @@
         <input type="text" maxlength="1500" placeholder="اكتب سؤالك عن استخدام إفهم..." aria-label="اكتب رسالتك">
         <button type="button" aria-label="إرسال">➤</button>
       </div>
-      <div class="efham-support-note">الدعم الذكي مخصص للمساعدة في استخدام المنصة فقط.</div>`;
+      <div class="efham-support-note">Neo AI مخصص للمساعدة في استخدام المنصة فقط.</div>`;
     document.body.append(launcher, panel);
 
     const messages = panel.querySelector(".efham-support-messages");
@@ -75,7 +75,7 @@
       messages.appendChild(pending);
       messages.scrollTop = messages.scrollHeight;
       try {
-        if (!navigator.onLine) throw new Error("الدعم الذكي يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
+        if (!navigator.onLine) throw new Error("Neo AI يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
         const client = window.SupabaseClient;
         if (!client) throw new Error("تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
         const getAccessToken = async () => {
@@ -86,7 +86,7 @@
           const refreshed = await client.auth.refreshSession();
           if (refreshed.error) throw refreshed.error;
           const token = refreshed.data.session?.access_token;
-          if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح الدعم الذكي مرة أخرى.");
+          if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح Neo AI مرة أخرى.");
           return token;
         };
 
@@ -103,7 +103,7 @@
           // again to ensure the retry uses the latest access token.
           const refreshed = await client.auth.refreshSession();
           if (refreshed.error) {
-            throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم جرّب الدعم الذكي.");
+            throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم جرّب Neo AI.");
           }
           const freshToken = await getAccessToken();
           response = await request(freshToken);
