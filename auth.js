@@ -215,10 +215,29 @@
 
     async function resetPassword(email) {
         const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-            redirectTo: new URL("./login", window.location.href).href
+            redirectTo: getAuthRedirectUrl().replace(/\/login$/, "/reset-password")
         });
         if (error) throw error;
         return true;
+    }
+
+    async function updatePassword(password) {
+        try {
+            if (!password || password.length < 8 || password.length > 128) {
+                throw new Error("كلمة المرور لازم تكون من 8 إلى 128 حرفًا.");
+            }
+            const { data: sessionData, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!sessionData.session) {
+                throw new Error("رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.");
+            }
+            const { error } = await client.auth.updateUser({ password });
+            if (error) throw error;
+            return { success: true, message: "تم تغيير كلمة المرور بنجاح." };
+        } catch (error) {
+            console.error("Password update failed:", error);
+            return { success: false, message: error.message || "تعذر تغيير كلمة المرور." };
+        }
     }
 
     async function logout() {
@@ -239,7 +258,7 @@
     window.SupabaseClient = client;
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
-        updateProfile, updateAvatar, resetPassword, resendSignupConfirmation, requireAuth
+        updateProfile, updateAvatar, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
     };
 
     // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
