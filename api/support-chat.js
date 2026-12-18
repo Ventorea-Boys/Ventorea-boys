@@ -74,32 +74,43 @@ export default async function handler(req, res) {
     contents.push({ role: "user", parts: [{ text: message }] });
 
    const groqKey = process.env.GROQ_API_KEY;
-    let geminiResponse;
+  
+    let groqResponse;
     let data;
 
-    for (const apiKey of geminiKeys) {
-      geminiResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SUPPORT_INSTRUCTIONS }] },
-            contents,
-            generationConfig: { temperature: 0.25, maxOutputTokens: 700 }
-          })
-        }
-      );
+    groqResponse = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${groqKey}`
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          messages: [
+            { role: "system", content: SUPPORT_INSTRUCTIONS },
+            ...contents.map(item => ({
+              role: item.role === "model" ? "assistant" : item.role,
+              content: item.parts.map(part => part.text).join("\n")
+            }))
+          ],
+          temperature: 0.25,
+          max_tokens: 700
+        })
+      }
+    );
 
-      const raw = await geminiResponse.text();
-      try { data = JSON.parse(raw); }
-      catch { data = null; }
+    const raw = await groqResponse.text();
+    try { data = JSON.parse(raw); }
+    catch { data = null; }
 
-      if (geminiResponse.ok) break;
-      console.error("Efham support Gemini key failed:", geminiResponse.status, data?.error?.message || "Invalid response");
+    if (!groqResponse.ok) {
+      console.error("Efham support Groq error:", groqResponse.status, data?.error?.message || "Invalid response");
+      const status = groqResponse.status;
+      return send(res, status === 429 ? 429 : 502, {
+        error: status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
+      });
     }
 
     if (!geminiResponse?.ok) {
