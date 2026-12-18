@@ -113,15 +113,7 @@ export default async function handler(req, res) {
       });
     }
 
-    if (!geminiResponse?.ok) {
-      const status = geminiResponse?.status || 502;
-      return send(res, status === 429 ? 429 : 502, {
-        error: status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
-      });
-    }
-
-   const answer = data.choices?.[0]?.message?.content?.trim();
-      .map(part => part.text || "").join("\n").trim();
+    const answer = data.choices?.[0]?.message?.content?.trim();
     if (!answer) return send(res, 502, { error: "لم يصل رد من الدعم الذكي. حاول مرة أخرى." });
     return send(res, 200, { answer });
   } catch (error) {
