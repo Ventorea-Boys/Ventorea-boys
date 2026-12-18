@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const recentRequests = new Map();
 
 const SUPPORT_INSTRUCTIONS = `
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     if (now - previous < 1400) return send(res, 429, { error: "انتظر لحظة قبل إرسال رسالة أخرى." });
     recentRequests.set(user.id, now);
 
-    if (!process.env.GEMINI_API_KEY_3) {
+   if (!process.env.GROQ_API_KEY) {
       return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
     }
 
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
       .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const geminiKeys = [process.env.GEMINI_API_KEY_3].filter(Boolean);
+   const groqKey = process.env.GROQ_API_KEY;
     let geminiResponse;
     let data;
 
