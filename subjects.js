@@ -100,16 +100,11 @@ async function requestAI(mode){
   let data;
   if(mode==="summary"){
    if(!selectedDocument.storage_path)throw new Error("مسار ملف المحاضرة غير موجود. أعد رفع ملف PDF.");
-   const {data:file,error:downloadError}=await client.storage.from(BUCKET).download(selectedDocument.storage_path);
-   if(downloadError||!file)throw new Error(downloadError?.message||"تعذر تنزيل ملف PDF من التخزين.");
-   const buffer=await file.arrayBuffer();
-   let binary="";
-   const bytes=new Uint8Array(buffer);
-   for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+32768,bytes.length)));
-   const pdfBase64=btoa(binary);
+   const {data:signedData,error:signedError}=await client.storage.from(BUCKET).createSignedUrl(selectedDocument.storage_path,600);
+   if(signedError||!signedData?.signedUrl)throw new Error(signedError?.message||"تعذر إنشاء رابط آمن لملف PDF.");
    const {data:{session},error:sessionError}=await client.auth.getSession();
    if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
-   const response=await fetch("/api/summarize-pdf",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({pdfBase64,mimeType:"application/pdf",language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"})});
+   const response=await fetch("/api/summarize-pdf",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({pdfUrl:signedData.signedUrl,mimeType:"application/pdf",language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"})});
    data=await response.json().catch(()=>null);
    if(!response.ok)throw new Error(data?.error||data?.details||"فشل تلخيص PDF.");
    if(!data?.summary)throw new Error("وصل رد فارغ من خدمة التلخيص.");
