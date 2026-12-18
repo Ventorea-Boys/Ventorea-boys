@@ -1,20 +1,17 @@
-
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const apiKey = process.env.GEMINI_API_KEY_3;
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(503).json({
-        error: "PDF summarization is not configured. Set GEMINI_API_KEY_3 in Vercel."
+        error: "PDF summarization is not configured. Set GEMINI_API_KEY in Vercel."
       });
     }
 
@@ -84,7 +81,6 @@ Requirements:
 
     if (!response.ok) {
       console.error("Gemini PDF API error:", response.status, result);
-
       return res.status(502).json({
         error: "Gemini failed to summarize the PDF",
         details: result.error?.message || "Unknown Gemini error"
@@ -93,23 +89,16 @@ Requirements:
 
     const summary = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
-      .join("\n")
+      .join("\\n")
       .trim();
 
     if (!summary) {
-      return res.status(502).json({
-        error: "Gemini returned an empty summary"
-      });
+      return res.status(502).json({ error: "Gemini returned an empty summary" });
     }
 
-    return res.status(200).json({
-      success: true,
-      summary
-    });
-
+    return res.status(200).json({ success: true, summary });
   } catch (error) {
     console.error("PDF summarization failed:", error);
-
     return res.status(500).json({
       error: "PDF summarization failed",
       details: error.message
