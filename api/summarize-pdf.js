@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
     if (!apiKey) {
       return res.status(503).json({
-        error: "PDF summarization is not configured. Set GEMINI_API_KEY in Vercel."
+        error: "PDF summarization is not configured. Set GROQ_API_KEY in Vercel."
       });
     }
 
