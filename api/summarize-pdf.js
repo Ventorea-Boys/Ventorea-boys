@@ -19,15 +19,19 @@ export default async function handler(req, res) {
     }
 
     const body = req.body;
-    const pdfBase64 = body?.pdfBase64;
+    const pdfUrl = body?.pdfUrl;
     const mimeType = body?.mimeType || "application/pdf";
-    const language = body?.language || "Arabic";
 
-    if (!pdfBase64 || typeof pdfBase64 !== "string") {
-      return res.status(400).json({
-        error: "Missing PDF data"
-      });
+    if (!pdfUrl || typeof pdfUrl !== "string" || !pdfUrl.startsWith("https://")) {
+      return res.status(400).json({ error: "Missing secure PDF download URL" });
     }
+
+    const pdfResponse = await fetch(pdfUrl);
+    if (!pdfResponse.ok) return res.status(400).json({ error: "Could not download the PDF from storage" });
+    const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+    if (pdfBuffer.length > 100 * 1024 * 1024) return res.status(413).json({ error: "PDF exceeds the 100 MB summarization limit" });
+    const pdfBase64 = pdfBuffer.toString("base64");
+    const language = body?.language || "Arabic";
 
     const prompt = `
 You are Efham's PDF study summarizer.
