@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const recentRequests = new Map();
 
 const SUPPORT_INSTRUCTIONS = `
