@@ -77,7 +77,7 @@ test("conversation reset clears turns and the selected lesson can provide local 
 
 test("service worker caches the local AI worker", () => {
   assert.match(serviceWorker, /\.\/ai-worker\.js/);
-  assert.match(serviceWorker, /studyhub-v34/);
+  assert.match(serviceWorker, /studyhub-v35/);
 });
 
 test("privacy policy separates local chat from cloud AI features and contains real HTML line breaks", () => {
