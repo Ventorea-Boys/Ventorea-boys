@@ -86,7 +86,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     const ensureWorker = () => {
       if (worker) return worker;
       if (!("gpu" in navigator)) throw new Error("WebGPU is unavailable in this browser or device. Try a recent Chrome or Edge browser with GPU support.");
-      worker = new Worker(new URL("./ai-worker.js", document.currentScript?.src || location.href), { type: "module" });
+      worker = new Worker("/ai-worker.js", { type: "module" });
       worker.onmessage = event => {
         const data = event.data || {};
         if (!activeRequest || data.id !== activeRequest.id) return;
