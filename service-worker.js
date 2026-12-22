@@ -51,7 +51,6 @@ const APP_FILES = [
     "./support.js",
     "./ai-worker.js",
     "./support.css?v=smart-support-20261215",
-    "./support.js?v=session-refresh-20261215",
     "./support.js?v=neo-ai-guest-20261223",
     "./manifest.json",
     "./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png",
