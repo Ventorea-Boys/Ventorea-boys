@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v30";
+const CACHE_VERSION = "studyhub-v31";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
@@ -49,6 +49,7 @@ const APP_FILES = [
     "./offline.js",
     "./support.css",
     "./support.js",
+    "./ai-worker.js",
     "./support.css?v=smart-support-20261215",
     "./support.js?v=session-refresh-20261215",
     "./manifest.json",
