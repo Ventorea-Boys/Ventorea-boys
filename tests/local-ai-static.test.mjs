@@ -55,10 +55,9 @@ test("support chat does not call an AI server or analytics", () => {
   assert.doesNotMatch(workerSource, /fetch\s*\(|sendBeacon|gtag\s*\(|dataLayer/);
 });
 
-test("support chat requires an authenticated Supabase session", () => {
-  assert.match(support, /client\.auth\.getSession\(/);
-  assert.match(support, /session\?\.access_token/);
-  assert.match(support, /سجّل دخولك أولًا/);
+test("support chat is available to guests without authentication", () => {
+  assert.doesNotMatch(support, /getSession|access_token|LoginRequired|سجّل دخولك أولًا/);
+  assert.doesNotMatch(support, /SUPABASE_URL|SUPABASE_KEY/);
 });
 
 test("both supported Qwen models stream responses from the local worker", () => {
