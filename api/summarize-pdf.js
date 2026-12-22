@@ -1,3 +1,29 @@
+const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
+const MAX_PDF_BYTES = 100 * 1024 * 1024;
+
+async function readPdfWithinLimit(response) {
+  if (!response.body) throw new Error("The PDF response had no body.");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_PDF_BYTES) {
+      await reader.cancel();
+      const error = new Error("PDF exceeds the 100 MB summarization limit");
+      error.statusCode = 413;
+      throw error;
+    }
+    chunks.push(Buffer.from(value));
+  }
+
+  return Buffer.concat(chunks, totalBytes);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -7,6 +33,22 @@ export default async function handler(req, res) {
   }
 
   try {
+    const authorization = req.headers.authorization || "";
+    const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!token) return res.status(401).json({ error: "Sign in to summarize a PDF." });
+
+    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` }
+    });
+    if (!userResponse.ok) return res.status(401).json({ error: "Your session could not be verified." });
+    const user = await userResponse.json();
+
+    let body = req.body;
+    if (typeof body === "string") {
+      try { body = JSON.parse(body); }
+      catch { return res.status(400).json({ error: "Invalid request body." }); }
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -15,20 +57,36 @@ export default async function handler(req, res) {
       });
     }
 
-    const body = req.body;
     const pdfUrl = body?.pdfUrl;
     const mimeType = body?.mimeType || "application/pdf";
 
-    if (!pdfUrl || typeof pdfUrl !== "string" || !pdfUrl.startsWith("https://")) {
-      return res.status(400).json({ error: "Missing secure PDF download URL" });
+    let parsedPdfUrl;
+    try { parsedPdfUrl = new URL(pdfUrl); }
+    catch { return res.status(400).json({ error: "Missing secure PDF download URL" }); }
+    if (
+      parsedPdfUrl.protocol !== "https:" ||
+      parsedPdfUrl.hostname !== "vxvedvozfyjgyvwutjdr.supabase.co" ||
+      parsedPdfUrl.port ||
+      parsedPdfUrl.username ||
+      parsedPdfUrl.password ||
+      !parsedPdfUrl.pathname.startsWith(`/storage/v1/object/sign/study-pdfs/${user.id}/`) ||
+      !parsedPdfUrl.searchParams.has("token")
+    ) {
+      return res.status(400).json({ error: "PDF must be a signed study-pdfs file." });
+    }
+    if (mimeType !== "application/pdf") {
+      return res.status(400).json({ error: "Only PDF files can be summarized." });
     }
 
-    const pdfResponse = await fetch(pdfUrl);
+    const pdfResponse = await fetch(parsedPdfUrl, { redirect: "error" });
     if (!pdfResponse.ok) return res.status(400).json({ error: "Could not download the PDF from storage" });
-    const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
-    if (pdfBuffer.length > 100 * 1024 * 1024) return res.status(413).json({ error: "PDF exceeds the 100 MB summarization limit" });
+    const contentLength = Number(pdfResponse.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_PDF_BYTES) {
+      return res.status(413).json({ error: "PDF exceeds the 100 MB summarization limit" });
+    }
+    const pdfBuffer = await readPdfWithinLimit(pdfResponse);
     const pdfBase64 = pdfBuffer.toString("base64");
-    const language = body?.language || "Arabic";
+    const language = ["Arabic", "English"].includes(body?.language) ? body.language : "Arabic";
 
     const prompt = `
 You are Efham's PDF study summarizer.
@@ -89,7 +147,7 @@ Requirements:
 
     const summary = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
-      .join("\\n")
+      .join("\n")
       .trim();
 
     if (!summary) {
@@ -99,6 +157,9 @@ Requirements:
     return res.status(200).json({ success: true, summary });
   } catch (error) {
     console.error("PDF summarization failed:", error);
+    if (error.statusCode === 413) {
+      return res.status(413).json({ error: error.message });
+    }
     return res.status(500).json({
       error: "PDF summarization failed",
       details: error.message

@@ -11,16 +11,25 @@ const MODELS = {
 
 self.onmessage = async (event) => {
   const { id, type, model, messages } = event.data || {};
+  if (busy) {
+    self.postMessage({ id, type: "error", error: "The AI is currently processing a request." });
+    return;
+  }
+
+  busy = true;
   try {
     if (type === "load") {
       if (!MODELS[model]) throw new Error("Unsupported model selected.");
-      if (busy) throw new Error("The AI is currently processing a request.");
       if (engine && activeModel === model) {
         self.postMessage({ id, type: "ready", model });
         return;
       }
-      engine = null;
-      activeModel = null;
+      if (engine) {
+        const previousEngine = engine;
+        engine = null;
+        activeModel = null;
+        await previousEngine.unload();
+      }
       self.postMessage({ id, type: "progress", text: "Starting model download…" });
       engine = await CreateMLCEngine(model, {
         initProgressCallback: (progress) => {
@@ -39,8 +48,6 @@ self.onmessage = async (event) => {
 
     if (type === "chat") {
       if (!engine) throw new Error("Load an AI model before sending a message.");
-      if (busy) throw new Error("The AI is currently processing a request.");
-      busy = true;
       const stream = await engine.chat.completions.create({
         messages,
         temperature: 0.35,
@@ -56,10 +63,33 @@ self.onmessage = async (event) => {
         }
       }
       self.postMessage({ id, type: "done", answer });
-      busy = false;
+      return;
     }
+
+    if (type === "unload") {
+      const previousEngine = engine;
+      engine = null;
+      activeModel = null;
+      if (previousEngine) await previousEngine.unload();
+      self.postMessage({ id, type: "unloaded" });
+      return;
+    }
+
+    throw new Error("Unknown AI worker request.");
   } catch (error) {
-    busy = false;
+    if (type === "load" || type === "chat" || type === "unload") {
+      const failedEngine = engine;
+      engine = null;
+      activeModel = null;
+      if (failedEngine) {
+        try { await failedEngine.unload(); }
+        catch (unloadError) {
+          console.error("Could not release the WebLLM engine:", unloadError);
+        }
+      }
+    }
     self.postMessage({ id, type: "error", error: error?.message || "Local AI failed." });
+  } finally {
+    busy = false;
   }
 };

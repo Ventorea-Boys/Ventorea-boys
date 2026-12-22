@@ -6,6 +6,7 @@ const PROJECT_ID="vxvedvozfyjgyvwutjdr";
 const BUCKET="study-pdfs";
 let user=null, selectedDocument=null, busy=false, latestSummary="", summaryFolders=[], savedSummaries=[], activeSavedFolder="all";
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
+function publishAssistantContext(){window.EfhamStudyContext=selectedDocument?{title:selectedDocument.title||"",summary:latestSummary||""}:null;}
 function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton"].forEach(id=>$(id).disabled=value);}
 async function loadDocuments(){
  const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at,storage_path").order("created_at",{ascending:false});
@@ -17,7 +18,7 @@ async function loadDocuments(){
   const title=document.createElement("strong");title.textContent=doc.title;
   const meta=document.createElement("p");meta.className="learning-muted";meta.textContent=(doc.file_size/1048576).toFixed(1)+" ميجابايت · "+doc.status;
   const choose=document.createElement("button");choose.className="learning-button";choose.type="button";choose.textContent=selectedDocument?.id===doc.id?"المحاضرة المحددة":"اختيار المحاضرة";
-  choose.addEventListener("click",()=>{selectedDocument=doc;latestSummary="";$("summarySavePanel").hidden=true;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
+  choose.addEventListener("click",()=>{selectedDocument=doc;latestSummary="";publishAssistantContext();$("summarySavePanel").hidden=true;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
   card.append(title,meta,choose);list.append(card);
  });
 }
@@ -93,7 +94,7 @@ async function requestAI(mode){
  const count=Number($("questionCount").value);
  if(mode==="exam"&&(!Number.isInteger(count)||count<1||count>200))throw new Error("أدخل عددًا من 1 إلى 200 سؤال.");
  if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");
- if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
+ if(mode==="summary"){latestSummary="";publishAssistantContext();$("summarySavePanel").hidden=true;}
  setBusy(true);
  $("aiOutput").textContent=mode==="summary"?"جارٍ تحليل ملف PDF وتجهيز الملخص...":"جارٍ تجهيز طلبك...";
  try{
@@ -111,6 +112,7 @@ async function requestAI(mode){
    const resultText=data.summary;
    $("aiOutput").textContent=resultText;
    latestSummary=resultText;
+   publishAssistantContext();
    $("summarySavePanel").hidden=false;
   }else{
    const {data:edgeData,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
