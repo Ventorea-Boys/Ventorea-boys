@@ -2,6 +2,8 @@
 (() => {
   "use strict";
 
+  const supportScriptUrl = document.currentScript?.src || document.baseURI;
+
   const DEFAULT_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
   const MODELS = [
     { id: DEFAULT_MODEL, label: "Qwen2.5 1.5B" },
@@ -90,7 +92,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     const ensureWorker = () => {
       if (worker) return worker;
       if (!("gpu" in navigator)) throw new Error("WebGPU is unavailable in this browser or device. Try a recent Chrome or Edge browser with GPU support.");
-      worker = new Worker("/ai-worker.js", { type: "module" });
+      worker = new Worker(new URL("./ai-worker.js", supportScriptUrl), { type: "module" });
       worker.onmessage = event => {
         const data = event.data || {};
         if (!activeRequest || data.id !== activeRequest.id) return;
