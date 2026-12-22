@@ -2,8 +2,6 @@
 (() => {
   "use strict";
 
-  const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
   const DEFAULT_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
   const MODELS = [
     { id: DEFAULT_MODEL, label: "Qwen2.5 1.5B" },
@@ -17,12 +15,6 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
 
   function init() {
     if (document.getElementById("efham-support-launcher")) return;
-    if (!window.SupabaseClient && window.supabase?.createClient) {
-      window.SupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-    }
-
     const launcher = document.createElement("button");
     launcher.id = "efham-support-launcher";
     launcher.type = "button";
@@ -173,25 +165,6 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         reject(error);
       }
     });
-    const checkLogin = async () => {
-      const client = window.SupabaseClient;
-      if (!client) throw new Error("تعذر تحميل تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
-      const { data, error } = await client.auth.getSession();
-      if (error) throw error;
-      if (!data.session?.access_token) {
-        const loginMessage = document.createElement("span");
-        loginMessage.textContent = "سجّل دخولك أولًا لاستخدام Neo AI. ";
-        const loginLink = document.createElement("a");
-        loginLink.href = "./login";
-        loginLink.textContent = "تسجيل الدخول";
-        pendingLoginPrompt.replaceChildren(loginMessage, loginLink);
-        const loginRequired = new Error("Login required");
-        loginRequired.name = "LoginRequiredError";
-        throw loginRequired;
-      }
-      return true;
-    };
-    const pendingLoginPrompt = document.createElement("span");
     const describeError = error => {
       const message = String(error?.message || error || "");
       if (/WebGPU is unavailable|requestAdapter|adapter/i.test(message)) {
@@ -217,7 +190,6 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       resetButton.disabled = true;
       setStatus("");
       try {
-        await checkLogin();
         const selectedModel = modelSelect.value;
         if (loadedModel !== selectedModel) {
           if (!navigator.gpu) {
@@ -251,11 +223,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         pending.textContent = finalAnswer;
       } catch (error) {
         if (error.name === "PageExitError") return;
-        if (error.name === "LoginRequiredError") {
-          pending.replaceChildren(pendingLoginPrompt);
-        } else {
-          pending.textContent = describeError(error);
-        }
+        pending.textContent = describeError(error);
       } finally {
         busy = false;
         sendButton.disabled = false;
