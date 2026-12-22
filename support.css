@@ -23,3 +23,6 @@ html[data-theme="light"] #efham-support-panel{background:#fff;color:#172033;bord
 html[data-theme="light"] .efham-support-message.bot{background:#f1f5fb;border-color:#dce4f0}
 html[data-theme="light"] .efham-support-compose input{background:#fff;color:#172033;border-color:#cbd5e1}
 @media(max-width:520px){#efham-support-launcher{left:16px;bottom:16px;width:54px;height:54px}#efham-support-panel{left:10px;right:10px;bottom:80px;width:auto;height:min(590px,calc(100dvh - 100px))}}
+
+.efham-support-model{max-width:105px;border:1px solid var(--ef-border,rgba(255,255,255,.15));border-radius:10px;padding:8px;background:var(--ef-bg,#080f1e);color:inherit;font:inherit;font-size:11px}
+html[data-theme="light"] .efham-support-model{background:#fff;color:#172033;border-color:#cbd5e1}
