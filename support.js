@@ -1,4 +1,4 @@
-/* EFHAM Neo AI. Model inference runs in the user's browser with WebLLM/WebGPU. */
+/* EFHAM Neo AI. Model inference runs locally with Transformers.js and CPU/WASM. */
 (() => {
   "use strict";
 
