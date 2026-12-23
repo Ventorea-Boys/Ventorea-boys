@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v38";
+const CACHE_VERSION = "studyhub-v39";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
@@ -51,6 +51,7 @@ const APP_FILES = [
     "./support.css",
     "./support.js",
     "./ai-worker.js",
+    "./pdf-worker.js",
     "./support.css?v=smart-support-20261215",
     "./support.js?v=neo-ai-guest-20261223",
     "./manifest.json",
@@ -118,7 +119,7 @@ self.addEventListener("fetch", event => {
     // Transformers.js browser cache to avoid storing a second large copy.
     if (url.origin !== self.location.origin) {
         if (url.origin !== "https://cdn.jsdelivr.net") return;
-        if (!url.pathname.includes("/npm/@huggingface/transformers@3.7.2/")) return;
+        if (!url.pathname.includes("/npm/@huggingface/transformers@3.7.2/") && !url.pathname.includes("/npm/pdfjs-dist@4.10.38/")) return;
         event.respondWith(
             caches.open(CACHE_VERSION).then(async cache => {
                 const cached = await cache.match(request);
