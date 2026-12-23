@@ -212,7 +212,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     };
     const workerRequest = (type, payload, node, onProgress) => new Promise((resolve, reject) => {
       const id = ++requestId;
-      const timeout = type === "load" ? 10 * 60 * 1000 : type === "unload" ? 15000 : 3 * 60 * 1000;
+      const timeout = type === "load" ? 10 * 60 * 1000 : type === "unload" ? 15000 : type === "summarize" ? 20 * 60 * 1000 : 3 * 60 * 1000;
       const request = activeRequest = { id, type, resolve, reject, node, onProgress, answer: "", timeout: null, epoch: conversationEpoch };
       request.timeout = setTimeout(() => {
         if (activeRequest?.id !== id) return;
