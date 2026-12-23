@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f24"><title>EFHAM Private Testing | إفهم</title>
+<link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css">
+<script src="i18n.js?v=pdf-learning-1" defer></script>
+<style>
+.learning-wrap{max-width:1050px}.learning-card{padding:24px;margin:18px 0;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.04)}
+.drop-zone{display:grid;place-items:center;min-height:180px;padding:24px;border:2px dashed rgba(100,150,255,.5);border-radius:14px;text-align:center;background:rgba(52,120,246,.06)}
+.drop-zone input{max-width:100%;margin-top:15px}.learning-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.learning-actions button,.learning-button{border:0;border-radius:10px;padding:12px 18px;background:#3478f6;color:white;font-weight:700;cursor:pointer}
+.learning-actions button:disabled{opacity:.5;cursor:not-allowed}
+.learning-input,.learning-select{width:100%;padding:13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#111c35;color:white}
+.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.learning-doc{padding:16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.learning-output{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere}
+.learning-muted{color:#aab8d0}.learning-progress{height:8px;border-radius:20px;background:#1c2a45;overflow:hidden;margin-top:12px}.learning-progress>div{height:100%;width:0;background:#3478f6;transition:width .2s}
+@media(max-width:700px){.learning-grid{grid-template-columns:1fr}.learning-card{padding:17px}}
+
+.summary-library-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.summary-library-toolbar select{max-width:340px}.saved-summaries-list{display:grid;gap:14px;margin-top:14px}.saved-summary-card{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035)}.saved-summary-card h4{margin:0}.saved-summary-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:#aab8d0;font-size:13px}.saved-summary-text{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin:12px 0}.saved-summary-card select{max-width:280px}.saved-summary-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.saved-summary-actions button{border:0;border-radius:9px;padding:9px 13px;background:#3478f6;color:white;cursor:pointer}.saved-summary-actions button.danger{background:#a83242}
+</style>
+    <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+    <script src="theme.js?v=appearance-global-20261215" defer></script>
+    <link rel="stylesheet" href="support.css?v=smart-support-20261215">
+</head>
+<body class="dashboard-page">
+<style>body:not(.testing-authorized) .dashboard-layout{display:none}#testingGate{max-width:620px;margin:12vh auto;padding:28px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:#111c35;color:#fff;text-align:center;font-family:Arial,sans-serif}.testing-denied{color:#ff9b9b}</style>
+<section id="testingGate"><h2>EFHAM Private Testing</h2><p id="testingGateMessage">جارٍ التحقق من صلاحية الوصول...</p></section>
+<div class="dashboard-layout">
+<aside class="dashboard-sidebar" id="sidebar">
+<a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم"><span>إفهم</span></a>
+<div class="sidebar-section"><p class="sidebar-section-title">القائمة الرئيسية</p><nav class="sidebar-nav">
+<a href="./dashboard">لوحة التحكم</a><a href="./subjects" class="active">المواد الدراسية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
+</nav></div><div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">تسجيل الخروج</button></div>
+</aside>
+<main class="dashboard-main">
+<header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><h1 class="topbar-title">بيئة اختبار خاصة</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">ط</div></div></header>
+<section class="dashboard-section learning-wrap">
+<div class="learning-card"><h2>بيئة اختبار خاصة</h2><p class="learning-muted">هذه الصفحة مخصصة لاختبار معالجة ملفات PDF محليًا قبل إتاحتها للطلاب.</p></div>
+<div class="section-heading"><div><h2>اختبار تلخيص PDF محليًا</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
+<section class="learning-card" id="pdf-summarizer">
+<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُنزّل نموذج التلخيص أول مرة، ثم يعالج النص على معالج جهازك دون إرسال محتوى المحاضرة إلى خدمة ذكاء اصطناعي سحابية.</p>
+<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك، لكن استخراج النص والتلخيص بالذكاء الاصطناعي يعملان محليًا على جهازك.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
+<div class="learning-progress"><div id="uploadProgress"></div></div><p id="uploadStatus" class="learning-muted" role="status"></p>
+</section>
+<section class="learning-card">
+<h3>٢. اختر المحاضرة</h3><div id="documentsList" class="learning-grid"><p class="learning-muted">جارٍ تحميل ملفاتك...</p></div>
+</section>
+<section class="learning-card">
+<h3>٣. اطلب من المساعد الذكي</h3>
+<label for="aiRequest">اكتب طلبك</label><textarea id="aiRequest" class="learning-input" rows="4" placeholder="مثال: لخّص المحاضرة، أو اشرح الجزء الخاص بالموضوع..."></textarea>
+<div class="learning-actions"><button id="summaryButton" type="button">إنشاء ملخص PDF</button><button id="askButton" type="button">اسأل الذكاء الاصطناعي</button></div>
+<hr style="border-color:rgba(255,255,255,.1);margin:22px 0">
+<h3>إنشاء اختبار من المحاضرة</h3><label for="questionCount">عدد الأسئلة</label><input id="questionCount" class="learning-input" type="number" min="1" max="200" value="30">
+<p class="learning-muted">اختر عدد الأسئلة الذي تريده، حتى 200 سؤال في الاختبار الواحد حاليًا.</p>
+<div class="learning-actions"><button id="generateExamButton" type="button">إنشاء الاختبار</button></div>
+</section>
+<section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div>
+<div id="summarySavePanel" hidden style="margin-top:18px;padding:16px;border:1px solid rgba(100,150,255,.28);border-radius:12px">
+<h4>احفظ ملخصك للرجوع إليه</h4>
+<label for="summaryFolderSelect">اختر مجلدًا</label>
+<select id="summaryFolderSelect" class="learning-select"><option value="">بدون مجلد</option></select>
+<div class="learning-actions"><button id="saveSummaryButton" type="button">حفظ في ملخصاتي</button><button id="downloadSummaryButton" type="button">تنزيل الملخص بصيغة PDF</button><button id="createSummaryFolderButton" type="button">إنشاء مجلد</button></div>
+</div></section>
+<section class="learning-card" id="savedSummariesSection">
+<h3>ملخصاتي المحفوظة</h3>
+<p class="learning-muted">كل الملخصات والمجلدات محفوظة هنا داخل صفحة المواد الدراسية.</p>
+<div class="summary-library-toolbar">
+<select id="savedSummaryFolderFilter" class="learning-select"><option value="all">كل الملخصات</option></select>
+<button class="learning-button" id="newSummaryFolderButton" type="button">إنشاء مجلد</button>
+</div>
+<div id="savedSummariesList" class="saved-summaries-list"><p class="learning-muted">جارٍ تحميل ملخصاتك...</p></div>
+</section>
+<p id="learningMessage" class="auth-message" role="status" aria-live="polite"></p>
+</section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+<script src="auth.js?v=private-testing-20261223"></script>
+<script>
+(async function () {
+  const allowedEmail = "yoyo.mohammed.zakarea@gmail.com";
+  const message = document.getElementById("testingGateMessage");
+  try {
+    await Auth.ready;
+    const user = await Auth.getCurrentUser();
+    if (!user) {
+      const next = encodeURIComponent("/environment-testing");
+      window.location.replace("./login?next=" + next);
+      return;
+    }
+    if ((user.email || "").toLowerCase() !== allowedEmail) {
+      message.textContent = "هذا الحساب غير مصرح له بالدخول إلى بيئة الاختبار.";
+      message.classList.add("testing-denied");
+      return;
+    }
+    document.body.classList.add("testing-authorized");
+    document.getElementById("testingGate").remove();
+    const app = document.createElement("script");
+    app.src = "subjects.js?v=pdf-local-ai-20261223";
+    document.body.appendChild(app);
+    const support = document.createElement("script");
+    support.src = "support.js?v=neo-ai-20261218";
+    document.body.appendChild(support);
+  } catch (error) {
+    console.error("Private testing access check failed:", error);
+    message.textContent = "تعذر التحقق من الحساب. حدّث الصفحة وحاول مرة أخرى.";
+  }
+})();
+</script>
+</body></html>
