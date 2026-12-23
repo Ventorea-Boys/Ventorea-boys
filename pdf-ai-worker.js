@@ -55,10 +55,27 @@ async function summarize(text, language, id) {
     const note = typeof finalMessage?.content === "string" ? finalMessage.content.trim() : "";
     if (note) notes.push(note);
   }
+  while (notes.length > 4) {
+    const reduced = [];
+    for (let offset = 0; offset < notes.length; offset += 4) {
+      self.postMessage({ id, type: "progress", text: "دمج ملاحظات الأقسام محليًا..." });
+      const group = notes.slice(offset, offset + 4);
+      const result = await model([
+        { role: "system", content: "Condense these study notes into a shorter but complete set of notes in " + language + ". Keep every important fact and do not invent details." },
+        { role: "user", content: group.join("\\n\\n") }
+      ], { max_new_tokens: 220, do_sample: false });
+      const generated = result?.[0]?.generated_text;
+      const finalMessage = Array.isArray(generated) ? generated.at(-1) : null;
+      const note = typeof finalMessage?.content === "string" ? finalMessage.content.trim() : "";
+      if (note) reduced.push(note);
+    }
+    if (!reduced.length) throw new Error("تعذر دمج أجزاء الملخص المحلي.");
+    notes.splice(0, notes.length, ...reduced);
+  }
   self.postMessage({ id, type: "progress", text: "إنشاء الملخص النهائي محليًا..." });
   const finalResult = await model([
     { role: "system", content: "Combine these section notes into one clear, structured study summary in " + language + ". Preserve important details and do not add unsupported claims." },
-    { role: "user", content: notes.join("\n\n").slice(0, 9000) }
+    { role: "user", content: notes.join("\\n\\n") }
   ], { max_new_tokens: 320, do_sample: false });
   const generated = finalResult?.[0]?.generated_text;
   const finalMessage = Array.isArray(generated) ? generated.at(-1) : null;
