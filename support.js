@@ -260,6 +260,12 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         if (!finalAnswer) throw new Error("لم يصل رد. حاول مرة أخرى.");
         history.push({ role: "user", text: message }, { role: "model", text: finalAnswer });
         if (history.length > 8) history = history.slice(-8);
+        try {
+          await storeHistory(history);
+          setStatus("حُفظت المحادثة على هذا الجهاز فقط.");
+        } catch (storageError) {
+          setStatus("تعذر حفظ المحادثة محليًا. ستظل متاحة حتى إغلاق الصفحة.");
+        }
         pending.textContent = finalAnswer;
       } catch (error) {
         if (error.name === "PageExitError") return;
@@ -290,7 +296,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       history = [];
       messagesNode.replaceChildren();
       addMessage("بدأنا محادثة جديدة. اسألني عن دروسك أو اطلب شرحًا خطوة بخطوة.", "bot");
-      setStatus("");
+      removeStoredHistory().then(() => setStatus("حُذفت المحادثة المحفوظة من هذا المتصفح."))
+        .catch(() => setStatus("تم مسح المحادثة الحالية، لكن تعذر حذف النسخة المحلية."));
       input.focus();
     });
     sendButton.addEventListener("click", () => send());
