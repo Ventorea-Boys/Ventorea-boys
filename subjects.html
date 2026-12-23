@@ -38,8 +38,8 @@
 <section class="dashboard-section learning-wrap">
 <div class="section-heading"><div><h2>مركز التعلّم الذكي</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
 <section class="learning-card" id="pdf-summarizer">
-<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُنزّل نموذج التلخيص أول مرة، ثم يعالج النص على معالج جهازك دون إرسال محتوى المحاضرة إلى خدمة ذكاء اصطناعي سحابية.</p>
-<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك، لكن استخراج النص والتلخيص بالذكاء الاصطناعي يعملان محليًا على جهازك.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
+<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُرسل نص المحاضرة إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</p>
+<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك. يُستخرج النص في المتصفح ويُرسل إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
 <div class="learning-progress"><div id="uploadProgress"></div></div><p id="uploadStatus" class="learning-muted" role="status"></p>
 </section>
 <section class="learning-card">
@@ -74,6 +74,6 @@
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=pdf-local-ai-20261223"></script>
+<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=nvidia-study-20261224"></script>
 <script src="support.js?v=neo-ai-20261218"></script>
 </body></html>

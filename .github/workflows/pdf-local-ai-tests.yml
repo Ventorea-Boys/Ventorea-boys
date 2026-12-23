@@ -1,4 +1,4 @@
-name: EFHAM local PDF AI tests
+name: EFHAM NVIDIA study tests
 
 on:
   push:
@@ -18,5 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run local PDF AI regression tests
+      - name: Run NVIDIA study tests
         run: node --test tests/*.test.mjs

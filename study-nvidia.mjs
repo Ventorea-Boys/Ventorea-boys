@@ -1,0 +1,118 @@
+const PDF_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
+const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
+const CHUNK_SIZE = 22000;
+
+export async function extractPdfText(file, onProgress = () => {}) {
+  if (!file || typeof file.arrayBuffer !== "function") throw new Error("اختر ملف PDF أولًا.");
+  const pdfjs = await import(PDF_MODULE);
+  pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [];
+  try {
+    for (let n = 1; n <= pdf.numPages; n++) {
+      onProgress("قراءة الصفحة " + n + " من " + pdf.numPages + "...");
+      const page = await pdf.getPage(n);
+      const content = await page.getTextContent();
+      pages.push(content.items.map(item => typeof item.str === "string" ? item.str : "").filter(Boolean).join(" "));
+    }
+  } finally {
+    await pdf.destroy();
+  }
+  const text = pages.join("\n\n").trim();
+  if (!text) throw new Error("الملف لا يحتوي على نص قابل للاستخراج. الملفات المصورة تحتاج إلى OCR.");
+  if (text.length > 300000) throw new Error("المحاضرة طويلة جدًا. قسّمها إلى ملفات أقصر لتلخيصها.");
+  return text;
+}
+
+export function splitText(text, size = CHUNK_SIZE) {
+  const parts = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + size, text.length);
+    if (end < text.length) {
+      const boundary = text.lastIndexOf(" ", end);
+      if (boundary > start + size * 0.8) end = boundary;
+    }
+    const part = text.slice(start, end).trim();
+    if (part) parts.push(part);
+    start = end;
+    while (start < text.length && /\s/.test(text[start])) start++;
+  }
+  return parts;
+}
+
+export async function readCompletion(response, onText = () => {}) {
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || "تعذر الاتصال بالمساعد.");
+  }
+  if (!response.body) throw new Error("لم يصل رد من المساعد.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "", answer = "", doneMarker = false;
+  const consume = line => {
+    if (!line.startsWith("data:")) return;
+    const payload = line.slice(5).trim();
+    if (payload === "[DONE]") { doneMarker = true; return; }
+    if (!payload) return;
+    let event;
+    try { event = JSON.parse(payload); }
+    catch { throw new Error("وصلت استجابة غير مكتملة من المساعد."); }
+    if (event.error) throw new Error("تعذر إكمال الرد من المساعد.");
+    const delta = event.choices?.[0]?.delta?.content;
+    if (typeof delta === "string") { answer += delta; onText(answer); }
+  };
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) consume(line.replace(/\r$/, ""));
+      if (done) break;
+    }
+    if (buffer) consume(buffer.replace(/\r$/, ""));
+  } finally { reader.releaseLock(); }
+  if (!answer.trim()) throw new Error("لم ينتج المساعد إجابة نصية. حاول مرة أخرى.");
+  if (!doneMarker) throw new Error("انقطع الرد قبل اكتماله. حاول مرة أخرى.");
+  return answer.trim();
+}
+
+export async function requestNvidia(mode, text, question = "", onText = () => {}) {
+  const response = await fetch("/api/nvidia-study", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode, text, question })
+  });
+  return readCompletion(response, onText);
+}
+
+export async function summarizeText(text, onProgress = () => {}, onText = () => {}) {
+  if (!text.trim() || text.length > 300000) throw new Error("أدخل نصًا لا يتجاوز 300000 حرف.");
+  let parts = splitText(text);
+  for (let round = 0; parts.length > 1 && round < 5; round++) {
+    const notes = [];
+    for (let i = 0; i < parts.length; i++) {
+      onProgress("تلخيص الجزء " + (i + 1) + " من " + parts.length + "...");
+      notes.push(await requestNvidia("summary", parts[i]));
+    }
+    parts = splitText(notes.join("\n\n"));
+  }
+  if (parts.length !== 1) throw new Error("تعذر دمج الملخصات. جرّب ملفًا أقصر.");
+  onProgress("جارٍ إعداد الملخص النهائي...");
+  return requestNvidia("summary", parts[0], "", onText);
+}
+
+export function selectContext(text, question) {
+  if (text.length <= 55000) return text;
+  const words = [...new Set(question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2))];
+  const parts = splitText(text, 12000).map((part, index) => ({
+    part, index, score: words.reduce((n, word) => n + (part.toLowerCase().includes(word) ? 1 : 0), 0)
+  }));
+  const selected = parts.sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 4);
+  return selected.sort((a, b) => a.index - b.index).map(x => x.part).join("\n\n");
+}
+
+export async function askAboutText(text, question, onText = () => {}) {
+  if (!question.trim() || question.length > 4000) throw new Error("اكتب سؤالًا لا يتجاوز 4000 حرف.");
+  return requestNvidia("ask", selectContext(text, question), question, onText);
+}
