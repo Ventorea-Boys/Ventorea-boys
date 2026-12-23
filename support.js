@@ -235,6 +235,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       resetButton.disabled = true;
       setStatus("");
       try {
+        await historyReady;
         const selectedModel = DEFAULT_MODEL;
         if (loadedModel !== selectedModel) {
           progress.hidden = false;
@@ -282,7 +283,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       }
     };
 
-    readHistory().then(saved => {
+    const historyReady = readHistory().then(saved => {
       history = saved.filter(item => item && (item.role === "user" || item.role === "model") && typeof item.text === "string").slice(-8);
       if (history.length) renderHistory();
     }).catch(() => {
