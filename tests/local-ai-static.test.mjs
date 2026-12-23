@@ -143,7 +143,8 @@ test("overlapping worker requests return MODEL_BUSY and preserve initialization"
 test("service worker caches Neo's app shell and worker script", () => {
   assert.match(serviceWorker, /\.\/neo\.html/);
   assert.match(serviceWorker, /\.\/ai-worker\.js/);
-  assert.match(serviceWorker, /studyhub-v39/);\n  assert.match(serviceWorker, /\.\/pdf-worker\.js/);
+  assert.match(serviceWorker, /studyhub-v39/);
+  assert.match(serviceWorker, /\.\/pdf-worker\.js/);
 });
 
 test("privacy policy distinguishes local Neo from cloud AI features", () => {
