@@ -130,7 +130,11 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       const previous = worker;
       worker = null;
       loadedModel = null;
-      previous?.terminate();
+      if (previous) {
+        previous.onmessage = null;
+        previous.onerror = null;
+        previous.terminate();
+      }
     };
     const toggle = open => {
       panel.classList.toggle("open", open);
@@ -280,10 +284,13 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         try {
           const snapshot = history.map(item => ({ role: item.role, text: item.text }));
           await enqueuePersistence(revision => revision === historyRevision ? storeHistory(snapshot) : undefined);
-          if (sendEpoch === conversationEpoch) setStatus("حُفظت المحادثة على هذا الجهاز فقط.");
+          if (sendEpoch !== conversationEpoch) return;
+          setStatus("حُفظت المحادثة على هذا الجهاز فقط.");
         } catch (storageError) {
+          if (sendEpoch !== conversationEpoch) return;
           setStatus("تعذر حفظ المحادثة محليًا. ستظل متاحة حتى إغلاق الصفحة.");
         }
+        if (sendEpoch !== conversationEpoch) return;
         pending.textContent = finalAnswer;
       } catch (error) {
         if (error.name === "PageExitError") return;
