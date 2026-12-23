@@ -4,11 +4,10 @@
 
   const supportScriptUrl = document.currentScript?.src || document.baseURI;
 
-  const DEFAULT_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
-  const MODELS = [
-    { id: DEFAULT_MODEL, label: "Qwen2.5 1.5B" },
-    { id: "Qwen2.5-0.5B-Instruct-q4f32_1-MLC", label: "Qwen2.5 0.5B" }
-  ];
+  const DEFAULT_MODEL = "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
+  const HISTORY_DB = "efham-neo-local";
+  const HISTORY_STORE = "conversations";
+  const HISTORY_KEY = "main";
   const SYSTEM_PROMPT = `You are Neo AI, an educational assistant inside EFHAM (افهم), an Egyptian student learning platform.
 Help students understand lessons, summarize study material, answer study questions, and guide them around EFHAM features.
 Use the language of the student's message. For Arabic, use clear, friendly Egyptian Arabic. For English, use simple English.
@@ -91,7 +90,6 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     };
     const ensureWorker = () => {
       if (worker) return worker;
-      if (!("gpu" in navigator)) throw new Error("WebGPU is unavailable in this browser or device. Try a recent Chrome or Edge browser with GPU support.");
       worker = new Worker(new URL("./ai-worker.js", supportScriptUrl), { type: "module" });
       worker.onmessage = event => {
         const data = event.data || {};
@@ -192,13 +190,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       resetButton.disabled = true;
       setStatus("");
       try {
-        const selectedModel = modelSelect.value;
+        const selectedModel = DEFAULT_MODEL;
         if (loadedModel !== selectedModel) {
-          if (!navigator.gpu) {
-            throw new Error("WebGPU is unavailable in this browser or device.");
-          }
-          const adapter = await navigator.gpu.requestAdapter();
-          if (!adapter) throw new Error("No compatible WebGPU adapter is available.");
           progress.hidden = false;
           progress.value = 0;
           setStatus("جارٍ تحميل النموذج؛ قد يستغرق التنزيل الأول بعض الوقت.");
