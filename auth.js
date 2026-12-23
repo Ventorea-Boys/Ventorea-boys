@@ -138,7 +138,9 @@
 
     async function loginWithGoogle() {
         try {
-            const redirectTo = new URL("./dashboard", window.location.origin).href;
+            const requestedNext = new URLSearchParams(window.location.search).get("next");
+            const safeNext = requestedNext === "/environment-testing" ? requestedNext : "/dashboard";
+            const redirectTo = new URL(safeNext, window.location.origin).href;
             const { error } = await client.auth.signInWithOAuth({
                 provider: "google",
                 options: {
