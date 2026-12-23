@@ -97,7 +97,7 @@ test("duplicate worker requests report MODEL_BUSY without restarting the active 
 test("service worker caches Neo's app shell and worker script", () => {
   assert.match(serviceWorker, /\.\/neo\.html/);
   assert.match(serviceWorker, /\.\/ai-worker\.js/);
-  assert.match(serviceWorker, /studyhub-v37/);
+  assert.match(serviceWorker, /studyhub-v38/);
 });
 
 test("privacy policy distinguishes local Neo from cloud AI features", () => {
