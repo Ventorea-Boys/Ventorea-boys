@@ -98,7 +98,12 @@
     document.body.classList.add("testing-authorized");
     document.getElementById("testingGate").remove();
     const app = document.createElement("script");
-    app.src = "subjects.js?v=pdf-local-ai-20261223";
+    // Use a new URL so an older service-worker cache cannot serve the pre-fix initializer.
+    app.src = new URL("./subjects.js?v=pdf-local-ai-20261223-fix2", window.location.href).href;
+    app.onerror = () => {
+      message.textContent = "تعذر تحميل أدوات المحاضرات. حدّث الصفحة أو تحقق من اتصال الإنترنت.";
+      message.classList.add("testing-denied");
+    };
     document.body.appendChild(app);
     const support = document.createElement("script");
     support.src = "support.js?v=neo-ai-20261218";
