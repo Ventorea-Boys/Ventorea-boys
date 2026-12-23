@@ -10,7 +10,7 @@ The first visit needs internet access to download the pinned Transformers.js run
 
 The worker requests device wasm and dtype q4. The current UI exposes the 0.5B CPU model only. A real browser test is still required to confirm model compatibility, inference quality, memory use, and speed on target devices.
 
-On the subjects page, the selected document title and any locally available generated summary can be included as prompt context. Separate cloud AI features remain unchanged: PDF summarization sends the PDF to Google Gemini through the Vercel API, question/exam requests use the Supabase study-assistant Edge Function, and the developer-only /test tool sends prompts to Gemini.
+On the subjects page, the selected document title and any locally available generated summary can be included as prompt context. PDF summarization runs locally in the browser: PDF.js extracts text on-device, then the shared Transformers.js CPU/WASM worker summarizes chunks with Qwen2.5-0.5B. Newly uploaded PDFs are still stored in Supabase, and previously stored PDFs are downloaded to the browser before local processing. PDF contents are not sent to the Gemini or Groq summarization APIs. Question/exam requests still use the Supabase study-assistant Edge Function, and the developer-only /test tool still sends prompts to Gemini.
 
 ## Tests
 
