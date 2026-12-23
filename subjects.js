@@ -24,19 +24,19 @@ async function loadDocuments(){
 async function uploadPdf(file){
  if(!file)return;
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))throw new Error("اختر ملف PDF فقط.");
- if(file.size>500*1024*1024)throw new Error("حجم الملف أكبر من 500 ميجابايت.");
+ if(file.size>50*1024*1024)throw new Error("حجم الملف أكبر من 50 ميجابايت.");
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
  const {data:{session},error:sessionError}=await client.auth.getSession();
  if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
  $("uploadStatus").textContent="جارٍ رفع الملف...";
  return new Promise((resolve,reject)=>{
   const upload=new tus.Upload(file,{
-   endpoint:"https://"+PROJECT_ID+".storage.supabase.co/storage/v1/upload/resumable",
+   endpoint:"https://"+PROJECT_ID+".supabase.co/storage/v1/upload/resumable",
    retryDelays:[0,3000,5000,10000,20000],
    headers:{authorization:"Bearer "+session.access_token,apikey:"sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6"},
    uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
    metadata:{bucketName:BUCKET,objectName:path,contentType:"application/pdf",cacheControl:"3600"},
-   onError:error=>reject(error),
+   onError:error=>reject(new Error("فشل رفع الملف إلى التخزين: "+(error?.message||String(error)))),
    onProgress:(sent,total)=>{$("uploadProgress").style.width=((sent/total)*100).toFixed(1)+"%";$("uploadStatus").textContent="تم رفع "+Math.round(sent/total*100)+"٪";},
    onSuccess:async()=>{
     try{
@@ -145,7 +145,7 @@ async function requestAI(mode){
 document.addEventListener("DOMContentLoaded",async()=>{
  try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
  catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
- $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;await uploadPdf(e.target.files?.[0]);}catch(error){say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
+ $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;$("uploadProgress").style.width="0%";$("uploadStatus").textContent="جارٍ بدء الرفع...";await uploadPdf(e.target.files?.[0]);}catch(error){selectedLocalFile=null;$("uploadStatus").textContent="فشل رفع الملف: "+(error.message||"خطأ غير معروف");$("uploadStatus").style.color="#ff9a9a";say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
  $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));$("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));$("downloadSummaryButton").addEventListener("click",printCurrentSummary);$("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});$("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));$("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));$("logoutButton").addEventListener("click",()=>Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
 });
 })();
