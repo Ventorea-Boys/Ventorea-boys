@@ -17,7 +17,7 @@ async function loadDocuments(){
   const title=document.createElement("strong");title.textContent=doc.title;
   const meta=document.createElement("p");meta.className="learning-muted";meta.textContent=(doc.file_size/1048576).toFixed(1)+" ميجابايت · "+doc.status;
   const choose=document.createElement("button");choose.className="learning-button";choose.type="button";choose.textContent=selectedDocument?.id===doc.id?"المحاضرة المحددة":"اختيار المحاضرة";
-  choose.addEventListener("click",()=>{selectedDocument=doc;latestSummary="";$("summarySavePanel").hidden=true;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
+  choose.addEventListener("click",()=>{selectedDocument=doc;selectedLocalFile=null;latestSummary="";$("summarySavePanel").hidden=true;loadDocuments();say("تم اختيار المحاضرة: "+doc.title);});
   card.append(title,meta,choose);list.append(card);
  });
 }
@@ -43,7 +43,7 @@ async function uploadPdf(file){
      const {data:createdDocument,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
      if(error)throw error;
      selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";publishAssistantContext();
-     $("uploadStatus").textContent="اكتمل رفع المحاضرة. التلخيص سيعمل محليًا على جهازك.";
+     $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
      await loadDocuments();resolve();
     }catch(error){reject(error);}
    }
@@ -87,25 +87,24 @@ function renderExam(exam){
  const close=async mode=>{submit.disabled=true;quit.disabled=true;const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});if(error)throw error;if(data?.error)throw new Error(data.error);output.replaceChildren();const result=document.createElement("div");result.className="learning-doc";result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");output.append(result);if(mode==="submit"&&Array.isArray(data.feedback)){data.feedback.forEach((item,index)=>{const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);const reason=document.createElement("p");reason.textContent="السبب: "+(item.explanation||"لم يتوفر تفسير لهذا السؤال.");review.append(reason);output.append(review);});}say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");};
  form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
 }
-async function summarizePdfLocally(file,onProgress){
- return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL("./pdf-ai-worker.js",document.baseURI),{type:"module"});
-  const id=crypto.randomUUID();
-  let settled=false;
-  const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timeout);worker.terminate();error?reject(error):resolve(value);};
-  const timeout=setTimeout(()=>finish(new Error("انتهت مهلة التلخيص المحلي. جرّب ملفًا أقصر أو أعد المحاولة.")),20*60*1000);
-  worker.onmessage=event=>{
-   const data=event.data||{};
-   if(data.id!==id)return;
-   if(data.type==="progress"){onProgress?.(data.text||"جارٍ التلخيص محليًا...");return;}
-   if(data.type==="done"){finish(null,data.summary||"");return;}
-   if(data.type==="error")finish(new Error(data.error||"تعذر تلخيص PDF محليًا."));
-  };
-  worker.onerror=event=>finish(new Error(event.message||"تعطل محرك تلخيص PDF المحلي."));
-  worker.onmessageerror=()=>finish(new Error("تعذر استقبال نتيجة محرك التلخيص. أعد المحاولة."));
-  worker.postMessage({id,type:"summarize",file,language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English",modelId:localStorage.getItem("efham-pdf-model")||"qwen-0.5b"});
- });
+let cachedPdfText = null;
+async function getStudyText(onProgress) {
+ if (cachedPdfText?.id === selectedDocument.id) return cachedPdfText.text;
+ let file = selectedLocalFile;
+ if (!file) {
+  if (!selectedDocument.storage_path) throw new Error("ملف المحاضرة غير متاح. أعد رفع PDF.");
+  const {data,error}=await client.storage.from(BUCKET).createSignedUrl(selectedDocument.storage_path,600);
+  if(error||!data?.signedUrl) throw new Error(error?.message||"تعذر الوصول إلى الملف.");
+  const response=await fetch(data.signedUrl);
+  if(!response.ok) throw new Error("تعذر تنزيل ملف المحاضرة.");
+  file=new File([await response.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
+ }
+ const {extractPdfText}=await import("./study-nvidia.mjs");
+ const text=await extractPdfText(file,onProgress);
+ cachedPdfText={id:selectedDocument.id,text};
+ return text;
 }
+
 async function requestAI(mode){
  if(busy)return;
  if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
@@ -118,21 +117,17 @@ async function requestAI(mode){
  $("aiOutput").textContent=mode==="summary"?"جارٍ تحليل ملف PDF وتجهيز الملخص...":"جارٍ تجهيز طلبك...";
  try{
   let data;
-  if(mode==="summary"){
-   let pdfFile=selectedLocalFile;
-   if(!pdfFile){
-    if(!selectedDocument.storage_path)throw new Error("ملف المحاضرة غير متاح. أعد رفع ملف PDF.");
-    const {data:signedData,error:signedError}=await client.storage.from(BUCKET).createSignedUrl(selectedDocument.storage_path,600);
-    if(signedError||!signedData?.signedUrl)throw new Error(signedError?.message||"تعذر الوصول إلى ملف PDF.");
-    const pdfResponse=await fetch(signedData.signedUrl);
-    if(!pdfResponse.ok)throw new Error("تعذر تنزيل ملف PDF إلى المتصفح.");
-    pdfFile=new File([await pdfResponse.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
-   }
-   const resultText=await summarizePdfLocally(pdfFile,message=>{$("aiOutput").textContent=message;});
-   if(!resultText.trim())throw new Error("لم ينتج النموذج ملخصًا. قد يكون الملف ممسوحًا ضوئيًا أو بلا نص قابل للاستخراج.");
-   $("aiOutput").textContent=resultText;
-   latestSummary=resultText;
-   $("summarySavePanel").hidden=false;
+  if(mode==="summary"||mode==="ask"){
+   const {summarizeText,askAboutText}=await import("./study-nvidia.mjs");
+   const output=$("aiOutput");
+   const progress=message=>{output.textContent=message;};
+   const display=text=>{output.textContent=text;};
+   const text=await getStudyText(progress);
+   const resultText=mode==="summary"
+    ?await summarizeText(text,progress,display)
+    :await askAboutText(text,question,display);
+   display(resultText);
+   if(mode==="summary"){latestSummary=resultText;$("summarySavePanel").hidden=false;}
   }else{
    const {data:edgeData,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
    if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
@@ -144,34 +139,7 @@ async function requestAI(mode){
  }finally{setBusy(false);}
 }
 
-function setupPdfModelPicker(){
- const section=$("pdf-summarizer");
- if(!section||$("pdfModelSelect"))return;
- const wrapper=document.createElement("div");
- wrapper.style.cssText="margin:18px 0;padding:14px;border:1px solid rgba(100,150,255,.25);border-radius:12px";
- const label=document.createElement("label");
- label.htmlFor="pdfModelSelect";
- label.textContent="اختر نموذج التلخيص المحلي";
- const select=document.createElement("select");
- select.id="pdfModelSelect";
- select.className="learning-select";
- const options=[
-  {value:"qwen-0.5b",text:"Qwen 0.5B، أخف وأسرع، جودة أساسية"},
-  {value:"qwen-3b",text:"Qwen 3B، أقوى، تنزيل ووقت تشغيل أكبر"}
- ];
- options.forEach(item=>{const option=document.createElement("option");option.value=item.value;option.textContent=item.text;select.append(option);});
- select.value=localStorage.getItem("efham-pdf-model")||"qwen-0.5b";
- const note=document.createElement("p");
- note.className="learning-muted";
- note.textContent="Qwen 0.5B يعمل على المعالج. Qwen 3B يحتاج WebGPU ويعمل على معالج الرسوميات المدعوم. التنزيل الأول يحتاج اتصالًا بالإنترنت، وقد يفشل Qwen 3B إذا لم تتوفر ذاكرة رسومية كافية.";
- select.addEventListener("change",()=>{localStorage.setItem("efham-pdf-model",select.value);say("تم اختيار نموذج "+select.options[select.selectedIndex].text+".");});
- wrapper.append(label,select,note);
- const h3=section.querySelector("h3");
- if(h3)h3.after(wrapper);else section.prepend(wrapper);
-}
-
 async function initializeSubjectsPage(){
- setupPdfModelPicker();
  try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
  catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
  $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;$("uploadProgress").style.width="0%";$("uploadStatus").textContent="جارٍ بدء الرفع...";await uploadPdf(e.target.files?.[0]);}catch(error){selectedLocalFile=null;$("uploadStatus").textContent="فشل رفع الملف: "+(error.message||"خطأ غير معروف");$("uploadStatus").style.color="#ff9a9a";say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});

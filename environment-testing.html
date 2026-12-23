@@ -38,11 +38,11 @@
 <main class="dashboard-main">
 <header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><h1 class="topbar-title">بيئة اختبار خاصة</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">ط</div></div></header>
 <section class="dashboard-section learning-wrap">
-<div class="learning-card"><h2>بيئة اختبار خاصة</h2><p class="learning-muted">هذه الصفحة مخصصة لاختبار معالجة ملفات PDF محليًا قبل إتاحتها للطلاب.</p></div>
-<div class="section-heading"><div><h2>اختبار تلخيص PDF محليًا</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
+<div class="learning-card"><h2>بيئة اختبار خاصة</h2><p class="learning-muted">تستخدم أدوات التلخيص والأسئلة خدمة NVIDIA. توجد صفحة عامة للمساعد الدراسي.</p></div>
+<div class="section-heading"><div><h2>اختبار المساعد الدراسي</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
 <section class="learning-card" id="pdf-summarizer">
-<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُنزّل نموذج التلخيص أول مرة، ثم يعالج النص على معالج جهازك دون إرسال محتوى المحاضرة إلى خدمة ذكاء اصطناعي سحابية.</p>
-<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك، لكن استخراج النص والتلخيص بالذكاء الاصطناعي يعملان محليًا على جهازك.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
+<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُرسل نص المحاضرة إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</p>
+<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك. يُستخرج النص في المتصفح ويُرسل إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
 <div class="learning-progress"><div id="uploadProgress"></div></div><p id="uploadStatus" class="learning-muted" role="status"></p>
 </section>
 <section class="learning-card">
@@ -98,8 +98,7 @@
     document.body.classList.add("testing-authorized");
     document.getElementById("testingGate").remove();
     const app = document.createElement("script");
-    // Use a new URL so an older service-worker cache cannot serve the pre-fix initializer.
-    app.src = new URL("./subjects.js?v=pdf-local-ai-20261223-fix2", window.location.href).href;
+    app.src = new URL("./subjects.js?v=nvidia-study-20261224", window.location.href).href;
     app.onerror = () => {
       message.textContent = "تعذر تحميل أدوات المحاضرات. حدّث الصفحة أو تحقق من اتصال الإنترنت.";
       message.classList.add("testing-denied");

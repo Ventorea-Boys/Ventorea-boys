@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المساعد الدراسي | إفهم</title>
+<link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f24;color:#f4f7ff;font:16px/1.8 Arial,sans-serif}
+header,main{max-width:860px;margin:auto;padding:20px}header a{color:#a9c3ff;text-decoration:none}
+.card{padding:clamp(18px,4vw,32px);border:1px solid #ffffff24;background:#111c35;border-radius:18px}
+h1,h2{line-height:1.4}p,.muted{color:#b9c8e1}label{display:block;margin-top:16px;font-weight:bold}
+textarea,input{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#0c152b;color:#fff;font:inherit}
+textarea{resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{border:0;border-radius:10px;padding:11px 18px;background:#3478f6;color:white;font:inherit;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}#result{white-space:pre-wrap;overflow-wrap:anywhere;min-height:70px}
+</style>
+</head>
+<body>
+<header><a href="./">← العودة إلى إفهم</a></header>
+<main>
+<section class="card">
+<h1>المساعد الدراسي</h1>
+<p>ارفع ملف PDF أو الصق نص المحاضرة للحصول على ملخص أو إجابة عن سؤال.</p>
+<label for="pdf">ملف PDF اختياري</label><input id="pdf" type="file" accept=".pdf,application/pdf">
+<label for="text">نص المحاضرة</label><textarea id="text" rows="8" maxlength="300000" placeholder="يمكنك لصق النص هنا"></textarea>
+<label for="question">سؤالك عن المحاضرة</label><textarea id="question" rows="3" maxlength="4000" placeholder="اكتب سؤالك هنا"></textarea>
+<div class="actions"><button id="summary" type="button">إنشاء ملخص</button><button id="ask" type="button">اسأل المساعد</button></div>
+<p class="muted">يُرسل النص والسؤال إلى خدمة NVIDIA لإنتاج الرد. لا يُحفظ الملف في حساب على هذه الصفحة. قد تُستخدم أجزاء المحاضرة الأقرب للسؤال عند طول النص.</p>
+<p id="status" role="status"></p>
+</section>
+<section class="card" style="margin-top:16px"><h2>النتيجة</h2><div id="result" aria-live="polite">ستظهر الإجابة هنا.</div></section>
+<p><a href="./privacy" style="color:#a9c3ff">سياسة الخصوصية</a></p>
+</main>
+<script type="module" src="./ai-study.js"></script>
+</body></html>

@@ -5,9 +5,10 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v34";
+const CACHE_VERSION = "studyhub-v35";
 
 const CLEAN_ROUTE_PAGES = new Map([
+    ["ai-study", "ai-study.html"],
     ["login", "login.html"], ["register", "register.html"],
     ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
     ["materials", "subjects.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
@@ -49,7 +50,9 @@ const APP_FILES = [
     "./offline.js",
     "./support.css",
     "./support.js",
-    "./pdf-ai-worker.js",
+    "./study-nvidia.mjs",
+    "./ai-study.html",
+    "./ai-study.js",
     "./support.css?v=smart-support-20261215",
     "./support.js?v=session-refresh-20261215",
     "./manifest.json",
@@ -113,26 +116,8 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(request.url);
 
-    // Cache the pinned browser-side AI and PDF.js runtime after first download.
-    if (url.origin !== self.location.origin) {
-        if (url.origin !== "https://cdn.jsdelivr.net") return;
-        const allowedRuntime =
-            url.pathname.includes("/npm/@huggingface/transformers@3.7.2/") ||
-            url.pathname.includes("/npm/pdfjs-dist@4.10.38/");
-        if (!allowedRuntime) return;
-        event.respondWith(
-            caches.open(CACHE_VERSION).then(async cache => {
-                const cached = await cache.match(request);
-                if (cached) return cached;
-                const response = await fetch(request);
-                if (response && response.ok && response.type !== "opaque") {
-                    try { await cache.put(request, response.clone()); } catch (_) {}
-                }
-                return response;
-            })
-        );
-        return;
-    }
+    // PDF.js may be loaded from the CDN when a document is opened.
+    if (url.origin !== self.location.origin) return;
 
     // Never cache external websites
     if (url.origin !== self.location.origin) return;
