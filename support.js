@@ -157,7 +157,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         const data = event.data || {};
         if (worker !== attachedWorker || !activeRequest || data.id !== activeRequest.id || activeRequest.epoch !== conversationEpoch) return;
         if (data.type === "progress") {
-          activeRequest.node.textContent = data.text || "Loading AI model…";
+          if (typeof activeRequest.onProgress === "function") activeRequest.onProgress(data.text || "Processing locally…");
+          if (activeRequest.node) activeRequest.node.textContent = data.text || "Loading AI model…";
           if (Number.isFinite(data.progress)) {
             progress.hidden = false;
             progress.value = Math.max(0, Math.min(1, data.progress));
@@ -209,10 +210,10 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       };
       return worker;
     };
-    const workerRequest = (type, payload, node) => new Promise((resolve, reject) => {
+    const workerRequest = (type, payload, node, onProgress) => new Promise((resolve, reject) => {
       const id = ++requestId;
       const timeout = type === "load" ? 10 * 60 * 1000 : type === "unload" ? 15000 : 3 * 60 * 1000;
-      const request = activeRequest = { id, type, resolve, reject, node, answer: "", timeout: null, epoch: conversationEpoch };
+      const request = activeRequest = { id, type, resolve, reject, node, onProgress, answer: "", timeout: null, epoch: conversationEpoch };
       request.timeout = setTimeout(() => {
         if (activeRequest?.id !== id) return;
         activeRequest = null;
@@ -230,6 +231,17 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         reject(error);
       }
     });
+    window.EfhamLocalAI = {
+      summarize: async (text, onProgress) => {
+        const selectedModel = DEFAULT_MODEL;
+        if (loadedModel !== selectedModel) {
+          onProgress?.("جارٍ تحميل نموذج التلخيص المحلي لأول مرة...");
+          await workerRequest("load", { model: selectedModel }, null, onProgress);
+        }
+        return workerRequest("summarize", { text }, null, onProgress);
+      }
+    };
+
     const describeError = error => {
       const message = String(error?.message || error || "");
       if (/memory|out of memory|allocation|wasm memory/i.test(message)) {
