@@ -66,6 +66,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     let busy = false;
     let worker = null;
     let requestId = 0;
+    let conversationEpoch = 0;
     let activeRequest = null;
     let loadedModel = null;
 
@@ -119,9 +120,10 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       history.forEach(item => addMessage(item.text, item.role === "user" ? "user" : "bot"));
     };
     const terminateWorker = () => {
-      worker?.terminate();
+      const previous = worker;
       worker = null;
       loadedModel = null;
+      previous?.terminate();
     };
     const toggle = open => {
       panel.classList.toggle("open", open);
@@ -139,9 +141,10 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     const ensureWorker = () => {
       if (worker) return worker;
       worker = new Worker(new URL("./ai-worker.js", supportScriptUrl), { type: "module" });
-      worker.onmessage = event => {
+      const attachedWorker = worker;
+      attachedWorker.onmessage = event => {
         const data = event.data || {};
-        if (!activeRequest || data.id !== activeRequest.id) return;
+        if (worker !== attachedWorker || !activeRequest || data.id !== activeRequest.id || activeRequest.epoch !== conversationEpoch) return;
         if (data.type === "progress") {
           activeRequest.node.textContent = data.text || "Loading AI model…";
           if (Number.isFinite(data.progress)) {
@@ -182,7 +185,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
           terminateWorker();
         }
       };
-      worker.onerror = event => {
+      attachedWorker.onerror = event => {
+        if (worker !== attachedWorker) return;
         if (activeRequest) {
           clearTimeout(activeRequest.timeout);
           activeRequest.reject(new Error(event.message || "AI worker failed to start."));
@@ -195,7 +199,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     const workerRequest = (type, payload, node) => new Promise((resolve, reject) => {
       const id = ++requestId;
       const timeout = type === "load" ? 10 * 60 * 1000 : type === "unload" ? 15000 : 3 * 60 * 1000;
-      const request = activeRequest = { id, type, resolve, reject, node, answer: "", timeout: null };
+      const request = activeRequest = { id, type, resolve, reject, node, answer: "", timeout: null, epoch: conversationEpoch };
       request.timeout = setTimeout(() => {
         if (activeRequest?.id !== id) return;
         activeRequest = null;
@@ -224,6 +228,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       return message || "حدث خطأ أثناء تشغيل الذكاء الاصطناعي المحلي.";
     };
     const send = async value => {
+      const sendEpoch = conversationEpoch;
       const message = String(value || input.value).trim();
       if (!message || busy) return;
       input.value = "";
@@ -236,12 +241,14 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       setStatus("");
       try {
         await historyReady;
+        if (sendEpoch !== conversationEpoch) return;
         const selectedModel = DEFAULT_MODEL;
         if (loadedModel !== selectedModel) {
           progress.hidden = false;
           progress.value = 0;
           setStatus("جارٍ تحميل النموذج؛ قد يستغرق التنزيل الأول بعض الوقت.");
           await workerRequest("load", { model: selectedModel }, pending);
+          if (sendEpoch !== conversationEpoch) return;
         }
         const conversation = [
           {
@@ -257,6 +264,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         ];
         pending.textContent = "";
         const answer = await workerRequest("chat", { messages: conversation }, pending);
+        if (sendEpoch !== conversationEpoch) return;
         const finalAnswer = String(answer || pending.textContent || "").trim();
         if (!finalAnswer) throw new Error("لم يصل رد. حاول مرة أخرى.");
         history.push({ role: "user", text: message }, { role: "model", text: finalAnswer });
@@ -272,6 +280,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         if (error.name === "PageExitError") return;
         pending.textContent = describeError(error);
       } finally {
+        if (sendEpoch !== conversationEpoch) return;
         busy = false;
         sendButton.disabled = false;
         modelSelect.disabled = false;
@@ -293,7 +302,22 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     launcher.addEventListener("click", () => toggle(!panel.classList.contains("open")));
     closeButton.addEventListener("click", () => toggle(false));
     resetButton.addEventListener("click", () => {
-      if (busy) return;
+      conversationEpoch++;
+      if (activeRequest) {
+        clearTimeout(activeRequest.timeout);
+        const cancelled = activeRequest;
+        activeRequest = null;
+        const error = new Error("Conversation reset.");
+        error.name = "PageExitError";
+        cancelled.reject(error);
+      }
+      terminateWorker();
+      busy = false;
+      sendButton.disabled = false;
+      modelSelect.disabled = false;
+      resetButton.disabled = false;
+      progress.hidden = true;
+      progress.value = 0;
       history = [];
       messagesNode.replaceChildren();
       addMessage("بدأنا محادثة جديدة. اسألني عن دروسك أو اطلب شرحًا خطوة بخطوة.", "bot");
