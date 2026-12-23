@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v37";
+const CACHE_VERSION = "studyhub-v38";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["login", "login.html"], ["register", "register.html"],
@@ -114,8 +114,24 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(request.url);
 
-    // Never cache external websites
-    if (url.origin !== self.location.origin) return;
+    // Cache only the pinned Transformers.js runtime. Model files use the
+    // Transformers.js browser cache to avoid storing a second large copy.
+    if (url.origin !== self.location.origin) {
+        if (url.origin !== "https://cdn.jsdelivr.net") return;
+        if (!url.pathname.includes("/npm/@huggingface/transformers@3.7.2/")) return;
+        event.respondWith(
+            caches.open(CACHE_VERSION).then(async cache => {
+                const cached = await cache.match(request);
+                if (cached) return cached;
+                const response = await fetch(request);
+                if (response && response.ok && response.type !== "opaque") {
+                    try { await cache.put(request, response.clone()); } catch (_) {}
+                }
+                return response;
+            })
+        );
+        return;
+    }
 
     // Navigation requests
     if (request.mode === "navigate") {
