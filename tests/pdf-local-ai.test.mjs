@@ -23,8 +23,8 @@ test("PDF summary runs through a dedicated local worker, not the Vercel AI endpo
   assert.match(subjects, /summarizePdfLocally/);
   assert.doesNotMatch(subjects, /\/api\/summarize-pdf/);
   assert.match(worker, /device:\s*"wasm"/);
-  assert.match(worker, /dtype:\s*"q4"/);
-  assert.match(worker, /onnx-community\/Qwen2\.5-0\.5B-Instruct/);
+  assert.match(worker, /dtype:\s*"q4f16"/);
+  assert.match(worker, /opalitestudios\/Qwen2\.5-3B-Instruct-ONNX/);\n  assert.match(worker, /نحو 2\.2 جيجابايت/);
 });
 
 test("PDF extraction happens in browser with PDF.js and chunked local inference", () => {
