@@ -46,12 +46,12 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       </div>
       <div class="efham-support-compose">
         <select class="efham-support-model" aria-label="AI model">
-          ${MODELS.map(model => `<option value="${model.id}">${model.label}</option>`).join("")}
+          <option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen2.5 0.5B · CPU</option>
         </select>
         <textarea maxlength="2000" rows="1" placeholder="اكتب سؤالك..." aria-label="Message Neo AI"></textarea>
         <button type="button" aria-label="Send">➤</button>
       </div>
-      <div class="efham-support-note">الردود تُولّد على جهازك باستخدام WebGPU. تنزيل النموذج يحتاج اتصالًا بالإنترنت أول مرة.</div>`;
+      <div class="efham-support-note">الردود تُولّد على جهازك باستخدام المعالج (CPU). يتم تنزيل النموذج أول مرة، وتُحفظ محادثتك محليًا في هذا المتصفح.</div>`;
     document.body.append(launcher, panel);
 
     const messagesNode = panel.querySelector(".efham-support-messages");
@@ -167,11 +167,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     });
     const describeError = error => {
       const message = String(error?.message || error || "");
-      if (/WebGPU is unavailable|requestAdapter|adapter/i.test(message)) {
-        return "الجهاز أو المتصفح لا يدعم WebGPU أو لم يتوفر معالج رسومات متوافق. جرّب Chrome أو Edge محدّثًا وجهازًا مدعومًا.";
-      }
-      if (/memory|out of memory|allocation|device lost|GPUDeviceLost/i.test(message)) {
-        return "ذاكرة الرسوميات غير كافية. جرّب نموذج Qwen2.5 0.5B أو أغلق التطبيقات الأخرى.";
+      if (/memory|out of memory|allocation|wasm memory/i.test(message)) {
+        return "ذاكرة الجهاز غير كافية لتشغيل النموذج. أغلق التطبيقات الأخرى ثم حاول مرة أخرى.";
       }
       if (/network|fetch|download|load failed|failed to fetch/i.test(message)) {
         return "تعذر تنزيل مكتبة الذكاء الاصطناعي أو ملفات النموذج. تحقق من اتصالك وحاول مرة أخرى.";
