@@ -67,6 +67,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     let worker = null;
     let requestId = 0;
     let conversationEpoch = 0;
+    let historyRevision = 0;
+    let persistenceQueue = Promise.resolve();
     let activeRequest = null;
     let loadedModel = null;
 
@@ -102,6 +104,11 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
           request.onerror = () => reject(request.error || new Error("Could not read local chat history."));
         });
       } finally { db.close(); }
+    };
+    const enqueuePersistence = operation => {
+      const revision = historyRevision;
+      persistenceQueue = persistenceQueue.catch(() => {}).then(() => operation(revision));
+      return persistenceQueue;
     };
     const removeStoredHistory = async () => {
       const db = await openHistoryDB();
@@ -239,7 +246,6 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       const pending = addMessage("جارٍ تجهيز الذكاء الاصطناعي المحلي…", "bot");
       sendButton.disabled = true;
       modelSelect.disabled = true;
-      resetButton.disabled = true;
       setStatus("");
       try {
         await historyReady;
@@ -272,8 +278,9 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         history.push({ role: "user", text: message }, { role: "model", text: finalAnswer });
         if (history.length > 8) history = history.slice(-8);
         try {
-          await storeHistory(history);
-          setStatus("حُفظت المحادثة على هذا الجهاز فقط.");
+          const snapshot = history.map(item => ({ role: item.role, text: item.text }));
+          await enqueuePersistence(revision => revision === historyRevision ? storeHistory(snapshot) : undefined);
+          if (sendEpoch === conversationEpoch) setStatus("حُفظت المحادثة على هذا الجهاز فقط.");
         } catch (storageError) {
           setStatus("تعذر حفظ المحادثة محليًا. ستظل متاحة حتى إغلاق الصفحة.");
         }
@@ -294,7 +301,9 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       }
     };
 
+    const initialHistoryRevision = historyRevision;
     const historyReady = readHistory().then(saved => {
+      if (initialHistoryRevision !== historyRevision) return;
       history = saved.filter(item => item && (item.role === "user" || item.role === "model") && typeof item.text === "string").slice(-8);
       if (history.length) renderHistory();
     }).catch(() => {
@@ -305,6 +314,7 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     closeButton.addEventListener("click", () => toggle(false));
     resetButton.addEventListener("click", () => {
       conversationEpoch++;
+      historyRevision++;
       if (activeRequest) {
         clearTimeout(activeRequest.timeout);
         const cancelled = activeRequest;
@@ -323,7 +333,8 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
       history = [];
       messagesNode.replaceChildren();
       addMessage("بدأنا محادثة جديدة. اسألني عن دروسك أو اطلب شرحًا خطوة بخطوة.", "bot");
-      removeStoredHistory().then(() => setStatus("حُذفت المحادثة المحفوظة من هذا المتصفح."))
+      enqueuePersistence(() => removeStoredHistory())
+        .then(() => setStatus("حُذفت المحادثة المحفوظة من هذا المتصفح."))
         .catch(() => setStatus("تم مسح المحادثة الحالية، لكن تعذر حذف النسخة المحلية."));
       input.focus();
     });
