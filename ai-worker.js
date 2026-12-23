@@ -43,7 +43,7 @@ self.onmessage = async (event) => {
   const { id, type, model, messages } = event.data || {};
 
   if (busy) {
-    self.postMessage({ id, type: "error", error: "The AI is currently processing a request." });
+    self.postMessage({ id, type: "error", errorCode: "MODEL_BUSY", error: "The AI is currently processing a request." });
     return;
   }
 
@@ -125,7 +125,7 @@ self.onmessage = async (event) => {
         console.error("Could not release the Transformers.js pipeline:", disposeError);
       }
     }
-    self.postMessage({ id, type: "error", error: error?.message || "Local CPU AI failed." });
+    self.postMessage({ id, type: "error", errorCode: type === "load" ? "MODEL_INITIALIZATION_FAILED" : "GENERATION_FAILED", error: error?.message || "Local CPU AI failed." });
   } finally {
     busy = false;
   }
