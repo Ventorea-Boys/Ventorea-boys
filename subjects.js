@@ -163,7 +163,7 @@ function setupPdfModelPicker(){
  select.value=localStorage.getItem("efham-pdf-model")||"qwen-0.5b";
  const note=document.createElement("p");
  note.className="learning-muted";
- note.textContent="النموذج يعمل على معالج جهازك. تنزيل النموذج لأول مرة يحتاج اتصالًا بالإنترنت. اختيار نموذج أكبر قد يزيد وقت التحميل والتلخيص.";
+ note.textContent="Qwen 0.5B يعمل على المعالج. Qwen 3B يحتاج WebGPU ويعمل على معالج الرسوميات المدعوم. التنزيل الأول يحتاج اتصالًا بالإنترنت، وقد يفشل Qwen 3B إذا لم تتوفر ذاكرة رسومية كافية.";
  select.addEventListener("change",()=>{localStorage.setItem("efham-pdf-model",select.value);say("تم اختيار نموذج "+select.options[select.selectedIndex].text+".");});
  wrapper.append(label,select,note);
  const h3=section.querySelector("h3");
