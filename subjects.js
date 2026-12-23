@@ -102,6 +102,7 @@ async function summarizePdfLocally(file,onProgress){
    if(data.type==="error")finish(new Error(data.error||"تعذر تلخيص PDF محليًا."));
   };
   worker.onerror=event=>finish(new Error(event.message||"تعطل محرك تلخيص PDF المحلي."));
+  worker.onmessageerror=()=>finish(new Error("تعذر استقبال نتيجة محرك التلخيص. أعد المحاولة."));
   worker.postMessage({id,type:"summarize",file,language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English",modelId:localStorage.getItem("efham-pdf-model")||"qwen-0.5b"});
  });
 }
