@@ -110,6 +110,37 @@ self.onmessage = async (event) => {
       return;
     }
 
+    if (type === "summarize") {
+      if (!generator) throw new Error("Load the local model before summarizing a PDF.");
+      const sourceText = String(event.data?.text || "").trim();
+      if (!sourceText) throw new Error("The PDF contains no extractable text.");
+      const chunks = [];
+      const chunkSize = 2200;
+      for (let offset = 0; offset < sourceText.length; offset += chunkSize) chunks.push(sourceText.slice(offset, offset + chunkSize));
+      const summaries = [];
+      for (let index = 0; index < chunks.length; index++) {
+        self.postMessage({ id, type: "progress", text: "تلخيص الجزء " + (index + 1) + " من " + chunks.length + " محليًا...", progress: index / (chunks.length + 1) });
+        const result = await generator([
+          { role: "system", content: "You are an accurate study-note summarizer. Preserve key facts, definitions, dates, formulas, and examples. Do not invent information. Reply in the same language as the source." },
+          { role: "user", content: "Summarize this section into clear, concise study notes.\n\n" + chunks[index] }
+        ], { max_new_tokens: 180, do_sample: false });
+        const generated = result?.[0]?.generated_text;
+        const finalMessage = Array.isArray(generated) ? generated.at(-1) : null;
+        const summary = typeof finalMessage?.content === "string" ? finalMessage.content : "";
+        if (summary.trim()) summaries.push(summary.trim());
+      }
+      self.postMessage({ id, type: "progress", text: "إنشاء الملخص النهائي محليًا...", progress: chunks.length / (chunks.length + 1) });
+      const finalResult = await generator([
+        { role: "system", content: "You are an educational assistant. Combine the supplied section notes into one coherent, well-structured study summary. Preserve important facts and do not add unsupported claims. Use the same language as the notes." },
+        { role: "user", content: summaries.join("\n\n").slice(0, 9000) }
+      ], { max_new_tokens: 320, do_sample: false });
+      const finalGenerated = finalResult?.[0]?.generated_text;
+      const finalMessage = Array.isArray(finalGenerated) ? finalGenerated.at(-1) : null;
+      const answer = typeof finalMessage?.content === "string" ? finalMessage.content.trim() : "";
+      self.postMessage({ id, type: "done", answer });
+      return;
+    }
+
     if (type === "unload") {
       await releaseGenerator();
       self.postMessage({ id, type: "unloaded" });
