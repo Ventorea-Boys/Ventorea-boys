@@ -1,7 +1,8 @@
 import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm";
 import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 
-const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+const MODEL_ID = "opalitestudios/Qwen2.5-3B-Instruct-ONNX";
+const MODEL_DTYPE = "q4f16";
 env.useBrowserCache = true;
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
 let generator = null;
@@ -9,10 +10,10 @@ let busy = false;
 
 async function getGenerator(id) {
   if (generator) return generator;
-  self.postMessage({ id, type: "progress", text: "جارٍ تحميل نموذج التلخيص المحلي لأول مرة..." });
+  self.postMessage({ id, type: "progress", text: "النموذج المحلي الأقوى 3B. حجم التنزيل الأول نحو 2.2 جيجابايت، وقد يحتاج تحميله وتشغيله إلى وقت وذاكرة إضافيين..." });
   generator = await pipeline("text-generation", MODEL_ID, {
     device: "wasm",
-    dtype: "q4",
+    dtype: MODEL_DTYPE,
     progress_callback: info => {
       const file = info?.file || "model";
       const percent = Number.isFinite(info?.progress) ? Math.round(info.progress) : null;
