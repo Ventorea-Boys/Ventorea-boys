@@ -180,9 +180,11 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
           progress.value = 0;
           setStatus("");
           clearTimeout(activeRequest.timeout);
-          activeRequest.reject(new Error(data.error));
+          const failure = new Error(data.error);
+          failure.code = data.errorCode || "GENERATION_FAILED";
+          activeRequest.reject(failure);
           activeRequest = null;
-          terminateWorker();
+          if (failure.code !== "MODEL_BUSY") terminateWorker();
         }
       };
       attachedWorker.onerror = event => {
