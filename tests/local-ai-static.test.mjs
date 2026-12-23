@@ -4,8 +4,8 @@ import test from "node:test";
 import vm from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [support, workerSource, serviceWorker, privacy] = await Promise.all([
-  read("support.js"), read("ai-worker.js"), read("service-worker.js"), read("privacy.html")
+const [support, workerSource, serviceWorker, privacy, subjects, pdfWorker] = await Promise.all([
+  read("support.js"), read("ai-worker.js"), read("service-worker.js"), read("privacy.html"), read("subjects.js"), read("pdf-worker.js")
 ]);
 
 function workerHarness({ failFirstLoad = false, failChat = false, holdInitialization = false } = {}) {
@@ -59,7 +59,7 @@ test("support script parses as JavaScript", () => {\n  assert.doesNotThrow(() =>
 test("history persistence stores plain role/text data and handles storage failures", () => {
   assert.match(support, /item\.role === "user" \|\| item\.role === "model"/);
   assert.match(support, /typeof item\.text === "string"/);
-  assert.match(support, /await storeHistory\(history\)/);
+  assert.match(support, /await storeHistory\(snapshot\)/);
   assert.match(support, /catch \(storageError\)/);
   assert.match(support, /removeStoredHistory\(\)/);
 });
@@ -143,7 +143,7 @@ test("overlapping worker requests return MODEL_BUSY and preserve initialization"
 test("service worker caches Neo's app shell and worker script", () => {
   assert.match(serviceWorker, /\.\/neo\.html/);
   assert.match(serviceWorker, /\.\/ai-worker\.js/);
-  assert.match(serviceWorker, /studyhub-v38/);
+  assert.match(serviceWorker, /studyhub-v39/);\n  assert.match(serviceWorker, /\.\/pdf-worker\.js/);
 });
 
 test("privacy policy distinguishes local Neo from cloud AI features", () => {
@@ -151,4 +151,20 @@ test("privacy policy distinguishes local Neo from cloud AI features", () => {
   assert.match(privacy, /لا تُرسل رسائل المحادثة/);
   assert.match(privacy, /Google Gemini/);
   assert.match(privacy, /study-assistant/);
+});
+
+
+test("PDF summaries use browser-side PDF.js and the local CPU worker", () => {
+  assert.match(subjects, /extractPdfTextLocally/);
+  assert.match(subjects, /EfhamLocalAI\.summarize/);
+  assert.doesNotMatch(subjects, /\/api\/summarize-pdf/);
+  assert.match(pdfWorker, /pdfjs-dist@4\.10\.38/);
+  assert.match(workerSource, /type === "summarize"/);
+  assert.match(workerSource, /device:\s*"wasm"/);
+  assert.match(workerSource, /chunkSize = 2200/);
+});
+
+test("PDF summarization privacy copy distinguishes local inference from cloud storage", () => {
+  assert.match(privacy, /محليًا داخل متصفحك/);
+  assert.match(privacy, /لا يُرسل محتوى PDF إلى Gemini أو Groq/);
 });
