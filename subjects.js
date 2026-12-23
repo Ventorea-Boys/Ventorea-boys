@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const client=window.SupabaseClient;
 const PROJECT_ID="vxvedvozfyjgyvwutjdr";
 const BUCKET="study-pdfs";
-let user=null, selectedDocument=null, busy=false, latestSummary="", summaryFolders=[], savedSummaries=[], activeSavedFolder="all";
+let user=null, selectedDocument=null, selectedLocalFile=null, busy=false, latestSummary="", summaryFolders=[], savedSummaries=[], activeSavedFolder="all";
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
 function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton"].forEach(id=>$(id).disabled=value);}
 async function loadDocuments(){
@@ -40,9 +40,10 @@ async function uploadPdf(file){
    onProgress:(sent,total)=>{$("uploadProgress").style.width=((sent/total)*100).toFixed(1)+"%";$("uploadStatus").textContent="تم رفع "+Math.round(sent/total*100)+"٪";},
    onSuccess:async()=>{
     try{
-     const {error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"});
+     const {data:createdDocument,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
      if(error)throw error;
-     $("uploadStatus").textContent="اكتمل رفع المحاضرة.";
+     selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";publishAssistantContext();
+     $("uploadStatus").textContent="اكتمل رفع المحاضرة. التلخيص سيعمل محليًا على جهازك.";
      await loadDocuments();resolve();
     }catch(error){reject(error);}
    }
@@ -86,6 +87,24 @@ function renderExam(exam){
  const close=async mode=>{submit.disabled=true;quit.disabled=true;const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});if(error)throw error;if(data?.error)throw new Error(data.error);output.replaceChildren();const result=document.createElement("div");result.className="learning-doc";result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");output.append(result);if(mode==="submit"&&Array.isArray(data.feedback)){data.feedback.forEach((item,index)=>{const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);const reason=document.createElement("p");reason.textContent="السبب: "+(item.explanation||"لم يتوفر تفسير لهذا السؤال.");review.append(reason);output.append(review);});}say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");};
  form.addEventListener("submit",async event=>{event.preventDefault();try{await close("submit");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});quit.addEventListener("click",async()=>{if(!confirm("هل تريد إنهاء الاختبار؟ سيتم تسجيل درجتك صفرًا."))return;try{await close("abandon");}catch(error){say(error.message,true);submit.disabled=false;quit.disabled=false;}});
 }
+async function summarizePdfLocally(file,onProgress){
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker(new URL("./pdf-ai-worker.js",document.baseURI),{type:"module"});
+  const id=crypto.randomUUID();
+  let settled=false;
+  const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timeout);worker.terminate();error?reject(error):resolve(value);};
+  const timeout=setTimeout(()=>finish(new Error("انتهت مهلة التلخيص المحلي. جرّب ملفًا أقصر أو أعد المحاولة.")),20*60*1000);
+  worker.onmessage=event=>{
+   const data=event.data||{};
+   if(data.id!==id)return;
+   if(data.type==="progress"){onProgress?.(data.text||"جارٍ التلخيص محليًا...");return;}
+   if(data.type==="done"){finish(null,data.summary||"");return;}
+   if(data.type==="error")finish(new Error(data.error||"تعذر تلخيص PDF محليًا."));
+  };
+  worker.onerror=event=>finish(new Error(event.message||"تعطل محرك تلخيص PDF المحلي."));
+  worker.postMessage({id,type:"summarize",file,language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"});
+ });
+}
 async function requestAI(mode){
  if(busy)return;
  if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
@@ -99,16 +118,17 @@ async function requestAI(mode){
  try{
   let data;
   if(mode==="summary"){
-   if(!selectedDocument.storage_path)throw new Error("مسار ملف المحاضرة غير موجود. أعد رفع ملف PDF.");
-   const {data:signedData,error:signedError}=await client.storage.from(BUCKET).createSignedUrl(selectedDocument.storage_path,600);
-   if(signedError||!signedData?.signedUrl)throw new Error(signedError?.message||"تعذر إنشاء رابط آمن لملف PDF.");
-   const {data:{session},error:sessionError}=await client.auth.getSession();
-   if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
-   const response=await fetch("/api/summarize-pdf",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({pdfUrl:signedData.signedUrl,mimeType:"application/pdf",language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"})});
-   data=await response.json().catch(()=>null);
-   if(!response.ok)throw new Error(data?.error||data?.details||"فشل تلخيص PDF.");
-   if(!data?.summary)throw new Error("وصل رد فارغ من خدمة التلخيص.");
-   const resultText=data.summary;
+   let pdfFile=selectedLocalFile;
+   if(!pdfFile){
+    if(!selectedDocument.storage_path)throw new Error("ملف المحاضرة غير متاح. أعد رفع ملف PDF.");
+    const {data:signedData,error:signedError}=await client.storage.from(BUCKET).createSignedUrl(selectedDocument.storage_path,600);
+    if(signedError||!signedData?.signedUrl)throw new Error(signedError?.message||"تعذر الوصول إلى ملف PDF.");
+    const pdfResponse=await fetch(signedData.signedUrl);
+    if(!pdfResponse.ok)throw new Error("تعذر تنزيل ملف PDF إلى المتصفح.");
+    pdfFile=new File([await pdfResponse.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
+   }
+   const resultText=await summarizePdfLocally(pdfFile,message=>{$("aiOutput").textContent=message;});
+   if(!resultText.trim())throw new Error("لم ينتج النموذج ملخصًا. قد يكون الملف ممسوحًا ضوئيًا أو بلا نص قابل للاستخراج.");
    $("aiOutput").textContent=resultText;
    latestSummary=resultText;
    $("summarySavePanel").hidden=false;
@@ -125,7 +145,7 @@ async function requestAI(mode){
 document.addEventListener("DOMContentLoaded",async()=>{
  try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
  catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
- $("pdfFile").addEventListener("change",async e=>{try{await uploadPdf(e.target.files?.[0]);}catch(error){say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
+ $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;await uploadPdf(e.target.files?.[0]);}catch(error){say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
  $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));$("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));$("downloadSummaryButton").addEventListener("click",printCurrentSummary);$("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});$("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));$("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));$("logoutButton").addEventListener("click",()=>Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
 });
 })();
