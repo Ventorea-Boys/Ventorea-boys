@@ -154,6 +154,11 @@
     <script src="auth.js?v=auth-confirmation-20261215"></script>
 
     <script>
+        function getPostLoginUrl() {
+            const requested = new URLSearchParams(window.location.search).get("next");
+            return requested === "/environment-testing" ? requested : "./dashboard";
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
 
             const form = document.getElementById("loginForm");
@@ -170,7 +175,7 @@
                 const currentUser = await Auth.getCurrentUser();
 
                 if (currentUser) {
-                    window.location.href = "./dashboard";
+                    window.location.href = getPostLoginUrl();
                     return;
                 }
             } catch (error) {
