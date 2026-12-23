@@ -2,8 +2,8 @@ import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transfo
 import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 
 const MODELS = {
-  "qwen-0.5b": { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4", label: "Qwen 0.5B" },
-  "qwen-3b": { id: "opalitestudios/Qwen2.5-3B-Instruct-ONNX", dtype: "q4f16", label: "Qwen 3B" }
+  "qwen-0.5b": { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4", device: "wasm", label: "Qwen 0.5B" },
+  "qwen-3b": { id: "opalitestudios/Qwen2.5-3B-Instruct-ONNX", dtype: "q4f16", device: "webgpu", label: "Qwen 3B" }
 };
 env.useBrowserCache = true;
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
@@ -14,13 +14,20 @@ async function getGenerator(id, selectedModel) {
   if (generator) return generator;
   const model = MODELS[selectedModel] || MODELS["qwen-0.5b"];
   self.postMessage({ id, type: "progress", text: "جارٍ تحميل نموذج " + model.label + " محليًا. التحميل الأول يحتاج إنترنت ووقتًا، والنموذج الأكبر يحتاج ذاكرة أكثر..." });
+  if (model.device === "webgpu") {
+    if (!navigator.gpu) throw new Error("نموذج Qwen 3B يحتاج WebGPU. متصفحك لا يوفر WebGPU حاليًا. اختر Qwen 0.5B للتشغيل على المعالج.");
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error("لم يتم العثور على محول WebGPU متاح. اختر Qwen 0.5B للتشغيل على المعالج.");
+    self.postMessage({ id, type: "progress", text: "اكتمل تنزيل ملفات Qwen 3B. جارٍ تجهيز النموذج على معالج الرسوميات..." });
+  }
   generator = await pipeline("text-generation", model.id, {
-    device: "wasm",
+    device: model.device,
     dtype: model.dtype,
     progress_callback: info => {
       const file = info?.file || "model";
       const percent = Number.isFinite(info?.progress) ? Math.round(info.progress) : null;
-      self.postMessage({ id, type: "progress", text: percent === null ? "تنزيل " + file + "..." : "تنزيل " + file + ": " + percent + "%" });
+      const progressText = percent === null ? "تنزيل " + file + "..." : "تنزيل " + file + ": " + percent + "%";
+      self.postMessage({ id, type: "progress", text: percent >= 100 ? "اكتمل تنزيل " + file + ". جارٍ تجهيز النموذج..." : progressText });
     }
   });
   return generator;
