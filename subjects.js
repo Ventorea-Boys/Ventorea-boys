@@ -102,7 +102,7 @@ async function summarizePdfLocally(file,onProgress){
    if(data.type==="error")finish(new Error(data.error||"تعذر تلخيص PDF محليًا."));
   };
   worker.onerror=event=>finish(new Error(event.message||"تعطل محرك تلخيص PDF المحلي."));
-  worker.postMessage({id,type:"summarize",file,language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English"});
+  worker.postMessage({id,type:"summarize",file,language:document.documentElement.lang?.toLowerCase().startsWith("ar")?"Arabic":"English",modelId:localStorage.getItem("efham-pdf-model")||"qwen-0.5b"});
  });
 }
 async function requestAI(mode){
@@ -142,7 +142,35 @@ async function requestAI(mode){
   }
  }finally{setBusy(false);}
 }
+
+function setupPdfModelPicker(){
+ const section=$("pdf-summarizer");
+ if(!section||$("pdfModelSelect"))return;
+ const wrapper=document.createElement("div");
+ wrapper.style.cssText="margin:18px 0;padding:14px;border:1px solid rgba(100,150,255,.25);border-radius:12px";
+ const label=document.createElement("label");
+ label.htmlFor="pdfModelSelect";
+ label.textContent="اختر نموذج التلخيص المحلي";
+ const select=document.createElement("select");
+ select.id="pdfModelSelect";
+ select.className="learning-select";
+ const options=[
+  {value:"qwen-0.5b",text:"Qwen 0.5B، أخف وأسرع، جودة أساسية"},
+  {value:"qwen-3b",text:"Qwen 3B، أقوى، تنزيل ووقت تشغيل أكبر"}
+ ];
+ options.forEach(item=>{const option=document.createElement("option");option.value=item.value;option.textContent=item.text;select.append(option);});
+ select.value=localStorage.getItem("efham-pdf-model")||"qwen-0.5b";
+ const note=document.createElement("p");
+ note.className="learning-muted";
+ note.textContent="النموذج يعمل على معالج جهازك. تنزيل النموذج لأول مرة يحتاج اتصالًا بالإنترنت. اختيار نموذج أكبر قد يزيد وقت التحميل والتلخيص.";
+ select.addEventListener("change",()=>{localStorage.setItem("efham-pdf-model",select.value);say("تم اختيار نموذج "+select.options[select.selectedIndex].text+".");});
+ wrapper.append(label,select,note);
+ const h3=section.querySelector("h3");
+ if(h3)h3.after(wrapper);else section.prepend(wrapper);
+}
+
 async function initializeSubjectsPage(){
+ setupPdfModelPicker();
  try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
  catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
  $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;$("uploadProgress").style.width="0%";$("uploadStatus").textContent="جارٍ بدء الرفع...";await uploadPdf(e.target.files?.[0]);}catch(error){selectedLocalFile=null;$("uploadStatus").textContent="فشل رفع الملف: "+(error.message||"خطأ غير معروف");$("uploadStatus").style.color="#ff9a9a";say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});

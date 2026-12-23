@@ -1,18 +1,22 @@
 import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm";
 import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 
-const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+const MODELS = {
+  "qwen-0.5b": { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4", label: "Qwen 0.5B" },
+  "qwen-3b": { id: "opalitestudios/Qwen2.5-3B-Instruct-ONNX", dtype: "q4f16", label: "Qwen 3B" }
+};
 env.useBrowserCache = true;
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
 let generator = null;
 let busy = false;
 
-async function getGenerator(id) {
+async function getGenerator(id, selectedModel) {
   if (generator) return generator;
-  self.postMessage({ id, type: "progress", text: "جارٍ تحميل نموذج التلخيص المحلي لأول مرة..." });
-  generator = await pipeline("text-generation", MODEL_ID, {
+  const model = MODELS[selectedModel] || MODELS["qwen-0.5b"];
+  self.postMessage({ id, type: "progress", text: "جارٍ تحميل نموذج " + model.label + " محليًا. التحميل الأول يحتاج إنترنت ووقتًا، والنموذج الأكبر يحتاج ذاكرة أكثر..." });
+  generator = await pipeline("text-generation", model.id, {
     device: "wasm",
-    dtype: "q4",
+    dtype: model.dtype,
     progress_callback: info => {
       const file = info?.file || "model";
       const percent = Number.isFinite(info?.progress) ? Math.round(info.progress) : null;
@@ -38,8 +42,8 @@ async function extractText(file, id) {
   return pages.join("\n\n").trim();
 }
 
-async function summarize(text, language, id) {
-  const model = await getGenerator(id);
+async function summarize(text, language, id, selectedModel) {
+  const model = await getGenerator(id, selectedModel);
   const chunks = [];
   const chunkSize = 1800;
   for (let offset = 0; offset < text.length; offset += chunkSize) chunks.push(text.slice(offset, offset + chunkSize));
@@ -83,7 +87,7 @@ async function summarize(text, language, id) {
 }
 
 self.onmessage = async event => {
-  const { id, type, file, language } = event.data || {};
+  const { id, type, file, language, modelId } = event.data || {};
   if (busy) {
     self.postMessage({ id, type: "error", error: "هناك عملية تلخيص أخرى قيد التنفيذ." });
     return;
@@ -94,7 +98,7 @@ self.onmessage = async event => {
     self.postMessage({ id, type: "progress", text: "جارٍ قراءة ملف PDF على جهازك..." });
     const text = await extractText(file, id);
     if (!text) throw new Error("لم يتم العثور على نص قابل للاستخراج. الملفات الممسوحة ضوئيًا تحتاج OCR، وهو غير مدعوم حاليًا.");
-    const summary = await summarize(text, language || "Arabic", id);
+    const summary = await summarize(text, language || "Arabic", id, modelId);
     if (!summary) throw new Error("لم ينتج النموذج ملخصًا. حاول مرة أخرى.");
     self.postMessage({ id, type: "done", summary });
   } catch (error) {
