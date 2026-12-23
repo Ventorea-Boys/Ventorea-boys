@@ -15,7 +15,7 @@ test("page and service worker scripts parse", () => {
   for (const [name, source] of [["subjects.js", subjects], ["service-worker.js", serviceWorker]]) {
     assert.doesNotThrow(() => new vm.Script(source, { filename: name }));
   }
-  assert.doesNotThrow(() => new vm.Script(worker.replace(/^import .*;\\s*/gm, ""), { filename: "pdf-ai-worker.js" }));
+  assert.doesNotThrow(() => new vm.Script(worker.replace(/^import .*;\s*/gm, ""), { filename: "pdf-ai-worker.js" }));
 });
 
 test("PDF summary runs through a dedicated local worker, not the Vercel AI endpoint", () => {
