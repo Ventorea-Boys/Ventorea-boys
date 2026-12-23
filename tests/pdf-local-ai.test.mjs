@@ -20,10 +20,14 @@ test("page and service worker scripts parse", () => {
 
 test("PDF summary runs through a dedicated local worker, not the Vercel AI endpoint", () => {
   assert.match(subjects, /pdf-ai-worker\.js/);
-  assert.match(subjects, /summarizePdfLocally/);\n  assert.match(subjects, /pdfModelSelect/);\n  assert.match(subjects, /efham-pdf-model/);\n  assert.match(subjects, /modelId:localStorage/);
+  assert.match(subjects, /summarizePdfLocally/);
+  assert.match(subjects, /pdfModelSelect/);
+  assert.match(subjects, /efham-pdf-model/);
+  assert.match(subjects, /modelId:localStorage/);
   assert.doesNotMatch(subjects, /\/api\/summarize-pdf/);
   assert.match(worker, /device:\s*"wasm"/);
-  assert.match(worker, /"qwen-3b":\s*\{ id: "opalitestudios\/Qwen2\.5-3B-Instruct-ONNX", dtype: "q4f16"/);\n  assert.match(worker, /"qwen-0\.5b":\s*\{ id: "onnx-community\/Qwen2\.5-0\.5B-Instruct", dtype: "q4"/);
+  assert.match(worker, /"qwen-3b":\s*\{ id: "opalitestudios\/Qwen2\.5-3B-Instruct-ONNX", dtype: "q4f16"/);
+  assert.match(worker, /"qwen-0\.5b":\s*\{ id: "onnx-community\/Qwen2\.5-0\.5B-Instruct", dtype: "q4"/);
   assert.match(worker, /opalitestudios\/Qwen2\.5-3B-Instruct-ONNX/);
   assert.match(worker, /نحو 2\.2 جيجابايت/);
 });
