@@ -142,10 +142,12 @@ async function requestAI(mode){
   }
  }finally{setBusy(false);}
 }
-document.addEventListener("DOMContentLoaded",async()=>{
+async function initializeSubjectsPage(){
  try{await Auth.ready;user=await Auth.getCurrentUser();if(!user){location.href="./login";return;}$("userAvatar").textContent=(user.name||"ط").charAt(0);const {data:activeAttempts}=await client.from("exam_attempts").select("id").eq("user_id",user.id).eq("status","in_progress");for(const attempt of(activeAttempts||[])){await client.functions.invoke("study-assistant",{body:{mode:"abandon",attempt_id:attempt.id}});}await loadDocuments();await loadSummaryFolders();await loadSavedSummaries();}
  catch(error){say(error.message||"تعذر تحميل الصفحة.",true);}
  $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;$("uploadProgress").style.width="0%";$("uploadStatus").textContent="جارٍ بدء الرفع...";await uploadPdf(e.target.files?.[0]);}catch(error){selectedLocalFile=null;$("uploadStatus").textContent="فشل رفع الملف: "+(error.message||"خطأ غير معروف");$("uploadStatus").style.color="#ff9a9a";say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
  $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));$("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));$("downloadSummaryButton").addEventListener("click",printCurrentSummary);$("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});$("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));$("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));$("logoutButton").addEventListener("click",()=>Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
-});
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeSubjectsPage, { once: true });
+else initializeSubjectsPage();
 })();
