@@ -1,18 +1,18 @@
 # EFHAM / Ventorea Boys
 
-EFHAM (افهم) is an educational platform for Egyptian students. The existing Neo AI chat widget is being extended with local WebLLM/WebGPU inference.
+EFHAM (افهم) is an educational platform for Egyptian students. Neo AI uses local Transformers.js inference with ONNX Runtime Web and the WASM CPU backend.
 
 ## Local AI chat
 
-The chat runs in a browser module worker (`ai-worker.js`) and supports Qwen2.5 1.5B and 0.5B Instruct models. It is available to visitors without an account or sign-in. Chat messages and conversation history stay in the browser and are not sent to Supabase, Vercel functions, server logs, or analytics. The session conversation stays in page memory and can be cleared with **محادثة جديدة**.
+Neo runs in a browser module worker (ai-worker.js) with the quantized onnx-community/Qwen2.5-0.5B-Instruct model. It is available to visitors without an account. Prompts and conversation text are processed locally and are not sent to an AI API. Conversation history is stored in IndexedDB as plain role/text entries and can be cleared with محادثة جديدة.
 
-The first model load downloads the WebLLM runtime from jsDelivr and model files from their configured host. WebLLM/browser storage may cache model files, subject to browser storage quotas and eviction. The app service worker caches the local worker and website assets, not the third-party model files. A first download requires internet. Later offline inference depends on the browser retaining the runtime and all model files; this behavior must be verified on supported target devices.
+The first visit needs internet access to download the pinned Transformers.js runtime and model assets. The service worker caches the pinned runtime from jsDelivr. Transformers.js browser caching stores model assets separately, subject to browser quota, eviction, and storage policy. This is best-effort offline support, not a guarantee. A disconnected-browser restart test is still required before describing Neo as fully offline.
 
-The assistant requires WebGPU and sufficient GPU memory. If WebGPU is unavailable, the UI explains the limitation. The 0.5B model is the lower-memory option. Switching models unloads the current model before loading the alternative. The browser worker is terminated on page navigation.
+The worker requests device wasm and dtype q4. The current UI exposes the 0.5B CPU model only. A real browser test is still required to confirm model compatibility, inference quality, memory use, and speed on target devices.
 
-On the subjects page, the selected document title and any locally available generated summary can be included as prompt context. Separate cloud AI features remain unchanged: PDF summarization sends the PDF to Google Gemini through the Vercel API, question/exam requests use the Supabase `study-assistant` Edge Function, and the developer-only `/test` tool sends its prompts to Gemini.
+On the subjects page, the selected document title and any locally available generated summary can be included as prompt context. Separate cloud AI features remain unchanged: PDF summarization sends the PDF to Google Gemini through the Vercel API, question/exam requests use the Supabase study-assistant Edge Function, and the developer-only /test tool sends prompts to Gemini.
 
-## Checks
+## Tests
 
 Run the automated tests with Node.js:
 
@@ -20,4 +20,6 @@ Run the automated tests with Node.js:
 node --test tests/*.test.mjs
 ```
 
-The tests cover client privacy wiring, guest access, model/worker configuration, worker model lifecycle, conversation reset, service-worker caching, and PDF API authorization/URL limits. Static checks do not prove real model downloads, inference quality, or offline model availability. The repository has no package manifest or configured production build command; Vercel serves the static site and `api/` functions.
+The local AI regression tests cover the worker message contract, CPU/WASM configuration, initialization retry, stale-response/reset guards, IndexedDB persistence wiring, guest access, and service-worker cache configuration. These are automated source/worker-harness checks. They do not replace real browser tests for model initialization, generation, reset during generation, quota failures, multiple tabs, or offline restart.
+
+The repository has no package manifest or configured production build command. Vercel serves the static site and api/ functions.
