@@ -70,6 +70,54 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
     let loadedModel = null;
 
     const setStatus = text => { status.textContent = text; };
+    const openHistoryDB = () => new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("IndexedDB is unavailable."));
+      const request = window.indexedDB.open(HISTORY_DB, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(HISTORY_STORE)) db.createObjectStore(HISTORY_STORE, { keyPath: "key" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open local chat storage."));
+    });
+    const storeHistory = async value => {
+      const db = await openHistoryDB();
+      try {
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction(HISTORY_STORE, "readwrite");
+          transaction.objectStore(HISTORY_STORE).put({ key: HISTORY_KEY, value });
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error || new Error("Could not save local chat history."));
+          transaction.onabort = () => reject(transaction.error || new Error("Local chat save was interrupted."));
+        });
+      } finally { db.close(); }
+    };
+    const readHistory = async () => {
+      const db = await openHistoryDB();
+      try {
+        return await new Promise((resolve, reject) => {
+          const request = db.transaction(HISTORY_STORE, "readonly").objectStore(HISTORY_STORE).get(HISTORY_KEY);
+          request.onsuccess = () => resolve(Array.isArray(request.result?.value) ? request.result.value : []);
+          request.onerror = () => reject(request.error || new Error("Could not read local chat history."));
+        });
+      } finally { db.close(); }
+    };
+    const removeStoredHistory = async () => {
+      const db = await openHistoryDB();
+      try {
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction(HISTORY_STORE, "readwrite");
+          transaction.objectStore(HISTORY_STORE).delete(HISTORY_KEY);
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error || new Error("Could not clear local chat history."));
+        });
+      } finally { db.close(); }
+    };
+    const renderHistory = () => {
+      messagesNode.replaceChildren();
+      addMessage("أهلًا بك مجددًا! محادثتك السابقة محفوظة على هذا الجهاز.", "bot");
+      history.forEach(item => addMessage(item.text, item.role === "user" ? "user" : "bot"));
+    };
     const terminateWorker = () => {
       worker?.terminate();
       worker = null;
@@ -227,6 +275,13 @@ Never ask for passwords, verification codes, API keys, or payment card details. 
         input.focus();
       }
     };
+
+    readHistory().then(saved => {
+      history = saved.filter(item => item && (item.role === "user" || item.role === "model") && typeof item.text === "string").slice(-8);
+      if (history.length) renderHistory();
+    }).catch(() => {
+      setStatus("التخزين المحلي غير متاح. ستعمل المحادثة دون حفظ بعد إغلاق الصفحة.");
+    });
 
     launcher.addEventListener("click", () => toggle(!panel.classList.contains("open")));
     closeButton.addEventListener("click", () => toggle(false));
