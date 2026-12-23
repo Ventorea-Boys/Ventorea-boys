@@ -54,8 +54,8 @@ self.onmessage = async (event) => {
         throw new Error("Unsupported model selected. Neo uses Qwen2.5 0.5B on CPU.");
       }
 
-      if (generator && activeModel === MODEL_ID) {
-        self.postMessage({ id, type: "ready", model: MODEL_ID });
+      if (generator && activeModel === model) {
+        self.postMessage({ id, type: "ready", model });
         return;
       }
 
@@ -68,8 +68,8 @@ self.onmessage = async (event) => {
         progress_callback: (info) => sendProgress(id, info)
       });
 
-      activeModel = MODEL_ID;
-      self.postMessage({ id, type: "ready", model: MODEL_ID });
+      activeModel = model;
+      self.postMessage({ id, type: "ready", model });
       return;
     }
 
