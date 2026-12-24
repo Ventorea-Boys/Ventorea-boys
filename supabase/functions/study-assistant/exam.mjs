@@ -43,18 +43,20 @@ export function parseExamBatch(raw, count, previous = []) {
     const options = Array.isArray(q?.options) ? q.options.map(x => typeof x === "string" ? x.trim() : "") : [];
     const correctIndex = q?.correct_index;
     const explanation = typeof q?.explanation === "string" ? q.explanation.trim() : "";
+    const example = typeof q?.example === "string" ? q.example.trim() : explanation;
+    const visual = typeof q?.visual === "string" ? q.visual.trim().slice(0, 280) : "";
     const key = normalized(question);
     if (!key || question.length > 1000 || seen.has(key) || options.length !== 4 ||
         options.some(x => !x || x.length > 500) || new Set(options.map(normalized)).size !== 4 ||
         !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3 || !explanation)
       throw new Error("وصل سؤال مكرر أو غير مكتمل.");
     seen.add(key);
-    return { question, options, correct_index: correctIndex, explanation: explanation.slice(0, 1500) };
+    return { question, options, correct_index: correctIndex, explanation: explanation.slice(0, 1500), example: (example || explanation).slice(0, 600), visual };
   });
 }
 
 export function publicQuestions(questions) {
-  return questions.map(({ question, options }) => ({ question, options }));
+  return questions.map(({ question, options, example, visual }) => ({ question, options, example, visual }));
 }
 
 export function collectExamBatch(raw, count, previous = []) {

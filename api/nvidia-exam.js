@@ -24,10 +24,10 @@ module.exports = async function handler(req, res) {
       const missing = count - accepted.length;
       const requested = attempt ? Math.min(missing, 3) : missing;
       const used = [...previous, ...accepted.map(q => q.question)];
-      const prompt = "أنشئ " + requested + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز يستند إلى المحاضرة. " +
+      const prompt = "أنشئ " + requested + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز ومثال تطبيقي قصير يستندان إلى المحاضرة. أضف حقل visual كتسلسل بصري موجز من عقدتين إلى أربع تفصلها العلامة ->، يوضح الفكرة من دون ذكر الاختيار الصحيح صراحة؛ وإذا لم يناسب السؤال التسلسل فاكتب تصورًا بصريًا مختصرًا. " +
         "نوّع بين الفهم والتطبيق والمقارنة والأسباب والنتائج، ولا تكرر سؤالًا أو حقيقة اختُبرت سابقًا. " +
         "استخدم هذا الشكل بالضبط " +
-        '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"..."}]}. ' +
+        '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"...","example":"...","visual":"مفهوم -> تطبيق -> نتيجة"}]}. ' +
         "correct_index رقم من 0 إلى 3.\n\nأسئلة سابقة لتجنب تكرارها:\n" +
         previousForPrompt(used.map(question => ({ question }))).join("\n") + "\n\nنص المحاضرة:\n" + text;
       let result;

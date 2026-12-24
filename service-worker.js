@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v43";
+const CACHE_VERSION = "studyhub-v44";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -66,6 +66,7 @@ const APP_FILES = [
     "./register.html",
     "./subjects.html",
     "./subjects.js",
+    "./subjects.js?v=quiz-aids-details-20261224",
     "./quizzes.html",
     "./ranking.html",
     "./ranking.js",
