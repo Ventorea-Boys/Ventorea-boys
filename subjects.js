@@ -6,7 +6,7 @@ const PROJECT_ID="vxvedvozfyjgyvwutjdr";
 const BUCKET="study-pdfs";
 let user=null, selectedDocument=null, selectedLocalFile=null, busy=false, latestSummary="", summaryFolders=[], savedSummaries=[], activeSavedFolder="all";
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
-function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton"].forEach(id=>$(id).disabled=value);}
+function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton"].forEach(id=>$(id).disabled=value);document.querySelectorAll(".document-actions button").forEach(button=>button.disabled=value);}
 async function loadDocuments(){
  const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at,storage_path").order("created_at",{ascending:false});
  if(error)throw error;
@@ -52,13 +52,73 @@ async function uploadPdf(file){
  if(!file)return;
  validatePdf(file);
  const path=await uploadStoragePdf(file,"جارٍ رفع الملف...");
+ let createdDocument;
  try{
-  const {data:createdDocument,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
+  const {data,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
   if(error)throw error;
-  selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
-  $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
-  await loadDocuments();
+  createdDocument=data;
  }catch(error){await client.storage.from(BUCKET).remove([path]).catch(()=>{});throw error;}
+ selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
+ $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
+ try{await loadDocuments();}catch{say("تم رفع المحاضرة، لكن تعذر تحديث قائمة الملفات. حدّث الصفحة.",true);}
+}
+async function renameDocument(doc){
+ if(busy)throw new Error("انتظر انتهاء العملية الحالية.");
+ const entered=prompt("اكتب الاسم الجديد للمحاضرة",doc.title);
+ if(entered===null)return;
+ const title=entered.trim();
+ if(!title)throw new Error("اكتب اسمًا للمحاضرة.");
+ if(title.length>180)throw new Error("الاسم طويل جدًا. استخدم 180 حرفًا أو أقل.");
+ setBusy(true);
+ try{
+  const {data,error}=await client.from("study_documents").update({title}).eq("id",doc.id).eq("user_id",user.id).select("id,title,file_size,status,created_at,storage_path").single();
+  if(error)throw error;
+  if(selectedDocument?.id===doc.id)selectedDocument=data;
+  await loadDocuments();say("تم تعديل اسم المحاضرة.");
+ }finally{setBusy(false);}
+}
+function pickReplacementPdf(doc){
+ const picker=document.createElement("input");picker.type="file";picker.accept="application/pdf,.pdf";picker.style.position="fixed";picker.style.left="-10000px";document.body.append(picker);
+ picker.addEventListener("change",()=>{const file=picker.files?.[0];picker.remove();replaceDocumentPdf(doc,file).catch(error=>say(error.message||"تعذر استبدال الملف.",true));},{once:true});
+ window.addEventListener("focus",()=>setTimeout(()=>picker.remove(),1000),{once:true});
+ picker.click();
+}
+async function replaceDocumentPdf(doc,file){
+ if(!file)return;
+ if(busy)throw new Error("انتظر انتهاء العملية الحالية.");
+ validatePdf(file);
+ if(!confirm("سيتم استبدال ملف PDF الحالي. هل تريد المتابعة؟"))return;
+ setBusy(true);
+ let newPath="",saved=false;
+ try{
+  newPath=await uploadStoragePdf(file,"جارٍ استبدال ملف المحاضرة...");
+  const {data:updated,error}=await client.from("study_documents").update({storage_path:newPath,file_size:file.size,mime_type:"application/pdf",status:"uploaded",extracted_text:null,summary:null,updated_at:new Date().toISOString()}).eq("id",doc.id).eq("user_id",user.id).select("id,title,file_size,status,created_at,storage_path").single();
+  if(error)throw error;
+  saved=true;
+  let oldFileError=null;
+  if(doc.storage_path){const removed=await client.storage.from(BUCKET).remove([doc.storage_path]);oldFileError=removed.error||null;}
+  if(selectedDocument?.id===doc.id){selectedDocument=updated;selectedLocalFile=file;cachedPdfText=null;latestSummary="";$("summarySavePanel").hidden=true;}
+  $("uploadProgress").style.width="100%";
+  let listError=false;try{await loadDocuments();}catch{listError=true;}
+  if(listError)say("تم الاستبدال، لكن تعذر تحديث القائمة. حدّث الصفحة.",true);
+  else if(oldFileError)say("تم الاستبدال، لكن تعذر حذف النسخة القديمة من التخزين.",true);
+  else say("تم استبدال ملف المحاضرة.");
+ }catch(error){
+  if(newPath&&!saved)await client.storage.from(BUCKET).remove([newPath]).catch(()=>{});
+  throw error;
+ }finally{setBusy(false);}
+}
+async function deleteDocument(doc){
+ if(busy)throw new Error("انتظر انتهاء العملية الحالية.");
+ if(!confirm("هل تريد حذف ملف المحاضرة «"+doc.title+"»؟"))return;
+ setBusy(true);
+ try{
+  if(doc.storage_path){const removed=await client.storage.from(BUCKET).remove([doc.storage_path]);if(removed.error)throw removed.error;}
+  const {error}=await client.from("study_documents").delete().eq("id",doc.id).eq("user_id",user.id);
+  if(error)throw error;
+  if(selectedDocument?.id===doc.id){selectedDocument=null;selectedLocalFile=null;cachedPdfText=null;latestSummary="";$("summarySavePanel").hidden=true;}
+  await loadDocuments();say("تم حذف المحاضرة. الملخصات المحفوظة ونتائج الاختبارات باقية.");
+ }finally{setBusy(false);}
 }
 async function renameDocument(doc){
  if(busy)throw new Error("انتظر انتهاء العملية الحالية.");
