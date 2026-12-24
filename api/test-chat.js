@@ -1,4 +1,4 @@
-import { completeNvidia, NvidiaError, MODEL } from "../lib/nvidia.mjs";
+const { completeNvidia, NvidiaError, MODEL } = require("../lib/nvidia.cjs");
 const ALLOWED_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
@@ -52,7 +52,7 @@ function send(res, status, body) {
   res.status(status).json(body);
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });

@@ -1,8 +1,22 @@
-import { extractText, getDocumentProxy } from "unpdf";
-import { completeNvidia, NvidiaError } from "../lib/nvidia.mjs";
-import { splitText } from "../study-nvidia.mjs";
+const { extractText, getDocumentProxy } = require("unpdf");
+const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
+function splitText(text, size = CHUNK_SIZE) {
+  const parts = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + size, text.length);
+    if (end < text.length) {
+      const boundary = text.lastIndexOf(" ", end);
+      if (boundary > start + size * 0.8) end = boundary;
+    }
+    const part = text.slice(start, end).trim();
+    if (part) parts.push(part);
+    start = end;
+    while (start < text.length && /\s/.test(text[start])) start++;
+  }
+  return parts;
+}
 
-export const config = { maxDuration: 300 };
 
 async function summarize(text) {
   const messages = [
@@ -25,7 +39,7 @@ async function summarizeLongText(text) {
   return summarize(parts[0]);
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "طريقة الطلب غير مدعومة." });
   const url = req.body?.pdfUrl;
