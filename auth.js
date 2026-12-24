@@ -307,7 +307,7 @@
         try {
             phone = String(phone || "").trim();
             token = String(token || "").trim();
-            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6}$/.test(token)) {
+            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6,10}$/.test(token)) {
                 throw new Error("رقم الهاتف أو رمز التحقق غير صالح.");
             }
             const { data, error } = await client.auth.verifyOtp({

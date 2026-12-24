@@ -270,8 +270,8 @@ const StudyHubProfile = (() => {
         event.preventDefault();
         if (!pendingEmailChange) return;
         const token = $("emailChangeOtp")?.value.trim() || "";
-        if (!pendingEmailChange.phoneVerified && !/^\d{6}$/.test(token)) {
-            showEmailChangeMessage("اكتب رمز التحقق المكوّن من 6 أرقام.", "error");
+        if (!pendingEmailChange.phoneVerified && !/^\d{6,10}$/.test(token)) {
+            showEmailChangeMessage("اكتب رمز التحقق المكوّن من 6 إلى 10 أرقام.", "error");
             return;
         }
         if (!window.Auth?.verifyPhoneChangeOtp || !window.Auth?.requestEmailChange) {
