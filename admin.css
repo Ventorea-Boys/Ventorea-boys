@@ -1,0 +1,19 @@
+.admin-wrap{max-width:1180px}.admin-intro{margin:16px 0 22px;color:var(--dash-muted);line-height:1.8}
+.admin-notice{padding:15px 17px;border:1px solid rgba(77,157,224,.25);border-radius:12px;background:rgba(52,120,246,.07);color:#c8d8f1;line-height:1.75}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.admin-stat{padding:18px;border:1px solid var(--dash-border);border-radius:14px;background:var(--dash-card)}
+.admin-stat span{display:block;color:var(--dash-muted);font-size:13px}.admin-stat strong{display:block;margin-top:8px;font-size:27px}
+.admin-toolbar{display:grid;grid-template-columns:minmax(170px,1fr) minmax(180px,1fr) minmax(220px,1.4fr) auto;gap:10px;margin:18px 0}
+.admin-toolbar select,.admin-toolbar input,.admin-toolbar button{min-width:0;padding:12px;border:1px solid var(--dash-border);border-radius:10px;background:#111c35;color:#fff}
+.admin-toolbar button{background:var(--dash-primary);border:0;font-weight:700;cursor:pointer}
+.admin-table-wrap{overflow:auto;border:1px solid var(--dash-border);border-radius:14px;background:var(--dash-card)}
+.admin-table{width:100%;min-width:720px;border-collapse:collapse;text-align:right}
+.admin-table th,.admin-table td{padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+.admin-table th{color:#afc0dc;font-size:13px;background:rgba(255,255,255,.025)}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-user-name{display:block;font-weight:700}.admin-user-id,.admin-time{display:block;margin-top:4px;color:var(--dash-muted);font-size:12px;direction:ltr;text-align:right}
+.admin-event{display:inline-block;padding:5px 9px;border-radius:20px;background:rgba(52,120,246,.13);color:#a9c7ff;font-weight:700}
+.admin-empty{padding:28px;text-align:center;color:var(--dash-muted)}
+.admin-status{min-height:24px;margin:12px 0;color:var(--dash-muted)}.admin-status.error{color:#ff9a9a}
+.admin-footer{margin-top:15px;color:var(--dash-muted);font-size:13px}
+@media(max-width:760px){.admin-toolbar{grid-template-columns:1fr 1fr}.admin-toolbar input{grid-column:1/-1}.admin-toolbar button{grid-column:1/-1}.admin-stats{grid-template-columns:1fr}}
