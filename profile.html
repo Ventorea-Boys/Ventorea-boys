@@ -20,6 +20,42 @@
             gap: 24px;
         }
 
+        .profile-email-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 12px;
+        }
+
+        .profile-email-row .profile-field {
+            min-width: 0;
+        }
+
+        .profile-email-row > .dashboard-button {
+            margin-bottom: 6px;
+        }
+
+        .email-change-fields[hidden] {
+            display: none;
+        }
+
+        .email-change-fields {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 640px) {
+            .profile-email-row {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-email-row > .dashboard-button {
+                justify-self: start;
+                margin-bottom: 0;
+            }
+        }
+
         .profile-card {
             padding: 28px;
             border-radius: 18px;
@@ -351,25 +387,46 @@
                                 >
                             </div>
 
-                            <div class="profile-field">
-                                <label for="accountEmail">البريد الإلكتروني</label>
-
-                                <input
-                                    type="email"
-                                    id="accountEmail"
-                                    disabled
-                                >
+                            <div class="profile-email-row">
+                                <div class="profile-field">
+                                    <label for="accountEmail">البريد الإلكتروني</label>
+                                    <input type="email" id="accountEmail" readonly>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="dashboard-button"
+                                    id="startEmailChange"
+                                    aria-expanded="false"
+                                    aria-controls="emailChangeFields"
+                                >تغيير البريد الإلكتروني</button>
                             </div>
 
                             <div class="profile-field">
                                 <label for="accountCreated">تاريخ إنشاء الحساب</label>
-
-                                <input
-                                    type="text"
-                                    id="accountCreated"
-                                    disabled
-                                >
+                                <input type="text" id="accountCreated" disabled>
                             </div>
+
+                            <div class="email-change-fields" id="emailChangeFields" hidden>
+                                <p class="admin-intro">أدخل البريد الجديد ورقم هاتفك. سنرسل رمز تحقق للهاتف برسالة SMS.</p>
+                                <div class="profile-field">
+                                    <label for="newEmail">البريد الإلكتروني الجديد</label>
+                                    <input type="email" id="newEmail" autocomplete="email" maxlength="254">
+                                </div>
+                                <div class="profile-field">
+                                    <label for="emailChangePhone">رقم الهاتف مع رمز الدولة</label>
+                                    <input type="tel" id="emailChangePhone" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
+                                </div>
+                                <div class="profile-field" id="phoneOtpField" hidden>
+                                    <label for="emailChangeOtp">رمز التحقق المرسل برسالة SMS</label>
+                                    <input type="text" id="emailChangeOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-describedby="emailChangeMessage">
+                                </div>
+                                <div class="profile-actions">
+                                    <button type="button" class="dashboard-button" id="requestEmailChangeCode">إرسال رمز التحقق</button>
+                                    <button type="button" class="dashboard-button" id="verifyEmailChangeCode" hidden>تأكيد الهاتف وإرسال تأكيد البريد</button>
+                                    <button type="button" class="dashboard-button" id="cancelEmailChange">إلغاء</button>
+                                </div>
+                            </div>
+                            <p id="emailChangeMessage" class="auth-message" role="status" aria-live="polite"></p>
 
                             <div class="profile-actions">
 
@@ -403,30 +460,6 @@
                     </section>
 
 
-                    <section class="profile-card" id="emailChangeCard">
-                        <h2>تغيير البريد الإلكتروني</h2>
-                        <p class="admin-intro">أكّد رقم هاتفك برسالة SMS أولًا، ثم أكّد البريد الجديد من رسالة تصل إليه.</p>
-                        <form id="emailChangeForm" class="profile-details" novalidate>
-                            <div class="profile-field">
-                                <label for="newEmail">البريد الإلكتروني الجديد</label>
-                                <input type="email" id="newEmail" autocomplete="email" maxlength="254" required>
-                            </div>
-                            <div class="profile-field">
-                                <label for="emailChangePhone">رقم الهاتف مع رمز الدولة</label>
-                                <input type="tel" id="emailChangePhone" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678" required>
-                            </div>
-                            <div class="profile-field" id="phoneOtpField" hidden>
-                                <label for="emailChangeOtp">رمز التحقق المرسل برسالة SMS</label>
-                                <input type="text" id="emailChangeOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="emailChangeMessage">
-                            </div>
-                            <div class="profile-actions">
-                                <button type="button" class="dashboard-button" id="requestEmailChangeCode">إرسال رمز التحقق</button>
-                                <button type="submit" class="dashboard-button" id="verifyEmailChangeCode" hidden>تأكيد الهاتف وإرسال تأكيد البريد</button>
-                            </div>
-                            <p id="emailChangeMessage" class="auth-message" role="status" aria-live="polite"></p>
-                        </form>
-                    </section>
-
                 </div>
 
             </section>
@@ -436,11 +469,11 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="auth.js?v=email-sms-change-20261224"></script>
+<script src="auth.js?v=email-sms-inline-20261224"></script>
     <script src="database.js"></script>
     <script src="education.js"></script>
     <script src="theme.js?v=appearance-20261215"></script>
-    <script src="profile.js?v=email-sms-change-20261224"></script>
+    <script src="profile.js?v=email-sms-inline-20261224"></script>
 
 <script src="support.js?v=session-refresh-20261215"></script>
 </body>
