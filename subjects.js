@@ -42,7 +42,7 @@ async function uploadPdf(file){
     try{
      const {data:createdDocument,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
      if(error)throw error;
-     selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";publishAssistantContext();
+     selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";
      $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
      await loadDocuments();resolve();
     }catch(error){reject(error);}
@@ -112,6 +112,45 @@ function getResponseView(){
   .catch(error=>{responseViewPromise=null;throw error;});
  return responseViewPromise;
 }
+async function invokeStudy(body){
+ const {data,error}=await client.functions.invoke("study-assistant",{body});
+ if(error){
+  let detail="";try{detail=await error.context?.json?.();}catch{}
+  const failure=new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");
+  failure.retryable=!error.context;throw failure;
+ }
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+async function generateLectureExam(count,view){
+ const text=await getStudyText(view.progress);
+ let attemptId="",generated=0;
+ try{
+  view.progress("جارٍ إنشاء دفعة الأسئلة الأولى...");
+  let result=await invokeStudy({mode:"exam",document_id:selectedDocument.id,question_count:count,text});
+  attemptId=result?.attempt_id||"";
+  if(!attemptId)throw new Error("تعذر بدء الاختبار.");
+  for(let batch=0;batch<=Math.ceil(count/6);batch++){
+   if(result.complete&&Array.isArray(result.questions)&&result.questions.length===count)return result;
+   const next=Number(result.generated_count);
+   if(!Number.isInteger(next)||next<=generated||next>=count)throw new Error("لم يكتمل إنشاء الاختبار.");
+   generated=next;
+   view.progress("تم إنشاء "+generated+" من "+count+" سؤالًا...");
+   const body={mode:"exam-continue",attempt_id:attemptId,offset:generated,text};
+   try{result=await invokeStudy(body);}
+   catch(error){if(!error.retryable)throw error;result=await invokeStudy(body);}
+  }
+  throw new Error("لم يكتمل إنشاء الاختبار.");
+ }catch(error){
+  if(attemptId){
+   try{
+    const recovered=await invokeStudy({mode:"exam-cancel",attempt_id:attemptId});
+    if(recovered?.complete&&Array.isArray(recovered.questions)&&recovered.questions.length===count)return recovered;
+   }catch{}
+  }
+  throw error;
+ }
+}
 async function requestAI(mode){
  if(busy)return;
  if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
@@ -133,12 +172,9 @@ async function requestAI(mode){
     :await askAboutText(text,question,view.update);
    view.finish(answer);
    if(mode==="summary"){latestSummary=answer;$("summarySavePanel").hidden=false;}
-  }else{
-   const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
-   if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
-   if(data?.error)throw new Error(data.error);
-   if(mode==="exam"&&Array.isArray(data?.questions))view.custom(output=>renderExam(data,output));
-   else view.finish(typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2)||"لم يصل رد.");
+  }else if(mode==="exam"){
+   const data=await generateLectureExam(count,view);
+   view.custom(output=>renderExam(data,output));
   }
  }catch(error){
   if(view)view.fail(error.message);

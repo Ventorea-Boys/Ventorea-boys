@@ -1,7 +1,7 @@
+import { completeNvidia, NvidiaError, MODEL } from "../lib/nvidia.mjs";
 const ALLOWED_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const recentRequests = new Map();
 
 const WEBSITE_CONTEXT = `
@@ -14,7 +14,7 @@ Current repository: Ventorea-Boys/Ventorea-boys.
 Frontend: HTML, CSS, vanilla JavaScript. Hosting: Vercel.
 Backend services: Supabase Auth, PostgreSQL, Storage, and Edge Functions.
 Supabase project ID: vxvedvozfyjgyvwutjdr, URL: https://vxvedvozfyjgyvwutjdr.supabase.co.
-The browser uses a Supabase publishable key. Never request or reveal service-role keys, database passwords, OAuth client secrets, or Gemini API keys.
+The browser uses a Supabase publishable key. Never request or reveal service-role keys, database passwords, OAuth client secrets, or NVIDIA API keys.
 
 Known website routes:
 - / : public landing page.
@@ -76,8 +76,8 @@ export default async function handler(req, res) {
     if (now - previous < 1800) return send(res, 429, { error: "انتظر لحظة قبل إرسال طلب آخر." });
     recentRequests.set(user.id, now);
 
-    if (!process.env.GEMINI_API_KEY) {
-      return send(res, 503, { error: "لم يتم إعداد GEMINI_API_KEY في Vercel Environment Variables." });
+    if (!process.env.NVIDIA_API_KEY) {
+      return send(res, 503, { error: "لم يتم إعداد NVIDIA_API_KEY في Vercel Environment Variables." });
     }
 
     let requestBody = req.body;
@@ -90,43 +90,14 @@ export default async function handler(req, res) {
       return send(res, 400, { error: "اكتب رسالة من 1 إلى 6000 حرف." });
     }
 
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: WEBSITE_CONTEXT + "\n\nYour name is Neo. You are in a private test environment. Answer questions about this website using only the supplied context. Format answers clearly in Markdown, using short paragraphs, headings, and bullet lists when useful. Clearly label assumptions and unknowns. Never claim you inspected live source code." }]
-          },
-          contents: [{ role: "user", parts: [{ text: message }] }],
-          generationConfig: { temperature: 0.25, maxOutputTokens: 1800 }
-        })
-      }
-    );
-
-    const geminiText = await geminiResponse.text();
-    let data;
-    try { data = JSON.parse(geminiText); }
-    catch {
-      console.error("Gemini returned a non-JSON response:", geminiText.slice(0, 500));
-      return send(res, 502, { error: "أعاد Gemini استجابة غير مفهومة. حاول مرة أخرى لاحقًا." });
-    }
-    if (!geminiResponse.ok) {
-      const detail = data?.error?.message || "Gemini API request failed.";
-      return send(res, geminiResponse.status === 429 ? 429 : 502, { error: detail });
-    }
-    const answer = (data.candidates?.[0]?.content?.parts || [])
-      .map(part => part.text || "")
-      .join("\n")
-      .trim();
-    if (!answer) return send(res, 502, { error: "لم يُرجع Gemini إجابة نصية." });
+    const answer = await completeNvidia([
+      { role: "system", content: WEBSITE_CONTEXT + "\n\nYour name is Neo. Answer using only the supplied context. Format answers in clear Markdown and label unknowns." },
+      { role: "user", content: message }
+    ], { temperature: 0.25, maxTokens: 1800 });
     return send(res, 200, { answer, model: MODEL });
   } catch (error) {
     console.error("Private /test API error:", error);
-    return send(res, 500, { error: "حدث خطأ داخلي أثناء الاتصال بالمساعد." });
+    return send(res, error instanceof NvidiaError ? error.status : 500, { error: error instanceof NvidiaError ? error.message : "حدث خطأ داخلي أثناء الاتصال بالمساعد." });
   }
 }
+

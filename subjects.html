@@ -39,8 +39,8 @@
 <section class="dashboard-section learning-wrap">
 <div class="section-heading"><div><h2>مركز التعلّم الذكي</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
 <section class="learning-card" id="pdf-summarizer">
-<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُرسل نص المحاضرة إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</p>
-<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك. يُستخرج النص في المتصفح ويُرسل إلى NVIDIA عند طلب التلخيص أو طرح سؤال.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
+<h3>١. ارفع ملف المحاضرة</h3><p class="learning-muted">الملفات بصيغة PDF فقط. يدعم الرفع المتواصل استكمال الملفات الكبيرة عند انقطاع الاتصال. يمكنك رفع ملفات PDF حتى 50 ميجابايت. يُرسل نص المحاضرة إلى NVIDIA عند طلب التلخيص أو طرح سؤال أو إنشاء اختبار.</p>
+<div class="drop-zone"><div><strong>اختر ملف PDF من جهازك</strong><br><span class="learning-muted">يُخزّن الملف في حسابك. يُستخرج النص في المتصفح ويُرسل إلى NVIDIA عند طلب التلخيص أو طرح سؤال أو إنشاء اختبار.</span><br><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div></div>
 <div class="learning-progress"><div id="uploadProgress"></div></div><p id="uploadStatus" class="learning-muted" role="status"></p>
 </section>
 <section class="learning-card">
@@ -52,7 +52,7 @@
 <div class="learning-actions"><button id="summaryButton" type="button">إنشاء ملخص PDF</button><button id="askButton" type="button">اسأل الذكاء الاصطناعي</button></div>
 <hr style="border-color:rgba(255,255,255,.1);margin:22px 0">
 <h3>إنشاء اختبار من المحاضرة</h3><label for="questionCount">عدد الأسئلة</label><input id="questionCount" class="learning-input" type="number" min="1" max="200" value="30">
-<p class="learning-muted">اختر عدد الأسئلة الذي تريده، حتى 200 سؤال في الاختبار الواحد حاليًا.</p>
+<p class="learning-muted">حتى 200 سؤال. يُنشأ الاختبار على دفعات مع عرض التقدم أثناء الإنشاء.</p>
 <div class="learning-actions"><button id="generateExamButton" type="button">إنشاء الاختبار</button></div>
 </section>
 <section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div>
@@ -75,6 +75,6 @@
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=study-response-mathfix-20261224"></script>
+<script src="auth.js?v=session-ready-20261214"></script><script src="subjects.js?v=nvidia-exams-20261224"></script>
 <script src="support.js?v=neo-ai-20261218"></script>
 </body></html>
