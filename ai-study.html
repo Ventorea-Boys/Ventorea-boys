@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المساعد الدراسي | إفهم</title>
+<link rel="stylesheet" href="./study-response.css?v=20261224">
 <link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080f24;color:#f4f7ff;font:16px/1.8 Arial,sans-serif}
@@ -12,7 +13,7 @@ h1,h2{line-height:1.4}p,.muted{color:#b9c8e1}label{display:block;margin-top:16px
 textarea,input{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#0c152b;color:#fff;font:inherit}
 textarea{resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 button{border:0;border-radius:10px;padding:11px 18px;background:#3478f6;color:white;font:inherit;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}#result{white-space:pre-wrap;overflow-wrap:anywhere;min-height:70px}
+button:disabled{opacity:.55;cursor:wait}.result-card h2{margin:0 0 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -28,8 +29,8 @@ button:disabled{opacity:.55;cursor:wait}#result{white-space:pre-wrap;overflow-wr
 <p class="muted">يُرسل النص والسؤال إلى خدمة NVIDIA لإنتاج الرد. لا يُحفظ الملف في حساب على هذه الصفحة. قد تُستخدم أجزاء المحاضرة الأقرب للسؤال عند طول النص.</p>
 <p id="status" role="status"></p>
 </section>
-<section class="card" style="margin-top:16px"><h2>النتيجة</h2><div id="result" aria-live="polite">ستظهر الإجابة هنا.</div></section>
+<section class="card result-card" style="margin-top:16px"><h2>إجابة المساعد</h2><div id="result">ستظهر الإجابة هنا.</div></section>
 <p><a href="./privacy" style="color:#a9c3ff">سياسة الخصوصية</a></p>
 </main>
-<script type="module" src="./ai-study.js"></script>
+<script type="module" src="./ai-study.js?v=20261224"></script>
 </body></html>

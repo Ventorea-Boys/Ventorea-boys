@@ -80,8 +80,8 @@ async function createSummaryFolder(){const name=prompt("اكتب اسم المج
 async function saveCurrentSummary(){if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");const folderId=$("summaryFolderSelect").value||null;const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");const {error}=await client.from("study_summaries").insert({user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,title,summary_text:latestSummary,language:"ar"});if(error)throw error;await loadSavedSummaries();say("تم حفظ الملخص في ملخصاتي المحفوظة أسفل الصفحة.");}
 function printSummaryDocument(title,body){const popup=window.open("","_blank","width=900,height=700");if(!popup){say("اسمح بفتح نافذة الطباعة، ثم اختر حفظ كملف PDF.",true);return;}const escape=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:36px;color:#182033;line-height:2}h1{font-size:24px;border-bottom:2px solid #3478f6;padding-bottom:12px}pre{font-family:Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:2}@media print{body{padding:0}}</style></head><body><h1>'+escape(title)+'</h1><pre>'+escape(body)+'</pre></body></html>');popup.document.close();popup.onload=()=>{popup.focus();popup.print();};}
 function printCurrentSummary(){if(!latestSummary)return;printSummaryDocument("ملخص: "+(selectedDocument?.title||"المحاضرة"),latestSummary);}
-function renderExam(exam){
- const output=$("aiOutput");output.replaceChildren();const heading=document.createElement("h3");heading.textContent=exam.title||"اختبار المحاضرة";output.append(heading);const form=document.createElement("form");form.id="generatedExamForm";
+function renderExam(exam, output=$("aiOutput")){
+ output.replaceChildren();const heading=document.createElement("h3");heading.textContent=exam.title||"اختبار المحاضرة";output.append(heading);const form=document.createElement("form");form.id="generatedExamForm";
  exam.questions.forEach((q,index)=>{const field=document.createElement("fieldset");field.className="learning-doc";field.style.margin="14px 0";const legend=document.createElement("legend");legend.textContent=(index+1)+". "+q.question;field.append(legend);q.options.forEach((option,choice)=>{const label=document.createElement("label");label.style.display="block";label.style.padding="9px";const radio=document.createElement("input");radio.type="radio";radio.name="answer-"+index;radio.value=String(choice);label.append(radio,document.createTextNode(" "+option));field.append(label);});form.append(field);});
  const actions=document.createElement("div");actions.className="learning-actions";const submit=document.createElement("button");submit.type="submit";submit.textContent="تسليم الاختبار";const quit=document.createElement("button");quit.type="button";quit.textContent="إنهاء الاختبار الآن";quit.style.background="#a83242";actions.append(submit,quit);form.append(actions);output.append(form);
  const close=async mode=>{submit.disabled=true;quit.disabled=true;const answers=exam.questions.map((_,index)=>{const selected=form.querySelector('input[name="answer-'+index+'"]:checked');return selected?Number(selected.value):-1;});const {data,error}=await client.functions.invoke("study-assistant",{body:{mode,attempt_id:exam.attempt_id,answers}});if(error)throw error;if(data?.error)throw new Error(data.error);output.replaceChildren();const result=document.createElement("div");result.className="learning-doc";result.textContent=mode==="abandon"?"تم إنهاء الاختبار. درجتك 0٪.":("نتيجتك: "+data.score+"٪ ("+data.correct+" من "+data.total+")");output.append(result);if(mode==="submit"&&Array.isArray(data.feedback)){data.feedback.forEach((item,index)=>{const review=document.createElement("section");review.className="learning-doc";review.style.margin="14px 0";const title=document.createElement("h4");title.textContent=(index+1)+". "+item.question;review.append(title);const status=document.createElement("p");status.textContent=item.is_correct?"✓ إجابة صحيحة":"✗ إجابة غير صحيحة";status.style.color=item.is_correct?"#36b37e":"#e05b68";review.append(status);const chosen=document.createElement("p");chosen.textContent="إجابتك: "+(item.selected_index>=0?item.options[item.selected_index]||"إجابة غير معروفة":"لم تختر إجابة");review.append(chosen);const correctAnswer=document.createElement("p");correctAnswer.textContent="الإجابة الصحيحة: "+item.correct_answer;correctAnswer.style.fontWeight="700";review.append(correctAnswer);const reason=document.createElement("p");reason.textContent="السبب: "+(item.explanation||"لم يتوفر تفسير لهذا السؤال.");review.append(reason);output.append(review);});}say(mode==="abandon"?"تم تسجيل الانسحاب بدرجة صفر.":"تم حفظ نتيجتك وتحديث مستواك.");};
@@ -105,6 +105,13 @@ async function getStudyText(onProgress) {
  return text;
 }
 
+let responseViewPromise=null;
+function getResponseView(){
+ if(!responseViewPromise) responseViewPromise=import("./study-response.mjs")
+  .then(({createStudyResponse})=>createStudyResponse($("aiOutput")))
+  .catch(error=>{responseViewPromise=null;throw error;});
+ return responseViewPromise;
+}
 async function requestAI(mode){
  if(busy)return;
  if(!selectedDocument)throw new Error("اختر محاضرة أولًا.");
@@ -114,28 +121,29 @@ async function requestAI(mode){
  if(mode==="ask"&&!question)throw new Error("اكتب سؤالك أولًا.");
  if(mode==="summary"){latestSummary="";$("summarySavePanel").hidden=true;}
  setBusy(true);
- $("aiOutput").textContent=mode==="summary"?"جارٍ تحليل ملف PDF وتجهيز الملخص...":"جارٍ تجهيز طلبك...";
+ let view;
  try{
-  let data;
+  view=await getResponseView();
+  view.start(mode==="summary"?"جارٍ تحليل المحاضرة...":"جارٍ تجهيز طلبك...");
   if(mode==="summary"||mode==="ask"){
    const {summarizeText,askAboutText}=await import("./study-nvidia.mjs");
-   const output=$("aiOutput");
-   const progress=message=>{output.textContent=message;};
-   const display=text=>{output.textContent=text;};
-   const text=await getStudyText(progress);
-   const resultText=mode==="summary"
-    ?await summarizeText(text,progress,display)
-    :await askAboutText(text,question,display);
-   display(resultText);
-   if(mode==="summary"){latestSummary=resultText;$("summarySavePanel").hidden=false;}
+   const text=await getStudyText(view.progress);
+   const answer=mode==="summary"
+    ?await summarizeText(text,view.progress,view.update)
+    :await askAboutText(text,question,view.update);
+   view.finish(answer);
+   if(mode==="summary"){latestSummary=answer;$("summarySavePanel").hidden=false;}
   }else{
-   const {data:edgeData,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
+   const {data,error}=await client.functions.invoke("study-assistant",{body:{document_id:selectedDocument.id,mode,question,question_count:mode==="exam"?count:undefined}});
    if(error){let detail="";try{detail=await error.context?.json?.();}catch{}throw new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");}
-   if(edgeData?.error)throw new Error(edgeData.error);
-   const resultText=typeof edgeData?.result==="string"?edgeData.result:JSON.stringify(edgeData?.result,null,2);
-   $("aiOutput").textContent=resultText;
-   data=edgeData;
+   if(data?.error)throw new Error(data.error);
+   if(mode==="exam"&&Array.isArray(data?.questions))view.custom(output=>renderExam(data,output));
+   else view.finish(typeof data?.result==="string"?data.result:JSON.stringify(data?.result,null,2)||"لم يصل رد.");
   }
+ }catch(error){
+  if(view)view.fail(error.message);
+  else $("aiOutput").textContent=error.message||"تعذر عرض الإجابة.";
+  throw error;
  }finally{setBusy(false);}
 }
 

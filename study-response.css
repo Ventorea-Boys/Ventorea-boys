@@ -1,0 +1,114 @@
+.study-response {
+  --sr-bg: #101c32;
+  --sr-panel: #162641;
+  --sr-line: rgba(152, 182, 231, .19);
+  --sr-text: #e8f0ff;
+  --sr-muted: #a9bbd5;
+  --sr-accent: var(--dash-primary, #6497ff);
+  --sr-link: #9bc0ff;
+  color: var(--sr-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+html[data-theme="light"] .study-response {
+  --sr-bg: #f3f6fc;
+  --sr-panel: #e9f0fb;
+  --sr-line: #cedbed;
+  --sr-text: #1e2b40;
+  --sr-muted: #54657e;
+  --sr-link: #245bb7;
+}
+.study-response [hidden] { display: none !important; }
+.study-response-meta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 11px 14px; margin: 0 0 16px;
+  border: 1px solid var(--sr-line); border-radius: 14px;
+  background: var(--sr-bg);
+}
+.study-response-status { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+.study-response-label { font-size: .92rem; font-weight: 700; color: var(--sr-muted); line-height: 1.6; }
+.study-response-indicator { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border-radius: 50%; }
+.study-response[data-state="loading"] .study-response-indicator,
+.study-response[data-state="streaming"] .study-response-indicator {
+  position: relative;
+  background: conic-gradient(from 20deg, transparent 0deg, var(--sr-accent) 100deg, #a78bfa 240deg, transparent 355deg);
+  animation: study-response-spin .85s linear infinite;
+}
+.study-response[data-state="loading"] .study-response-indicator::after,
+.study-response[data-state="streaming"] .study-response-indicator::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--sr-bg);
+}
+.study-response-indicator svg, .study-response-copy svg, .study-response-empty-icon svg { width: 18px; height: 18px; }
+.study-response[data-state="complete"] .study-response-indicator { color: #36b98b; background: rgba(54,185,139,.14); }
+.study-response[data-state="error"] .study-response-indicator { color: #ee6e77; background: rgba(238,110,119,.14); }
+.study-response[data-state="error"] .study-response-label { color: #e96a73; }
+.study-response-copy {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
+  border: 1px solid var(--sr-line); border-radius: 9px; background: var(--sr-panel);
+  color: var(--sr-text); font: inherit; font-size: .85rem; cursor: pointer;
+}
+.study-response-copy:hover { border-color: var(--sr-accent); }
+.study-response-copy:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 3px; }
+.study-response-feedback { color: var(--sr-muted); font-size: .8rem; }
+.study-response-empty {
+  min-height: 112px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 18px; border: 1px dashed var(--sr-line); border-radius: 14px;
+  color: var(--sr-muted); background: var(--sr-bg); font-size: .95rem; text-align: center;
+}
+.study-response-empty-icon {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 10px; color: var(--sr-link); background: var(--sr-panel); flex: 0 0 34px;
+}
+.study-response-skeleton { display: grid; gap: 12px; padding: 8px 2px 18px; }
+.study-response-skeleton span {
+  display: block; height: 12px; border-radius: 8px;
+  background: linear-gradient(100deg, var(--sr-panel) 20%, var(--sr-line) 45%, var(--sr-panel) 70%);
+  background-size: 220% 100%; animation: study-response-shimmer 1.6s ease-in-out infinite;
+}
+.study-response-skeleton span:nth-child(2) { width: 83%; }
+.study-response-skeleton span:nth-child(3) { width: 61%; }
+.study-response-body { color: var(--sr-text); font-size: 1rem; line-height: 1.9; white-space: normal; }
+.study-response-body > :first-child { margin-top: 0; }
+.study-response-body > :last-child { margin-bottom: 0; }
+.study-response-body p { color: inherit; margin: .55em 0; line-height: inherit; }
+.study-response-body h2, .study-response-body h3, .study-response-body h4,
+.study-response-body h5, .study-response-body h6 {
+  color: var(--sr-text); line-height: 1.55; font-weight: 750; margin: 1.15em 0 .45em;
+}
+.study-response-body h2 { font-size: 1.3rem; border-bottom: 1px solid var(--sr-line); padding-bottom: .35em; }
+.study-response-body h3 { font-size: 1.15rem; }
+.study-response-body h4, .study-response-body h5, .study-response-body h6 { font-size: 1rem; }
+.study-response-body ul, .study-response-body ol { margin: .55em 0; padding-inline-start: 1.65em; }
+.study-response-body li { padding-inline-start: .12em; margin: .22em 0; }
+.study-response-body li::marker { color: var(--sr-link); font-weight: bold; }
+.study-response-body strong { color: var(--sr-text); font-weight: 750; }
+.study-response-body a { color: var(--sr-link); text-decoration: underline; text-underline-offset: 3px; }
+.study-response-body code {
+  padding: .1em .35em; border-radius: 5px; background: var(--sr-panel);
+  font-family: Consolas, "Courier New", monospace; font-size: .9em; direction: ltr; unicode-bidi: isolate;
+}
+.study-response-body pre {
+  direction: ltr; text-align: left; overflow: auto; padding: 14px; margin: 12px 0;
+  background: var(--sr-bg); border: 1px solid var(--sr-line); border-radius: 12px; line-height: 1.6;
+}
+.study-response-body pre code { background: transparent; padding: 0; }
+.study-response-body blockquote {
+  margin: 12px 0; padding: 8px 15px; border-inline-start: 3px solid var(--sr-accent);
+  border-radius: 8px; background: var(--sr-bg); color: var(--sr-muted);
+}
+.study-response-body hr { border: 0; border-top: 1px solid var(--sr-line); margin: 18px 0; }
+.study-response-table { overflow-x: auto; margin: 14px 0; border: 1px solid var(--sr-line); border-radius: 12px; }
+.study-response-table table { border-collapse: collapse; width: 100%; text-align: start; }
+.study-response-table th, .study-response-table td { padding: 9px 12px; border-bottom: 1px solid var(--sr-line); text-align: start; }
+.study-response-table th { background: var(--sr-panel); font-weight: 700; }
+.study-response-table tr:last-child td { border-bottom: 0; }
+@keyframes study-response-spin { to { transform: rotate(360deg); } }
+@keyframes study-response-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .study-response .study-response-indicator, .study-response .study-response-skeleton span { animation: none !important; }
+}
+@media (max-width: 540px) {
+  .study-response-meta { padding: 9px 10px; }
+  .study-response-body { font-size: .96rem; }
+}
