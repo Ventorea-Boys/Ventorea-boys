@@ -398,7 +398,7 @@
 
                             <div class="profile-email-row">
                                 <div class="profile-field">
-                                    <label for="accountPhone">رقم الهاتف</label>
+                                    <label for="accountPhone">رقم التواصل (غير موثّق)</label>
                                     <input type="tel" id="accountPhone" readonly placeholder="لم يُضف رقم هاتف بعد">
                                 </div>
                                 <button
@@ -411,18 +411,13 @@
                             </div>
 
                             <div class="email-change-fields" id="phoneChangeFields" hidden>
-                                <p class="admin-intro">أدخل رقم هاتفك بصيغة دولية تبدأ بعلامة + ورمز الدولة. سنرسل رمز تحقق برسالة SMS.</p>
+                                <p class="admin-intro">أدخل رقمك بصيغة دولية تبدأ بعلامة + ورمز الدولة. لن نرسل رسالة SMS. سيظهر الرقم في حسابك وللإدارة.</p>
                                 <div class="profile-field">
                                     <label for="changePhone">رقم الهاتف مع رمز الدولة</label>
                                     <input type="tel" id="changePhone" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
                                 </div>
-                                <div class="profile-field" id="phoneOtpField" hidden>
-                                    <label for="phoneOtp">رمز التحقق المرسل برسالة SMS</label>
-                                    <input type="text" id="phoneOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-describedby="phoneChangeMessage">
-                                </div>
                                 <div class="profile-actions">
-                                    <button type="button" class="dashboard-button" id="sendPhoneOtp">إرسال رمز التحقق</button>
-                                    <button type="button" class="dashboard-button" id="verifyPhoneOtp" hidden>تأكيد الرمز</button>
+                                    <button type="button" class="dashboard-button" id="saveContactPhone">حفظ رقم الهاتف</button>
                                     <button type="button" class="dashboard-button" id="cancelPhoneChange">إلغاء</button>
                                 </div>
                             </div>
