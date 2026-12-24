@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f24"><title>الإدارة | إفهم</title>
+<link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="admin.css?v=admin-activity-20261224">
+<link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+<aside class="dashboard-sidebar" id="sidebar">
+<a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم"><span>إفهم</span></a>
+<div class="sidebar-section"><p class="sidebar-section-title">القائمة الرئيسية</p><nav class="sidebar-nav">
+<a href="./dashboard">لوحة التحكم</a><a href="./subjects">المواد الدراسية</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
+<a href="./admin" data-admin-nav hidden class="active">الإدارة</a>
+</nav></div>
+<div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">تسجيل الخروج</button></div>
+</aside>
+<main class="dashboard-main">
+<header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><h1 class="topbar-title">الإدارة</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">إ</div></div></header>
+<section class="dashboard-section admin-wrap">
+<div class="section-heading"><div><h2>نشاط المستخدمين</h2><p class="admin-intro">سجل لأهم الإجراءات التي تتم داخل الموقع.</p></div></div>
+<div id="adminGate" class="learning-card" role="status">جارٍ التحقق من صلاحية الدخول...</div>
+<div id="adminContent" hidden>
+<div class="admin-notice">يسجل الموقع نوع الإجراء وبيانات رقمية لازمة مثل حجم الملف أو نتيجة الاختبار. لا يُحفظ نص ملفات PDF أو نص أسئلة الذكاء الاصطناعي في هذا السجل.</div>
+<div class="admin-stats">
+<div class="admin-stat"><span>الحسابات</span><strong id="userCount">—</strong></div>
+<div class="admin-stat"><span>السجلات المعروضة</span><strong id="logCount">—</strong></div>
+<div class="admin-stat"><span>إجراءات اليوم</span><strong id="todayCount">—</strong></div>
+</div>
+<div class="admin-toolbar">
+<select id="userFilter" aria-label="تصفية حسب المستخدم"><option value="">كل المستخدمين</option></select>
+<select id="eventFilter" aria-label="تصفية حسب الإجراء"><option value="">كل الإجراءات</option></select>
+<input id="searchFilter" type="search" placeholder="ابحث بالاسم أو معرّف الحساب">
+<button id="refreshButton" type="button">تحديث السجل</button>
+</div>
+<p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
+<div class="admin-table-wrap"><table class="admin-table">
+<thead><tr><th>الإجراء</th><th>المستخدم</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
+<tbody id="activityRows"><tr><td colspan="4" class="admin-empty">جارٍ تحميل السجل...</td></tr></tbody>
+</table></div>
+<p class="admin-footer">يعرض الجدول أحدث 500 إجراء مسجل.</p>
+</div>
+</section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js?v=admin-activity-20261224"></script>
+<script src="admin.js?v=admin-activity-20261224"></script>
+</body></html>
