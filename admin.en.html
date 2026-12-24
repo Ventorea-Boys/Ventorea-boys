@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f24"><title>Admin activity | Efham</title>
+<link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="admin.css?v=admin-activity-20261224">
+<link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+<style>
+body.admin-page-en.dashboard-page{direction:ltr}
+.admin-page-en .admin-table{text-align:left}
+.admin-page-en .admin-user-id,.admin-page-en .admin-time{text-align:left}
+</style>
+</head>
+<body class="dashboard-page admin-page-en">
+<div class="dashboard-layout">
+<aside class="dashboard-sidebar" id="sidebar">
+<a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham"><span>Efham</span></a>
+<div class="sidebar-section"><p class="sidebar-section-title">MAIN MENU</p><nav class="sidebar-nav">
+<a href="./dashboard">Dashboard</a><a href="./subjects">Subjects</a><a href="./quizzes">Quizzes</a><a href="./ranking">Ranking</a><a href="./profile">Profile</a>
+<a href="./admin.en" data-admin-nav hidden class="active">Admin logs</a>
+</nav></div>
+<div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">Sign out</button></div>
+</aside>
+<main class="dashboard-main">
+<header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="Open menu">☰</button><h1 class="topbar-title">Admin activity</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">A</div></div></header>
+<section class="dashboard-section admin-wrap">
+<div class="section-heading"><div><h2>User activity</h2><p class="admin-intro">A record of key actions taken in the website. <a href="./admin" style="margin-left:10px;color:#9ab7ff">العربية</a></p></div></div>
+<div id="adminGate" class="admin-notice" role="status">Checking access...</div>
+<div id="adminContent" hidden>
+<div class="admin-notice">The log records action types and limited details, such as file size or quiz score. It does not store PDF contents or AI prompts.</div>
+<div class="admin-stats">
+<div class="admin-stat"><span>Accounts</span><strong id="userCount">—</strong></div>
+<div class="admin-stat"><span>Events shown</span><strong id="logCount">—</strong></div>
+<div class="admin-stat"><span>Actions today</span><strong id="todayCount">—</strong></div>
+</div>
+<div class="admin-toolbar">
+<select id="userFilter" aria-label="Filter by user"><option value="">All users</option></select>
+<select id="eventFilter" aria-label="Filter by action"><option value="">All actions</option></select>
+<input id="searchFilter" type="search" placeholder="Search by name or account ID">
+<button id="refreshButton" type="button">Refresh log</button>
+</div>
+<p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
+<div class="admin-table-wrap"><table class="admin-table">
+<thead><tr><th>Action</th><th>User</th><th>Details</th><th>Time</th></tr></thead>
+<tbody id="activityRows"><tr><td colspan="4" class="admin-empty">Loading activity...</td></tr></tbody>
+</table></div>
+<p class="admin-footer">Showing the latest 500 recorded actions. Logging starts from this release.</p>
+</div>
+</section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js?v=admin-activity-20261224"></script>
+<script src="admin-en.js?v=admin-english-20261224"></script>
+</body></html>
