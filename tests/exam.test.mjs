@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { BATCH_SIZE, EXCERPT_SIZE, normalized, parseExamBatch, previousForPrompt, publicQuestions, selectExamExcerpt } from "../supabase/functions/study-assistant/exam.mjs";
+import examHandler from "../api/nvidia-exam.js";
+
+const question = n => ({
+  question: "ما المقصود بالمفهوم " + n + "؟",
+  options: ["أول", "ثان", "ثالث", "رابع"],
+  correct_index: n % 4,
+  explanation: "ورد في نص المحاضرة."
+});
+
+test("exam batches cover long text and remain bounded", () => {
+  const text = "مادة دراسية ".repeat(3000);
+  const first = selectExamExcerpt(text, 0, 200);
+  const last = selectExamExcerpt(text, 198, 200);
+  assert.ok(first.length <= EXCERPT_SIZE && last.length <= EXCERPT_SIZE);
+  assert.equal(last, text.slice(-EXCERPT_SIZE).replace(/^\S+\s/, "").trim());
+  assert.equal(selectExamExcerpt("نص قصير", 0, 1), "نص قصير");
+  assert.equal(BATCH_SIZE, 6);
+});
+
+test("validates counts, duplicate questions, options and answer indexes", () => {
+  const raw = JSON.stringify({ questions: [question(1), question(2)] });
+  assert.equal(parseExamBatch("~~~\n" + raw + "\n~~~", 2).length, 2);
+  assert.throws(() => parseExamBatch(raw, 3));
+  assert.throws(() => parseExamBatch(raw, 2, [question(1)]));
+  assert.throws(() => parseExamBatch(JSON.stringify({ questions: [{ ...question(1), options: ["أ", "أ", "ج", "د"] }] }), 1));
+  assert.throws(() => parseExamBatch(JSON.stringify({ questions: [{ ...question(1), correct_index: 4 }] }), 1));
+  assert.equal(normalized("مُصطلح!"), normalized("مصطلح"));
+  assert.deepEqual(Object.keys(publicQuestions([question(1)])[0]).sort(), ["options", "question"]);
+});
+
+test("avoids an unbounded list of prior questions in prompts", () => {
+  const previous = Array.from({ length: 200 }, (_, i) => question(i));
+  const selected = previousForPrompt(previous);
+  assert.equal(selected.length, 48);
+  assert.equal(selected[0], previous[0].question);
+  assert.equal(selected.at(-1), previous.at(-1).question);
+});
+
+test("exam endpoint retries malformed output and returns a validated batch", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalKey = process.env.NVIDIA_API_KEY;
+  process.env.NVIDIA_API_KEY = "test-only";
+  let calls = 0;
+  globalThis.fetch = async () => {
+    const content = ++calls === 1 ? "غير مكتمل" : JSON.stringify({ questions: [question(1)] });
+    return Response.json({ choices: [{ message: { content }, finish_reason: "stop" }] });
+  };
+  let status, payload;
+  const response = { setHeader() {}, status(n) { status = n; return this; }, json(value) { payload = value; return this; } };
+  try {
+    await examHandler({ method: "POST", body: { text: "نص المحاضرة", count: 1, previousQuestions: [] } }, response);
+    assert.equal(status, 200);
+    assert.equal(calls, 2);
+    assert.equal(payload.questions[0].correct_index, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
+    else process.env.NVIDIA_API_KEY = originalKey;
+  }
+});

@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "unpdf": "1.2.2"
+  }
+}

@@ -1,6 +1,6 @@
+import { completeNvidia, NvidiaError } from "../lib/nvidia.mjs";
 const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const recentRequests = new Map();
 
 const SUPPORT_INSTRUCTIONS = `
@@ -9,9 +9,8 @@ You are Neo AI, Efham's AI support assistant, helping students use https://efham
 ABOUT YOU:
 - Your name is Neo AI.
 - You are an AI assistant, not a human. Be transparent when asked.
-- The configured default model for this support chat is openai/gpt-oss-120b, an open-weight model developed by OpenAI.
-- Groq provides the model inference service that runs your responses. OpenAI developed the model; Groq powers the inference service used by this website.
-- If asked which exact model is running, explain that openai/gpt-oss-120b is the configured default. Do not claim a different model or invent technical details.
+- The configured model is NVIDIA Nemotron 3.5 Lightning 30B A3B, served by NVIDIA.
+- If asked which model is running, state its name accurately. Do not invent technical details.
 
 ABOUT EFHAM:
 - Efham (إفهم) is an Egyptian educational platform for students.
@@ -23,7 +22,7 @@ ABOUT EFHAM:
 WHAT YOU CAN HELP WITH:
 - Explain what Efham is, who it is for, and how its features work.
 - Guide students through signing up, logging in, password recovery, profile settings, the dashboard, subjects, materials, PDF uploads, summaries, quizzes, rankings, study progress, and website navigation.
-- Explain your own identity, configured model, and the roles of OpenAI and Groq when students ask.
+- Explain your own identity, configured model, and the role of NVIDIA when students ask.
 - Troubleshoot technical problems using the exact error message and page name supplied by the student.
 - You are the platform support assistant, not the lesson tutor. Do not solve homework or teach school subjects in this support chat. Direct students to Efham's study tools for learning help.
 
@@ -74,7 +73,7 @@ export default async function handler(req, res) {
     if (now - previous < 1400) return send(res, 429, { error: "انتظر لحظة قبل إرسال رسالة أخرى." });
     recentRequests.set(user.id, now);
 
-   if (!process.env.GROQ_API_KEY) {
+   if (!process.env.NVIDIA_API_KEY) {
       return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
     }
 
@@ -95,51 +94,18 @@ export default async function handler(req, res) {
       .map(item => ({ role: item.role, parts: [{ text: item.text.slice(0, 1500) }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-   const groqKey = process.env.GROQ_API_KEY;
-  
-    let groqResponse;
-    let data;
-
-    groqResponse = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${groqKey}`
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages: [
-            { role: "system", content: SUPPORT_INSTRUCTIONS },
-            ...contents.map(item => ({
-              role: item.role === "model" ? "assistant" : item.role,
-              content: item.parts.map(part => part.text).join("\n")
-            }))
-          ],
-          temperature: 0.25,
-          max_tokens: 700
-        })
-      }
-    );
-
-    const raw = await groqResponse.text();
-    try { data = JSON.parse(raw); }
-    catch { data = null; }
-
-    if (!groqResponse.ok) {
-      console.error("Efham support Groq error:", groqResponse.status, data?.error?.message || "Invalid response");
-      const status = groqResponse.status;
-      return send(res, status === 429 ? 429 : 502, {
-        error: status === 429 ? "الدعم مشغول الآن. حاول بعد قليل." : "حدثت مشكلة أثناء الاتصال بالدعم الذكي."
-      });
-    }
-
-    const answer = data.choices?.[0]?.message?.content?.trim();
+    const answer = await completeNvidia([
+      { role: "system", content: SUPPORT_INSTRUCTIONS },
+      ...contents.map(item => ({
+        role: item.role === "model" ? "assistant" : item.role,
+        content: item.parts.map(part => part.text).join("\n")
+      }))
+    ], { temperature: 0.25, maxTokens: 700 });
     if (!answer) return send(res, 502, { error: "لم يصل رد من الدعم الذكي. حاول مرة أخرى." });
     return send(res, 200, { answer });
   } catch (error) {
     console.error("Efham support request failed:", error);
-    return send(res, 500, { error: "حدث خطأ أثناء تشغيل الدعم الذكي." });
+    return send(res, error instanceof NvidiaError ? error.status : 500, { error: error instanceof NvidiaError ? error.message : "حدث خطأ أثناء تشغيل الدعم الذكي." });
   }
 }
+
