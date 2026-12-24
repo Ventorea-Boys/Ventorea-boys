@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24"><title>Admin activity | Efham</title>
 <link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
-<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="admin.css?v=admin-activity-20261224">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="admin.css?v=admin-users-20261224">
 <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
 <style>
 body.admin-page-en.dashboard-page{direction:ltr}
@@ -34,10 +34,13 @@ body.admin-page-en.dashboard-page{direction:ltr}
 <div class="admin-stat"><span>Events shown</span><strong id="logCount">—</strong></div>
 <div class="admin-stat"><span>Actions today</span><strong id="todayCount">—</strong></div>
 </div>
-<div class="admin-toolbar">
+<section class="admin-directory-section" aria-labelledby="directoryTitle">
+<div class="admin-directory-heading"><h3 id="directoryTitle">User details</h3><span id="directoryCount" class="admin-footer"></span></div>
+<div class="admin-table-wrap"><table class="admin-table admin-directory-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Storage used</th><th>Signup date</th><th>Activity</th></tr></thead>
+<tbody id="directoryRows"><tr><td colspan="6" class="admin-empty">Loading users...</td></tr></tbody></table></div></section><div class="admin-toolbar">
 <select id="userFilter" aria-label="Filter by user"><option value="">All users</option></select>
 <select id="eventFilter" aria-label="Filter by action"><option value="">All actions</option></select>
-<input id="searchFilter" type="search" placeholder="Search by name or account ID">
+<input id="searchFilter" type="search" placeholder="Search by name, email, phone, or ID">
 <button id="refreshButton" type="button">Refresh log</button>
 </div>
 <p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
@@ -49,6 +52,6 @@ body.admin-page-en.dashboard-page{direction:ltr}
 </div>
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="auth.js?v=admin-activity-20261224"></script>
-<script src="admin-en.js?v=admin-english-20261224"></script>
+<script src="auth.js?v=admin-users-20261224"></script>
+<script src="admin-en.js?v=admin-users-20261224"></script>
 </body></html>

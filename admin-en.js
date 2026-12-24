@@ -1,91 +1,32 @@
 (() => {
 "use strict";
-const ADMIN_EMAIL="yoyo.mohammed.zakarea@gmail.com";
-const $=id=>document.getElementById(id);
-const client=window.SupabaseClient;
-const labels={
- session_started:"Started a session",
- account_created:"Created an account",
- profile_updated:"Updated profile",
- document_uploaded:"Uploaded a PDF",
- document_renamed:"Renamed a PDF",
- document_replaced:"Replaced a PDF",
- document_deleted:"Deleted a PDF",
- summary_requested:"Requested a summary",
- question_asked:"Asked AI a question",
- summary_saved:"Saved a summary",
- summary_deleted:"Deleted a summary",
- folder_created:"Created a summary folder",
- quiz_generated:"Generated a quiz",
- quiz_submitted:"Completed a quiz",
- quiz_abandoned:"Left a quiz",
- lesson_completed:"Completed a lesson"
-};
-let profiles=[],logs=[];
+const ADMIN_EMAIL="yoyo.mohammed.zakarea@gmail.com", $=id=>document.getElementById(id), client=window.SupabaseClient;
+const labels={"session_started":"Started a session","session_ended":"Ended a session","auth_failed":"Failed sign-in","account_created":"Created an account","profile_updated":"Updated profile","document_uploaded":"Uploaded a PDF","document_upload_failed":"PDF upload failed","document_renamed":"Renamed a PDF","document_replaced":"Replaced a PDF","document_replace_failed":"PDF replacement failed","document_deleted":"Deleted a PDF","document_delete_failed":"PDF deletion failed","summary_requested":"Requested a summary","summary_started":"Started a summary","summary_completed":"Completed a summary","summary_failed":"Summary failed","question_asked":"Asked AI a question","pdf_extraction_started":"Started PDF extraction","pdf_extraction_completed":"Completed PDF extraction","pdf_extraction_failed":"PDF extraction failed","system_error":"System error","summary_saved":"Saved a summary","summary_deleted":"Deleted a summary","folder_created":"Created a folder","quiz_generated":"Generated a quiz","quiz_submitted":"Completed a quiz","quiz_abandoned":"Left a quiz","lesson_completed":"Completed a lesson"}, words={"loading":"Loading users and activity...","loaded":"User directory and activity loaded.","refresh":"Could not refresh the admin data.","noUsers":"No users match this search.","noActions":"No actions match this filter.","noActivity":"No recorded activity","users":"users","actions":"actions in the latest 500 logs","units":["B","KB","MB","GB","TB"],"student":"Student","action":"Action","allUsers":"All users","allActions":"All actions","permission":"You don't have permission to view this page.","loadError":"Could not load the admin page. "}, locale="en-US";
+let users=[],logs=[];
 function setStatus(message,error=false){$("adminStatus").textContent=message;$("adminStatus").classList.toggle("error",error);}
-function userMap(){return new Map(profiles.map(profile=>[profile.id,profile]));}
-function describe(log){
- const parts=[];
- if(Number.isFinite(log.file_size_bytes))parts.push("File size "+(log.file_size_bytes/1048576).toFixed(1)+" MB");
- if(Number.isFinite(log.question_count))parts.push(log.question_count+" questions");
- if(Number.isFinite(log.score_percentage))parts.push("Score "+log.score_percentage+"%");
- return parts.join(" · ")||"—";
+function userMap(){return new Map(users.map(user=>[user.id,user]));}
+function formatDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString(locale);}
+function formatBytes(value){let n=Math.max(0,Number(value)||0),i=0;while(n>=1024&&i<words.units.length-1){n/=1024;i++;}return new Intl.NumberFormat(locale,{maximumFractionDigits:i?1:0}).format(n)+" "+words.units[i];}
+function cell(row,text,cls=""){const td=document.createElement("td");td.textContent=text||"—";if(cls)td.className=cls;row.append(td);return td;}
+function renderDirectory(){
+ const root=$("directoryRows");root.replaceChildren();const term=$("searchFilter").value.trim().toLocaleLowerCase();
+ const rows=users.filter(u=>!term||[u.full_name,u.email,u.phone,u.id].some(v=>String(v||"").toLocaleLowerCase().includes(term)));
+ $("directoryCount").textContent=rows.length+" "+words.users;
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="admin-empty";td.textContent=words.noUsers;tr.append(td);root.append(tr);return;}
+ const latest=new Map(),counts=new Map();logs.forEach(log=>{if(!log.user_id)return;counts.set(log.user_id,(counts.get(log.user_id)||0)+1);if(!latest.has(log.user_id))latest.set(log.user_id,log);});
+ rows.forEach(user=>{const tr=document.createElement("tr"),name=cell(tr,user.full_name||words.student),id=document.createElement("small");id.className="admin-user-id";id.textContent=String(user.id||"").slice(0,8);name.append(id);cell(tr,user.email||"—","admin-contact");cell(tr,user.phone||"—","admin-contact");cell(tr,formatBytes(user.storage_used_bytes));cell(tr,formatDate(user.created_at));const log=latest.get(user.id),activity=cell(tr,"","admin-activity-summary");activity.textContent="";if(log){const label=document.createElement("span");label.textContent=(labels[log.event_type]||words.action)+" · "+formatDate(log.created_at);activity.append(label);const count=document.createElement("small");count.className="admin-secondary";count.textContent=(counts.get(user.id)||0)+" "+words.actions;activity.append(count);}else activity.textContent=words.noActivity;root.append(tr);});
 }
+function detail(log){const a=[];if(log.attempted_email)a.push("Email: "+log.attempted_email);if(Number.isFinite(log.file_size_bytes))a.push("File size "+(log.file_size_bytes/1048576).toFixed(1)+" MB");if(Number.isFinite(log.question_count))a.push(log.question_count+" questions");if(Number.isFinite(log.score_percentage))a.push("Score "+log.score_percentage+"%");return a.join(" · ")||"—";}
 function render(){
- const selectedUser=$("userFilter").value,selectedEvent=$("eventFilter").value,term=$("searchFilter").value.trim().toLocaleLowerCase();
- const byId=userMap();
- const rows=logs.filter(log=>{
-  const profile=byId.get(log.user_id),name=profile?.full_name||"Student";
-  return (!selectedUser||log.user_id===selectedUser)&&(!selectedEvent||log.event_type===selectedEvent)&&(!term||name.toLocaleLowerCase().includes(term)||log.user_id.toLowerCase().includes(term));
- });
+ const chosenUser=$("userFilter").value,chosenEvent=$("eventFilter").value,term=$("searchFilter").value.trim().toLocaleLowerCase(),map=userMap();
+ const rows=logs.filter(log=>{const u=map.get(log.user_id),name=u?.full_name||words.student,id=String(log.user_id||"");return(!chosenUser||log.user_id===chosenUser)&&(!chosenEvent||log.event_type===chosenEvent)&&(!term||name.toLocaleLowerCase().includes(term)||String(u?.email||"").toLowerCase().includes(term)||String(u?.phone||"").toLowerCase().includes(term)||id.toLowerCase().includes(term));});
  const root=$("activityRows");root.replaceChildren();
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.className="admin-empty";td.textContent="No actions match this filter.";tr.append(td);root.append(tr);return;}
- rows.forEach(log=>{
-  const tr=document.createElement("tr");
-  const action=document.createElement("td"),badge=document.createElement("span");badge.className="admin-event";badge.textContent=labels[log.event_type]||"Action";action.append(badge);
-  const userCell=document.createElement("td"),name=document.createElement("span"),id=document.createElement("small");name.className="admin-user-name";name.textContent=byId.get(log.user_id)?.full_name||"Student";id.className="admin-user-id";id.textContent=log.user_id.slice(0,8);userCell.append(name,id);
-  const detail=document.createElement("td");detail.textContent=describe(log);
-  const dateCell=document.createElement("td"),date=document.createElement("span");date.className="admin-time";date.textContent=new Date(log.created_at).toLocaleString("en-US");dateCell.append(date);
-  tr.append(action,userCell,detail,dateCell);root.append(tr);
- });
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.className="admin-empty";td.textContent=words.noActions;tr.append(td);root.append(tr);renderDirectory();return;}
+ rows.forEach(log=>{const tr=document.createElement("tr"),action=document.createElement("td"),badge=document.createElement("span");badge.className="admin-event";badge.textContent=labels[log.event_type]||words.action;action.append(badge);const who=document.createElement("td"),name=document.createElement("span"),id=document.createElement("small");name.className="admin-user-name";name.textContent=map.get(log.user_id)?.full_name||words.student;id.className="admin-user-id";id.textContent=String(log.user_id||"—").slice(0,8);who.append(name,id);const details=document.createElement("td");details.textContent=detail(log);const time=document.createElement("td");time.textContent=formatDate(log.created_at);tr.append(action,who,details,time);root.append(tr);});renderDirectory();
 }
-function updateStats(){
- const today=new Date().toLocaleDateString("en-CA");
- $("userCount").textContent=String(profiles.length);
- $("logCount").textContent=String(logs.length);
- $("todayCount").textContent=String(logs.filter(row=>new Date(row.created_at).toLocaleDateString("en-CA")===today).length);
-}
-async function loadData(){
- setStatus("Loading activity...");
- const [profileResult,logResult]=await Promise.all([
-  client.from("profiles").select("id,full_name,created_at").order("created_at",{ascending:false}).limit(500),
-  client.from("admin_activity_logs").select("id,user_id,event_type,file_size_bytes,question_count,score_percentage,created_at").order("created_at",{ascending:false}).limit(500)
- ]);
- if(profileResult.error)throw profileResult.error;
- if(logResult.error)throw logResult.error;
- profiles=profileResult.data||[];logs=logResult.data||[];
- const userFilter=$("userFilter"),eventFilter=$("eventFilter");
- userFilter.replaceChildren();const allUsers=document.createElement("option");allUsers.value="";allUsers.textContent="All users";userFilter.append(allUsers);
- profiles.forEach(profile=>{const option=document.createElement("option");option.value=profile.id;option.textContent=(profile.full_name||"Student")+" · "+profile.id.slice(0,8);userFilter.append(option);});
- eventFilter.replaceChildren();const allEvents=document.createElement("option");allEvents.value="";allEvents.textContent="All actions";eventFilter.append(allEvents);
- Object.entries(labels).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;eventFilter.append(option);});
- updateStats();render();setStatus("Activity log loaded.");
-}
-async function initialize(){
- try{
-  await window.Auth.ready;
-  const user=await window.Auth.getCurrentUser();
-  if(!user){location.href="./login";return;}
-  if((user.email||"").trim().toLowerCase()!==ADMIN_EMAIL){$("adminGate").textContent="You don't have permission to view this page.";return;}
-  $("adminGate").hidden=true;$("adminContent").hidden=false;
-  await loadData();
- }catch(error){$("adminGate").textContent="Could not load the admin page. "+(error?.message||"");$("adminGate").hidden=false;}
-}
-$("userFilter").addEventListener("change",render);
-$("eventFilter").addEventListener("change",render);
-$("searchFilter").addEventListener("input",render);
-$("refreshButton").addEventListener("click",()=>loadData().catch(error=>setStatus(error.message||"Could not refresh the log.",true)));
-$("logoutButton").addEventListener("click",()=>window.Auth.logout());
-$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
-initialize();
+function stats(){const today=new Date().toLocaleDateString("en-CA");$("userCount").textContent=String(users.length);$("logCount").textContent=String(logs.length);$("todayCount").textContent=String(logs.filter(x=>new Date(x.created_at).toLocaleDateString("en-CA")===today).length);}
+async function loadData(){setStatus(words.loading);const [dir,activity]=await Promise.all([client.functions.invoke("admin-user-directory"),client.from("admin_activity_logs").select("id,user_id,event_type,file_size_bytes,question_count,score_percentage,attempted_email,created_at").order("created_at",{ascending:false}).limit(500)]);if(dir.error)throw dir.error;if(activity.error)throw activity.error;users=Array.isArray(dir.data?.users)?dir.data.users:[];logs=activity.data||[];
+ const uf=$("userFilter"),ef=$("eventFilter");uf.replaceChildren();const au=document.createElement("option");au.value="";au.textContent=words.allUsers;uf.append(au);users.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=(u.full_name||words.student)+" · "+String(u.id||"").slice(0,8);uf.append(o);});ef.replaceChildren();const ae=document.createElement("option");ae.value="";ae.textContent=words.allActions;ef.append(ae);Object.entries(labels).forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;ef.append(o);});stats();render();setStatus(words.loaded);}
+async function init(){try{await window.Auth.ready;const user=await window.Auth.getCurrentUser();if(!user){location.href="./login";return;}if((user.email||"").trim().toLowerCase()!==ADMIN_EMAIL){$("adminGate").textContent=words.permission;return;}$("adminGate").hidden=true;$("adminContent").hidden=false;await loadData();}catch(e){$("adminGate").textContent=words.loadError+(e?.message||"");$("adminGate").hidden=false;}}
+$("userFilter").addEventListener("change",render);$("eventFilter").addEventListener("change",render);$("searchFilter").addEventListener("input",render);$("refreshButton").addEventListener("click",()=>loadData().catch(e=>setStatus(e.message||words.refresh,true)));$("logoutButton").addEventListener("click",()=>window.Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});init();
 })();

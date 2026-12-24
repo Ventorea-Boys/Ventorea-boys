@@ -91,6 +91,7 @@
             name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
             avatarUrl: metadata.avatar_url || "",
             email: user.email || "",
+            phone: user.phone || "",
             createdAt: user.created_at || null
         };
     }
@@ -280,6 +281,74 @@
         }
     }
 
+
+    async function requestPhoneChangeVerification(phone) {
+        try {
+            phone = String(phone || "").trim();
+            if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+                throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
+            }
+            const { data: current, error: currentError } = await client.auth.getUser();
+            if (currentError) throw currentError;
+            if (!current.user) throw new Error("سجّل دخولك أولًا.");
+            const { data, error } = await client.auth.updateUser({ phone });
+            if (error) throw error;
+            if (data?.user?.new_phone !== phone) {
+                throw new Error("لم يرسل النظام رمز SMS. فعّل تسجيل الدخول بالهاتف وتأكيده ومزوّد SMS في إعدادات Supabase Auth ثم حاول مرة أخرى.");
+            }
+            return { success: true };
+        } catch (error) {
+            console.error("Phone verification request failed:", error);
+            return { success: false, message: error.message || "تعذر إرسال رمز SMS." };
+        }
+    }
+
+    async function verifyPhoneChangeOtp({ phone, token }) {
+        try {
+            phone = String(phone || "").trim();
+            token = String(token || "").trim();
+            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6}$/.test(token)) {
+                throw new Error("رقم الهاتف أو رمز التحقق غير صالح.");
+            }
+            const { data, error } = await client.auth.verifyOtp({
+                phone,
+                token,
+                type: "phone_change"
+            });
+            if (error) throw error;
+            if (!data?.user || data.user.phone !== phone || !data.user.phone_confirmed_at) {
+                throw new Error("لم يتم تأكيد رقم الهاتف.");
+            }
+            return { success: true, user: toPublicUser(data.user) };
+        } catch (error) {
+            console.error("Phone verification failed:", error);
+            return { success: false, message: error.message || "تعذر تأكيد الهاتف." };
+        }
+    }
+
+    async function requestEmailChange(email) {
+        try {
+            email = String(email || "").trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                throw new Error("اكتب بريدًا إلكترونيًا صحيحًا.");
+            }
+            const { data: current, error: currentError } = await client.auth.getUser();
+            if (currentError) throw currentError;
+            if (!current.user) throw new Error("سجّل دخولك أولًا.");
+            if (email === String(current.user.email || "").toLowerCase()) {
+                throw new Error("هذا هو بريد حسابك الحالي.");
+            }
+            const { data, error } = await client.auth.updateUser({ email });
+            if (error) throw error;
+            void recordActivity("profile_updated");
+            const changedImmediately = data?.user?.email?.toLowerCase() === email;
+            return { success: true, emailChangedImmediately: changedImmediately };
+        } catch (error) {
+            console.error("Email change request failed:", error);
+            return { success: false, message: error.message || "تعذر تغيير البريد الإلكتروني." };
+        }
+    }
+
     async function resetPassword(email) {
         const { error } = await client.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
             redirectTo: getAuthRedirectUrl().replace(/\/login$/, "/reset-password")
@@ -327,7 +396,7 @@
     window.AdminActivity = { record: recordActivity };
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
-        updateProfile, updateAvatar, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
+        updateProfile, updateAvatar, requestPhoneChangeVerification, verifyPhoneChangeOtp, requestEmailChange, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
     };
 
     // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
