@@ -10,4 +10,3 @@ alter table public.admin_activity_logs add constraint admin_activity_logs_event_
   'summary_saved','summary_deleted','folder_created','quiz_generated','quiz_submitted','quiz_abandoned','lesson_completed','system_error'
 ));
 
-grant insert (event_type, attempted_email) on public.admin_activity_logs to anon;
