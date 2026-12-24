@@ -69,6 +69,7 @@ export async function readCompletion(response, onText = () => {}) {
       const lines = buffer.split("\n");
       buffer = lines.pop() || "";
       for (const line of lines) consume(line.replace(/\r$/, ""));
+      if (doneMarker) { await reader.cancel(); break; }
       if (done) break;
     }
     if (buffer) consume(buffer.replace(/\r$/, ""));
@@ -79,11 +80,17 @@ export async function readCompletion(response, onText = () => {}) {
 }
 
 export async function requestNvidia(mode, text, question = "", onText = () => {}) {
-  const response = await fetch("/api/nvidia-study", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode, text, question })
-  });
-  return readCompletion(response, onText);
+  try {
+    const response = await fetch("/api/nvidia-study", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
+    });
+    return await readCompletion(response, onText);
+  } catch (error) {
+    if (error?.name === "TimeoutError" || error?.name === "AbortError")
+      throw new Error("انتهت مهلة الرد. حاول مرة أخرى.");
+    throw error;
+  }
 }
 
 export async function summarizeText(text, onProgress = () => {}, onText = () => {}) {
