@@ -290,7 +290,7 @@
     async function saveContactPhone(phone) {
         try {
             phone = normalizePhoneValue(phone);
-            if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+            if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
                 throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
             }
 
