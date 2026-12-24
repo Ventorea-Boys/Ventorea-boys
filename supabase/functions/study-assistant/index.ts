@@ -19,7 +19,7 @@ async function generateBatch(text: string, count: number, previous: any[], total
       text: selectExamExcerpt(text, previous.length, total),
       count, previousQuestions: previous.map(q => q.question)
     }),
-    signal: AbortSignal.timeout(115000)
+    signal: AbortSignal.timeout(135000)
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !Array.isArray(data.questions))
