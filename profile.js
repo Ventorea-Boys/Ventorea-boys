@@ -218,11 +218,25 @@ const StudyHubProfile = (() => {
 
     function resetEmailChangeForm() {
         pendingEmailChange = null;
+        if ($("emailChangeFields")) $("emailChangeFields").hidden = true;
+        if ($("startEmailChange")) {
+            $("startEmailChange").hidden = false;
+            $("startEmailChange").setAttribute("aria-expanded", "false");
+        }
         if ($("phoneOtpField")) $("phoneOtpField").hidden = true;
         if ($("emailChangeOtp")) $("emailChangeOtp").value = "";
-        if ($("verifyEmailChangeCode")) $("verifyEmailChangeCode").hidden = true;
-        if ($("requestEmailChangeCode")) $("requestEmailChangeCode").hidden = false;
-        if ($("newEmail")) $("newEmail").disabled = false;
+        if ($("verifyEmailChangeCode")) {
+            $("verifyEmailChangeCode").hidden = true;
+            $("verifyEmailChangeCode").textContent = "تأكيد الهاتف وإرسال تأكيد البريد";
+        }
+        if ($("requestEmailChangeCode")) {
+            $("requestEmailChangeCode").hidden = false;
+            $("requestEmailChangeCode").textContent = "إرسال رمز التحقق";
+        }
+        if ($("newEmail")) {
+            $("newEmail").disabled = false;
+            $("newEmail").value = "";
+        }
         if ($("emailChangePhone")) $("emailChangePhone").disabled = false;
     }
 
@@ -325,8 +339,18 @@ const StudyHubProfile = (() => {
     }
 
     function setupEmailChange() {
+        $("startEmailChange")?.addEventListener("click", () => {
+            $("emailChangeFields").hidden = false;
+            $("startEmailChange").hidden = true;
+            $("startEmailChange").setAttribute("aria-expanded", "true");
+            $("newEmail").focus();
+        });
+        $("cancelEmailChange")?.addEventListener("click", () => {
+            resetEmailChangeForm();
+            showEmailChangeMessage("");
+        });
         $("requestEmailChangeCode")?.addEventListener("click", requestEmailChangeCode);
-        $("emailChangeForm")?.addEventListener("submit", verifyEmailChangeCode);
+        $("verifyEmailChangeCode")?.addEventListener("click", verifyEmailChangeCode);
     }
 
     // Upload and save the student's profile photo
