@@ -61,19 +61,23 @@ function mathNode(tex, display = false) {
   node.textContent = readableMath(tex);
   if (typeof window !== "undefined") {
     loadKatex().then(katex => {
-      if (node.isConnected) katex.render(tex, node, { displayMode: display, throwOnError: false, strict: "ignore" });
+      if (!node.isConnected) return;
+      try { katex.render(tex, node, { displayMode: display, throwOnError: true, strict: "ignore" }); }
+      catch { node.textContent = readableMath(tex); }
     }).catch(() => {});
   }
   return node;
 }
 
 function inline(parent, value) {
-  const pattern = /(\\\([^\n]*?\\\)|\$(?!\$)[^$\n]+\$|\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
+  const pattern = /(\$\$[^$\n]+?\$\$|\\\[[^\n]*?\\\]|\\\([^\n]*?\\\)|\$(?!\$)[^$\n]+\$|\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
   let last = 0;
   for (const match of value.matchAll(pattern)) {
     if (match.index > last) parent.append(document.createTextNode(value.slice(last, match.index)));
     const token = match[0];
-    if (token.startsWith("\\(")) {
+    if (token.startsWith("$") || token.startsWith("\\[")) {
+      parent.append(mathNode(token.slice(2, -2)));
+    } else if (token.startsWith("\\(")) {
       parent.append(mathNode(token.slice(2, -2)));
     } else if (token.startsWith("$")) {
       const tex = token.slice(1, -1);
@@ -154,17 +158,34 @@ export function renderStudyMarkdown(text, target) {
     if (!line.trim()) { i++; continue; }
     const math = displayMathMatch(line);
     if (math) {
-      const end = math[1] === "$" ? "$" : "\\]";
-      let rest = line.slice(math[0].length), tex = "";
-      while (true) {
-        const at = rest.indexOf(end);
-        if (at >= 0) { tex += rest.slice(0, at); i++; break; }
-        tex += rest + "\n";
-        i++;
-        if (i >= lines.length) break;
-        rest = lines[i];
+      const parts = [];
+      let j = i, closed = false;
+      let rest = line.slice(math[0].length);
+      while (j < lines.length && j - i < 24) {
+        const dollar = rest.indexOf("$$"), bracket = rest.indexOf("\\]");
+        const candidates = [
+          ...(dollar >= 0 ? [{ at: dollar, length: 2 }] : []),
+          ...(bracket >= 0 ? [{ at: bracket, length: 2 }] : [])
+        ].sort((a, b) => a.at - b.at);
+        if (candidates.length) {
+          const close = candidates[0];
+          parts.push(rest.slice(0, close.at));
+          const tail = rest.slice(close.at + close.length);
+          if (tail.trim()) { lines[j] = tail; i = j; }
+          else i = j + 1;
+          closed = true;
+          break;
+        }
+        parts.push(rest);
+        j++;
+        if (j >= lines.length) break;
+        rest = lines[j];
+        if (headingMatch(rest) || listMatch(rest) || quoteMatch(rest) ||
+            (!rest.trim() && parts.some(part => part.trim()))) break;
       }
-      if (tex.trim()) fragment.append(mathNode(tex.trim(), true));
+      if (!closed) i = Math.max(i + 1, j);
+      const tex = parts.join("\n").trim();
+      if (tex) fragment.append(mathNode(tex, true));
       continue;
     }
     const fence = fenceMatch(line);
