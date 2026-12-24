@@ -386,18 +386,9 @@
                                 >
                             </div>
 
-                            <div class="profile-email-row">
-                                <div class="profile-field">
-                                    <label for="accountEmail">البريد الإلكتروني</label>
-                                    <input type="email" id="accountEmail" readonly>
-                                </div>
-                                <button
-                                    type="button"
-                                    class="dashboard-button"
-                                    id="startEmailChange"
-                                    aria-expanded="false"
-                                    aria-controls="emailChangeFields"
-                                >تغيير البريد الإلكتروني</button>
+                            <div class="profile-field">
+                                <label for="accountEmail">البريد الإلكتروني</label>
+                                <input type="email" id="accountEmail" readonly>
                             </div>
 
                             <div class="profile-field">
@@ -405,27 +396,37 @@
                                 <input type="text" id="accountCreated" disabled>
                             </div>
 
-                            <div class="email-change-fields" id="emailChangeFields" hidden>
-                                <p class="admin-intro">أدخل البريد الجديد ورقم هاتفك. سنرسل رمز تحقق برسالة SMS قبل إرسال تأكيد البريد.</p>
+                            <div class="profile-email-row">
                                 <div class="profile-field">
-                                    <label for="newEmail">البريد الإلكتروني الجديد</label>
-                                    <input type="email" id="newEmail" autocomplete="email" maxlength="254">
+                                    <label for="accountPhone">رقم الهاتف</label>
+                                    <input type="tel" id="accountPhone" readonly placeholder="لم يُضف رقم هاتف بعد">
                                 </div>
+                                <button
+                                    type="button"
+                                    class="dashboard-button"
+                                    id="startPhoneChange"
+                                    aria-expanded="false"
+                                    aria-controls="phoneChangeFields"
+                                >إضافة رقم الهاتف</button>
+                            </div>
+
+                            <div class="email-change-fields" id="phoneChangeFields" hidden>
+                                <p class="admin-intro">أدخل رقم هاتفك بصيغة دولية تبدأ بعلامة + ورمز الدولة. سنرسل رمز تحقق برسالة SMS.</p>
                                 <div class="profile-field">
-                                    <label for="emailChangePhone">رقم الهاتف مع رمز الدولة</label>
-                                    <input type="tel" id="emailChangePhone" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
+                                    <label for="changePhone">رقم الهاتف مع رمز الدولة</label>
+                                    <input type="tel" id="changePhone" autocomplete="tel" inputmode="tel" placeholder="+20 10 1234 5678">
                                 </div>
                                 <div class="profile-field" id="phoneOtpField" hidden>
-                                    <label for="emailChangeOtp">رمز التحقق المرسل برسالة SMS</label>
-                                    <input type="text" id="emailChangeOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-describedby="emailChangeMessage">
+                                    <label for="phoneOtp">رمز التحقق المرسل برسالة SMS</label>
+                                    <input type="text" id="phoneOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-describedby="phoneChangeMessage">
                                 </div>
                                 <div class="profile-actions">
-                                    <button type="button" class="dashboard-button" id="requestEmailChangeCode">إرسال رمز SMS</button>
-                                    <button type="button" class="dashboard-button" id="verifyEmailChangeCode" hidden>تأكيد الهاتف وإرسال تأكيد البريد</button>
-                                    <button type="button" class="dashboard-button" id="cancelEmailChange">إلغاء</button>
+                                    <button type="button" class="dashboard-button" id="sendPhoneOtp">إرسال رمز التحقق</button>
+                                    <button type="button" class="dashboard-button" id="verifyPhoneOtp" hidden>تأكيد الرمز</button>
+                                    <button type="button" class="dashboard-button" id="cancelPhoneChange">إلغاء</button>
                                 </div>
                             </div>
-                            <p id="emailChangeMessage" class="auth-message" role="status" aria-live="polite"></p>
+                            <p id="phoneChangeMessage" class="auth-message" role="status" aria-live="polite"></p>
 
                             <div class="profile-actions">
 
@@ -468,11 +469,11 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="auth.js?v=email-phone-otp-20261224"></script>
+<script src="auth.js?v=phone-only-20261224"></script>
     <script src="database.js"></script>
     <script src="education.js"></script>
     <script src="theme.js?v=appearance-20261215"></script>
-    <script src="profile.js?v=email-phone-otp-20261224"></script>
+    <script src="profile.js?v=phone-only-20261224"></script>
 
 <script src="support.js?v=session-refresh-20261215"></script>
 </body>
