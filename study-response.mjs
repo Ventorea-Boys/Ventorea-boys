@@ -120,6 +120,42 @@ const cells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell =>
 const ordered = marker => /[.)]$/.test(marker);
 const numberValue = marker => Number(marker.slice(0, -1).replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))) || 1;
 
+function flowchartNode(source) {
+  const tracks = String(source || "").split("\n")
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => line.replaceAll("→", "->").split("->").map(part => part.trim()).filter(Boolean));
+  if (!tracks.length || tracks.length > 4 || tracks.some(track => track.length < 2 || track.length > 7)) return null;
+  const figure = element("figure", "study-response-flow-figure");
+  const caption = element("figcaption");
+  caption.textContent = "مخطط بصري للفكرة";
+  figure.append(caption);
+  for (const track of tracks) {
+    const flow = element("div", "study-response-flow");
+    flow.setAttribute("role", "list");
+    flow.setAttribute("aria-label", "مراحل مترابطة");
+    track.forEach((label, index) => {
+      const node = element("div", "study-response-flow-node");
+      node.setAttribute("role", "listitem");
+      const number = element("span", "study-response-flow-step");
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = String(index + 1);
+      const text = element("span");
+      text.textContent = label;
+      node.append(number, text);
+      flow.append(node);
+      if (index < track.length - 1) {
+        const arrow = element("span", "study-response-flow-arrow");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "←";
+        flow.append(arrow);
+      }
+    });
+    figure.append(flow);
+  }
+  return figure;
+}
+
 export function renderStudyMarkdown(text, target) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
   const fragment = document.createDocumentFragment();
@@ -190,15 +226,21 @@ export function renderStudyMarkdown(text, target) {
     }
     const fence = fenceMatch(line);
     if (fence) {
+      const language = fence[2].trim().split(" ")[0].toLowerCase();
       const content = [];
       i++;
       while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) content.push(lines[i++]);
       if (i < lines.length) i++;
-      const pre = element("pre"), code = element("code");
-      code.textContent = content.join("\n");
-      pre.dir = "ltr";
-      pre.append(code);
-      fragment.append(pre);
+      const source = content.join("\n");
+      const visual = language === "flowchart" ? flowchartNode(source) : null;
+      if (visual) fragment.append(visual);
+      else {
+        const pre = element("pre"), code = element("code");
+        code.textContent = source;
+        pre.dir = "ltr";
+        pre.append(code);
+        fragment.append(pre);
+      }
       continue;
     }
     const heading = headingMatch(line);
