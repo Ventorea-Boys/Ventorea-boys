@@ -284,39 +284,62 @@
 
     async function requestPhoneChangeVerification(phone) {
         try {
-            phone = String(phone || "").trim();
-            if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+            phone = String(phone || "").trim().replace(/[\\s()-]/g, "");
+            if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
                 throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
             }
             const { data: current, error: currentError } = await client.auth.getUser();
             if (currentError) throw currentError;
             if (!current.user) throw new Error("سجّل دخولك أولًا.");
+
+            if (current.user.phone === phone && current.user.phone_confirmed_at) {
+                const { error } = await client.auth.signInWithOtp({
+                    phone,
+                    options: { shouldCreateUser: false }
+                });
+                if (error) throw error;
+                return {
+                    success: true,
+                    verificationType: "sms",
+                    userId: current.user.id
+                };
+            }
+
             const { data, error } = await client.auth.updateUser({ phone });
             if (error) throw error;
             if (data?.user?.new_phone !== phone) {
-                throw new Error("لم يرسل النظام رمز SMS. فعّل تسجيل الدخول بالهاتف وتأكيده ومزوّد SMS في إعدادات Supabase Auth ثم حاول مرة أخرى.");
+                throw new Error("لم يبدأ Supabase طلب إرسال الرمز لهذا الرقم. تحقق من الرقم أو أعد المحاولة بعد قليل.");
             }
-            return { success: true };
+            return {
+                success: true,
+                verificationType: "phone_change",
+                userId: current.user.id
+            };
         } catch (error) {
             console.error("Phone verification request failed:", error);
             return { success: false, message: error.message || "تعذر إرسال رمز SMS." };
         }
     }
 
-    async function verifyPhoneChangeOtp({ phone, token }) {
+    async function verifyPhoneChangeOtp({ phone, token, verificationType = "phone_change", userId }) {
         try {
-            phone = String(phone || "").trim();
+            phone = String(phone || "").trim().replace(/[\\s()-]/g, "");
             token = String(token || "").trim();
-            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6,10}$/.test(token)) {
+            if (!/^\\+[1-9]\\d{7,14}$/.test(phone) || !/^\\d{6,10}$/.test(token)) {
                 throw new Error("رقم الهاتف أو رمز التحقق غير صالح.");
             }
+            const type = verificationType === "sms" ? "sms" : "phone_change";
             const { data, error } = await client.auth.verifyOtp({
                 phone,
                 token,
-                type: "phone_change"
+                type
             });
             if (error) throw error;
-            if (!data?.user || data.user.phone !== phone || !data.user.phone_confirmed_at) {
+            if (!data?.user || data.user.id !== userId || data.user.phone !== phone || !data.user.phone_confirmed_at) {
+                if (data?.user?.id && data.user.id !== userId) {
+                    await client.auth.signOut();
+                    throw new Error("لم يتم تأكيد الهاتف لهذا الحساب. سجّل الدخول مرة أخرى ثم حاول.");
+                }
                 throw new Error("لم يتم تأكيد رقم الهاتف.");
             }
             return { success: true, user: toPublicUser(data.user) };
