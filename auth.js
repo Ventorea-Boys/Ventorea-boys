@@ -71,12 +71,14 @@
     function addAdminNavigation(user) {
         if ((user?.email || "").trim().toLowerCase() !== ADMIN_EMAIL) return;
         document.querySelectorAll(".sidebar-nav").forEach(nav => {
-            if (nav.querySelector("[data-admin-nav]")) return;
+            const existing = nav.querySelector("[data-admin-nav]");
+            if (existing) { existing.hidden = false; return; }
             const link = document.createElement("a");
             link.href = "./admin";
             link.dataset.adminNav = "true";
             link.textContent = "الإدارة";
-            if (/\\/admin(?:\\.html)?\\/?$/i.test(location.pathname)) link.classList.add("active");
+            const path = location.pathname.replace(/\/+$/, "").toLowerCase();
+            if (path.endsWith("/admin") || path.endsWith("/admin.html")) link.classList.add("active");
             nav.append(link);
         });
     }
