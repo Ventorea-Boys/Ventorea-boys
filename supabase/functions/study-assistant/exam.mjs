@@ -56,3 +56,21 @@ export function parseExamBatch(raw, count, previous = []) {
 export function publicQuestions(questions) {
   return questions.map(({ question, options }) => ({ question, options }));
 }
+
+export function collectExamBatch(raw, count, previous = []) {
+  const text = String(raw || "").trim();
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return [];
+  let data;
+  try { data = JSON.parse(text.slice(start, end + 1)); } catch { return []; }
+  if (!Array.isArray(data?.questions)) return [];
+  const accepted = [];
+  for (const candidate of data.questions) {
+    try {
+      const [question] = parseExamBatch(JSON.stringify({ questions: [candidate] }), 1, [...previous, ...accepted]);
+      accepted.push(question);
+      if (accepted.length === count) break;
+    } catch { /* Keep the valid questions and request only the missing ones. */ }
+  }
+  return accepted;
+}

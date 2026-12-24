@@ -1,5 +1,5 @@
 const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
-const { BATCH_SIZE, EXCERPT_SIZE, parseExamBatch, previousForPrompt } = require("../lib/exam.cjs");
+const { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, previousForPrompt } = require("../lib/exam.cjs");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -16,23 +16,35 @@ module.exports = async function handler(req, res) {
   if (!text || text.length > EXCERPT_SIZE || !Number.isInteger(count) || count < 1 || count > BATCH_SIZE)
     return res.status(400).json({ error: "بيانات دفعة الأسئلة غير صالحة." });
   const system = "أنت مُعدّ اختبارات تعليمية بالعربية. التزم بمادة المحاضرة فقط. أعد JSON صالحًا فقط بلا Markdown أو نص إضافي.";
-  const prompt = "أنشئ " + count + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز يستند إلى المحاضرة. " +
-    "نوّع الموضوعات والصياغة وتجنب الأسئلة السابقة. استخدم هذا الشكل بالضبط " +
-    '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"..."}]}. ' +
-    "correct_index رقم من 0 إلى 3.\n\nأسئلة سابقة لتجنب تكرارها:\n" +
-    previousForPrompt(previous.map(question => ({ question }))).join("\n") + "\n\nنص المحاضرة:\n" + text;
+  const accepted = [], deadline = Date.now() + 95000;
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const result = await completeNvidia([
-        { role: "system", content: system },
-        { role: "user", content: prompt + (attempt ? "\nأعد JSON كاملًا بعدد الأسئلة المطلوب، دون تكرار." : "") }
-      ], { maxTokens: 4096, temperature: 0.45, timeout: 45000 });
-      try { return res.status(200).json({ questions: parseExamBatch(result, count, previous) }); }
-      catch { /* Retry an incomplete or repeated batch once. */ }
+    for (let attempt = 0; attempt < 4 && accepted.length < count; attempt++) {
+      const remainingTime = deadline - Date.now();
+      if (remainingTime < 5000) break;
+      const missing = count - accepted.length;
+      const used = [...previous, ...accepted.map(q => q.question)];
+      const prompt = "أنشئ " + missing + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز يستند إلى المحاضرة. " +
+        "نوّع بين الفهم والتطبيق والمقارنة والأسباب والنتائج، ولا تكرر سؤالًا أو حقيقة اختُبرت سابقًا. " +
+        "استخدم هذا الشكل بالضبط " +
+        '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"..."}]}. ' +
+        "correct_index رقم من 0 إلى 3.\n\nأسئلة سابقة لتجنب تكرارها:\n" +
+        previousForPrompt(used.map(question => ({ question }))).join("\n") + "\n\nنص المحاضرة:\n" + text;
+      let result;
+      try {
+        result = await completeNvidia([
+          { role: "system", content: system }, { role: "user", content: prompt }
+        ], { maxTokens: 4096, temperature: 0.5 + attempt * 0.08, timeout: Math.min(40000, remainingTime) });
+      } catch (error) {
+        if (error instanceof NvidiaError && (error.status === 429 || error.status === 503)) throw error;
+        if (attempt === 3) throw error;
+        continue;
+      }
+      accepted.push(...collectExamBatch(result, missing, used));
     }
+    if (accepted.length === count) return res.status(200).json({ questions: accepted });
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
     return res.status(error instanceof NvidiaError ? error.status : 502)
       .json({ error: error instanceof NvidiaError ? error.message : "تعذر إنشاء الأسئلة الآن." });
   }
-}
+};
