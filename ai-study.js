@@ -15,7 +15,7 @@ el("pdf").addEventListener("change", async () => {
   clearSummaryDownload();
   const file = el("pdf").files[0];
   if (!file || busy) return;
-  if (file.size > 50 * 1024 * 1024) { formStatus("الحد الأقصى للملف 50 ميجابايت."); return; }
+  if (file.size > 500000000) { formStatus("الحد الأقصى للملف 500 ميجابايت."); return; }
   formStatus("");
   setBusy(true);
   view.start("جارٍ قراءة ملف PDF...");

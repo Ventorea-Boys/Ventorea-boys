@@ -22,7 +22,7 @@ button:disabled{opacity:.55;cursor:wait}.result-card h2{margin:0 0 12px;line-hei
 <section class="card">
 <h1>المساعد الدراسي</h1>
 <p>ارفع ملف PDF أو الصق نص المحاضرة للحصول على ملخص أو إجابة عن سؤال.</p>
-<label for="pdf">ملف PDF اختياري</label><input id="pdf" type="file" accept=".pdf,application/pdf">
+<label for="pdf">ملف PDF اختياري (حتى 500 ميجابايت)</label><input id="pdf" type="file" accept=".pdf,application/pdf">
 <label for="text">نص المحاضرة</label><textarea id="text" rows="8" maxlength="300000" placeholder="يمكنك لصق النص هنا"></textarea>
 <label for="question">سؤالك عن المحاضرة</label><textarea id="question" rows="3" maxlength="4000" placeholder="اكتب سؤالك هنا"></textarea>
 <div class="actions"><button id="summary" type="button">إنشاء ملخص</button><button id="ask" type="button">اسأل المساعد</button></div>
@@ -32,5 +32,5 @@ button:disabled{opacity:.55;cursor:wait}.result-card h2{margin:0 0 12px;line-hei
 <section class="card result-card" style="margin-top:16px"><h2>إجابة المساعد</h2><div id="result">ستظهر الإجابة هنا.</div><div id="summaryDownloads" class="actions" hidden><button id="downloadSummary" type="button">تنزيل الملخص</button><button id="printSummary" type="button">حفظ كـ PDF</button></div></section>
 <p><a href="./privacy" style="color:#a9c3ff">سياسة الخصوصية</a></p>
 </main>
-<script type="module" src="./ai-study.js?v=visual-study-aids-20261224"></script>
+<script type="module" src="./ai-study.js?v=500mb-upload-20261224"></script>
 </body></html>
