@@ -59,3 +59,11 @@ test("response moves from loading to streaming and completion", () => {
   view.reset();
   assert.equal(root.dataset.state, "empty");
 });
+
+test("formats inline and displayed equations with readable fallbacks", () => {
+  const root = new Node("div");
+  renderStudyMarkdown("الماء $H_2O$.\n\n$$6CO_2 + 6H_2O$$", root);
+  assert.match(root.textContent, /H₂O/);
+  assert.match(root.textContent, /CO₂/);
+  assert.ok(tags(root).includes("span"));
+});

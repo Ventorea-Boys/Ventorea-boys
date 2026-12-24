@@ -1,5 +1,5 @@
 import { extractPdfText, summarizeText, askAboutText } from "./study-nvidia.mjs";
-import { createStudyResponse } from "./study-response.mjs";
+import { createStudyResponse } from "./study-response.mjs?v=20261224-math";
 const el = id => document.getElementById(id);
 const view = createStudyResponse(el("result"));
 let busy = false;

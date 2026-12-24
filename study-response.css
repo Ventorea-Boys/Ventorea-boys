@@ -112,3 +112,10 @@ html[data-theme="light"] .study-response {
   .study-response-meta { padding: 9px 10px; }
   .study-response-body { font-size: .96rem; }
 }
+
+.study-response-math { direction: ltr; unicode-bidi: isolate; }
+.study-response-math-block {
+  display: block; overflow-x: auto; text-align: center; margin: 16px 0; padding: 9px 4px;
+}
+.study-response-math .katex { font-size: 1.08em; }
+.study-response-math .katex-display { margin: .45em 0; }
