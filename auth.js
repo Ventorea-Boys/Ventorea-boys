@@ -284,15 +284,15 @@
 
     async function requestPhoneChangeVerification(phone) {
         try {
-            phone = String(phone || "").trim().replace(/[\\s()-]/g, "");
-            if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+            phone = String(phone || "").trim().replace(/[\s()-]/g, "");
+            if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
                 throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
             }
             const { data: current, error: currentError } = await client.auth.getUser();
             if (currentError) throw currentError;
             if (!current.user) throw new Error("سجّل دخولك أولًا.");
 
-            if (current.user.phone === phone && current.user.phone_confirmed_at) {
+            if (current.user.phone === phone) {
                 const { error } = await client.auth.signInWithOtp({
                     phone,
                     options: { shouldCreateUser: false }
@@ -323,9 +323,9 @@
 
     async function verifyPhoneChangeOtp({ phone, token, verificationType = "phone_change", userId }) {
         try {
-            phone = String(phone || "").trim().replace(/[\\s()-]/g, "");
+            phone = String(phone || "").trim().replace(/[\s()-]/g, "");
             token = String(token || "").trim();
-            if (!/^\\+[1-9]\\d{7,14}$/.test(phone) || !/^\\d{6,10}$/.test(token)) {
+            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6,10}$/.test(token)) {
                 throw new Error("رقم الهاتف أو رمز التحقق غير صالح.");
             }
             const type = verificationType === "sms" ? "sms" : "phone_change";
