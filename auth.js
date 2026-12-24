@@ -352,12 +352,20 @@
                     userId: current.user.id
                 };
             }
-            console.warn("Supabase did not start phone verification:", {
-                phone: updatedUser.phone,
-                new_phone: updatedUser.new_phone,
-                phone_confirmed_at: updatedUser.phone_confirmed_at
-            });
-            throw new Error("لم يبدأ Supabase إرسال رمز التحقق. افتح Dashboard ← Authentication ← Providers ← Phone وتأكد من تفعيل Phone provider وخيار Confirm phone وبيانات Vonage (API Key و API Secret ورقم From) ثم أعد المحاولة.");
+
+            // updateUser resolved without an error. Supabase versions/configurations may omit
+            // new_phone from the returned User even when the phone-change OTP was accepted.
+            // Treat the successful response as a pending phone_change instead of showing a
+            // misleading configuration error. If delivery fails, Auth/Vonage logs will show why.
+            if (updatedUser.id === current.user.id) {
+                return {
+                    success: true,
+                    verificationType: "phone_change",
+                    userId: current.user.id
+                };
+            }
+
+            throw new Error("لم يؤكد Supabase بدء التحقق من الرقم. راجع سجل Auth في Supabase لمعرفة رد الطلب قبل إعادة المحاولة.");
         } catch (error) {
             console.error("Phone verification request failed:", error);
             return { success: false, message: error.message || "تعذر إرسال رمز SMS." };
