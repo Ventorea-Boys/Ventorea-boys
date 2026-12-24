@@ -67,3 +67,12 @@ test("formats inline and displayed equations with readable fallbacks", () => {
   assert.match(root.textContent, /CO₂/);
   assert.ok(tags(root).includes("span"));
 });
+
+test("mixed or missing math delimiters preserve following sections", () => {
+  const root = new Node("div");
+  renderStudyMarkdown("\\[\nCO_2 + H_2O$$\n\n## الشرح\n- **$CO_2$**", root);
+  assert.ok(tags(root).includes("h3"));
+  assert.ok(tags(root).includes("li"));
+  assert.match(root.textContent, /الشرح/);
+  assert.match(root.textContent, /CO₂/);
+});

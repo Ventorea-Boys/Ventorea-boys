@@ -99,7 +99,7 @@
     document.body.classList.add("testing-authorized");
     document.getElementById("testingGate").remove();
     const app = document.createElement("script");
-    app.src = new URL("./subjects.js?v=study-response-math-20261224", window.location.href).href;
+    app.src = new URL("./subjects.js?v=study-response-mathfix-20261224", window.location.href).href;
     app.onerror = () => {
       message.textContent = "تعذر تحميل أدوات المحاضرات. حدّث الصفحة أو تحقق من اتصال الإنترنت.";
       message.classList.add("testing-denied");
