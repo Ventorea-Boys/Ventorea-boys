@@ -42,7 +42,7 @@ async function run(mode) {
       ? await summarizeText(text, view.progress, view.update)
       : await askAboutText(text, question, view.update);
     view.finish(answer);
-    void window.AdminActivity?.record(mode === "summary" ? "summary_completed" : "summary_requested");
+    if (mode === "summary") void window.AdminActivity?.record("summary_completed");
     if (mode === "summary") {
       latestSummary = answer;
       el("summaryDownloads").hidden = false;
