@@ -7,7 +7,7 @@
 const StudyHubProfile = (() => {
 
     let currentUser = null;
-    let pendingEmailChange = null;
+    let pendingPhoneChange = null;
 
     const $ = id => document.getElementById(id);
 
@@ -55,8 +55,12 @@ const StudyHubProfile = (() => {
         if ($("accountEmail")) {
             $("accountEmail").value = email;
         }
-        if ($("emailChangePhone")) {
-            $("emailChangePhone").value = user.phone || "";
+        if ($("accountPhone")) {
+            $("accountPhone").value = user.phone || "";
+            $("accountPhone").placeholder = user.phone ? "" : "لم يُضف رقم هاتف بعد";
+        }
+        if ($("startPhoneChange")) {
+            $("startPhoneChange").textContent = user.phone ? "تغيير رقم الهاتف" : "إضافة رقم الهاتف";
         }
 
         const avatarUrl = user.avatarUrl || "";
@@ -206,8 +210,8 @@ const StudyHubProfile = (() => {
     }
 
 
-    function showEmailChangeMessage(text, type = "info") {
-        const message = $("emailChangeMessage");
+    function showPhoneChangeMessage(text, type = "info") {
+        const message = $("phoneChangeMessage");
         if (!message) return;
         message.textContent = text;
         message.classList.remove("success", "error");
@@ -215,159 +219,117 @@ const StudyHubProfile = (() => {
         if (type === "error") message.classList.add("error");
     }
 
-    function resetEmailChangeForm() {
-        pendingEmailChange = null;
-        if ($("emailChangeFields")) $("emailChangeFields").hidden = true;
-        if ($("startEmailChange")) {
-            $("startEmailChange").hidden = false;
-            $("startEmailChange").setAttribute("aria-expanded", "false");
+    function normalizePhone(value) {
+        return String(value || "").trim().replace(/[\s()-]/g, "");
+    }
+
+    function resetPhoneChangeForm() {
+        pendingPhoneChange = null;
+        if ($("phoneChangeFields")) $("phoneChangeFields").hidden = true;
+        if ($("startPhoneChange")) {
+            $("startPhoneChange").hidden = false;
+            $("startPhoneChange").setAttribute("aria-expanded", "false");
         }
         if ($("phoneOtpField")) $("phoneOtpField").hidden = true;
-        if ($("emailChangeOtp")) $("emailChangeOtp").value = "";
-        if ($("newEmail")) {
-            $("newEmail").disabled = false;
-            $("newEmail").value = "";
+        if ($("phoneOtp")) $("phoneOtp").value = "";
+        if ($("sendPhoneOtp")) {
+            $("sendPhoneOtp").hidden = false;
+            $("sendPhoneOtp").disabled = false;
         }
-        if ($("emailChangePhone")) {
-            $("emailChangePhone").disabled = false;
-            $("emailChangePhone").value = currentUser?.phone || "";
+        if ($("verifyPhoneOtp")) {
+            $("verifyPhoneOtp").hidden = true;
+            $("verifyPhoneOtp").disabled = false;
         }
-        if ($("requestEmailChangeCode")) {
-            $("requestEmailChangeCode").hidden = false;
-            $("requestEmailChangeCode").disabled = false;
-            $("requestEmailChangeCode").textContent = "إرسال رمز SMS";
-        }
-        if ($("verifyEmailChangeCode")) {
-            $("verifyEmailChangeCode").hidden = true;
-            $("verifyEmailChangeCode").disabled = false;
-            $("verifyEmailChangeCode").textContent = "تأكيد الهاتف وإرسال تأكيد البريد";
+        if ($("changePhone")) {
+            $("changePhone").disabled = false;
+            $("changePhone").value = currentUser?.phone || "";
         }
     }
 
-    function getEmailChangeInput() {
-        const email = $("newEmail")?.value.trim().toLowerCase() || "";
-        const phone = ($("emailChangePhone")?.value || "").trim().replace(/[\s()-]/g, "");
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            throw new Error("اكتب بريدًا إلكترونيًا صحيحًا.");
-        }
-        if (email === (currentUser?.email || "").toLowerCase()) {
-            throw new Error("هذا هو بريد حسابك الحالي.");
-        }
+    async function sendPhoneOtp() {
+        const phone = normalizePhone($("changePhone")?.value);
         if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-            throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
+            showPhoneChangeMessage("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.", "error");
+            return;
         }
-        return { email, phone };
-    }
-
-    async function sendEmailChangeOtp() {
+        if (phone === normalizePhone(currentUser?.phone)) {
+            showPhoneChangeMessage("هذا الرقم محفوظ ومؤكد بالفعل. اكتب رقمًا مختلفًا إذا كنت تريد تغييره.", "error");
+            return;
+        }
         if (!window.Auth?.requestPhoneChangeVerification) {
-            showEmailChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
+            showPhoneChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
             return;
         }
 
-        const button = $("requestEmailChangeCode");
+        const button = $("sendPhoneOtp");
         button.disabled = true;
         try {
-            const { email, phone } = getEmailChangeInput();
             const result = await Auth.requestPhoneChangeVerification(phone);
             if (!result?.success) throw new Error(result?.message || "تعذر إرسال رمز SMS.");
-            pendingEmailChange = {
-                email,
+            pendingPhoneChange = {
                 phone,
                 verificationType: result.verificationType || "phone_change",
-                userId: result.userId || currentUser?.id,
-                phoneVerified: false
+                userId: result.userId || currentUser?.id
             };
-            $("newEmail").disabled = true;
-            $("emailChangePhone").disabled = true;
+            $("changePhone").disabled = true;
             $("phoneOtpField").hidden = false;
-            button.hidden = true;
-            $("verifyEmailChangeCode").hidden = false;
-            $("emailChangeOtp").focus();
-            showEmailChangeMessage("أرسلنا رمز التحقق إلى هاتفك. أدخله لتأكيد الهاتف ثم متابعة تغيير البريد.", "success");
+            $("sendPhoneOtp").hidden = true;
+            $("verifyPhoneOtp").hidden = false;
+            $("phoneOtp").focus();
+            showPhoneChangeMessage("أرسلنا رمز التحقق برسالة SMS. أدخل الرمز لحفظ رقم الهاتف.", "success");
         } catch (error) {
-            showEmailChangeMessage(error.message || "تعذر إرسال رمز SMS.", "error");
+            showPhoneChangeMessage(error.message || "تعذر إرسال رمز SMS.", "error");
         } finally {
             button.disabled = false;
         }
     }
 
-    async function verifyEmailChangeCode() {
-        if (!pendingEmailChange) return;
-        try {
-            const { email } = getEmailChangeInput();
-            pendingEmailChange.email = email;
-        } catch (error) {
-            showEmailChangeMessage(error.message || "راجع بيانات البريد والهاتف.", "error");
+    async function verifyPhoneOtp() {
+        if (!pendingPhoneChange) return;
+        const token = $("phoneOtp")?.value.trim() || "";
+        if (!/^\d{6,10}$/.test(token)) {
+            showPhoneChangeMessage("اكتب رمز التحقق المكوّن من 6 إلى 10 أرقام.", "error");
+            return;
+        }
+        if (!window.Auth?.verifyPhoneChangeOtp) {
+            showPhoneChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
             return;
         }
 
-        const token = $("emailChangeOtp")?.value.trim() || "";
-        if (!pendingEmailChange.phoneVerified && !/^\d{6,10}$/.test(token)) {
-            showEmailChangeMessage("اكتب رمز التحقق المكوّن من 6 إلى 10 أرقام.", "error");
-            return;
-        }
-        if (!window.Auth?.verifyPhoneChangeOtp || !window.Auth?.requestEmailChange) {
-            showEmailChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
-            return;
-        }
-
-        const button = $("verifyEmailChangeCode");
+        const button = $("verifyPhoneOtp");
         button.disabled = true;
         try {
-            if (!pendingEmailChange.phoneVerified) {
-                const phoneResult = await Auth.verifyPhoneChangeOtp({
-                    phone: pendingEmailChange.phone,
-                    token,
-                    verificationType: pendingEmailChange.verificationType,
-                    userId: pendingEmailChange.userId
-                });
-                if (!phoneResult?.success) throw new Error(phoneResult?.message || "تعذر تأكيد الهاتف.");
-                pendingEmailChange.phoneVerified = true;
-                currentUser = await Auth.getCurrentUser();
-            }
-
-            const emailResult = await Auth.requestEmailChange(pendingEmailChange.email);
-            if (!emailResult?.success) {
-                $("newEmail").disabled = false;
-                $("emailChangePhone").disabled = true;
-                $("phoneOtpField").hidden = true;
-                $("emailChangeOtp").value = "";
-                button.textContent = "إرسال تأكيد البريد";
-                showEmailChangeMessage(emailResult.message || "تم تأكيد الهاتف. عدّل البريد ثم أعد المحاولة.", "error");
-                return;
-            }
-
-            resetEmailChangeForm();
+            const result = await Auth.verifyPhoneChangeOtp({
+                phone: pendingPhoneChange.phone,
+                token,
+                verificationType: pendingPhoneChange.verificationType,
+                userId: pendingPhoneChange.userId
+            });
+            if (!result?.success) throw new Error(result?.message || "تعذر تأكيد الهاتف.");
             currentUser = await Auth.getCurrentUser();
             renderProfile(currentUser);
-            showEmailChangeMessage(
-                emailResult.emailChangedImmediately
-                    ? "تم تأكيد الهاتف وتغيير البريد الإلكتروني."
-                    : "تم تأكيد الهاتف. أرسلنا رسالة تأكيد إلى بريدك الجديد؛ افتحها لإكمال التغيير.",
-                "success"
-            );
+            resetPhoneChangeForm();
+            showPhoneChangeMessage("تم حفظ رقم هاتفك وتأكيده بنجاح.", "success");
         } catch (error) {
-            showEmailChangeMessage(error.message || "تعذر تأكيد الهاتف.", "error");
+            showPhoneChangeMessage(error.message || "تعذر تأكيد الهاتف.", "error");
         } finally {
             button.disabled = false;
         }
     }
 
-    function setupEmailChange() {
-        $("startEmailChange")?.addEventListener("click", () => {
-            $("emailChangeFields").hidden = false;
-            $("startEmailChange").hidden = true;
-            $("startEmailChange").setAttribute("aria-expanded", "true");
-            if ($("emailChangePhone")) $("emailChangePhone").value = currentUser?.phone || "";
-            $("newEmail").focus();
+    function setupPhoneChange() {
+        $("startPhoneChange")?.addEventListener("click", () => {
+            $("phoneChangeFields").hidden = false;
+            $("startPhoneChange").hidden = true;
+            $("startPhoneChange").setAttribute("aria-expanded", "true");
+            $("changePhone").focus();
         });
-        $("cancelEmailChange")?.addEventListener("click", () => {
-            resetEmailChangeForm();
-            showEmailChangeMessage("");
+        $("cancelPhoneChange")?.addEventListener("click", () => {
+            resetPhoneChangeForm();
+            showPhoneChangeMessage("");
         });
-        $("requestEmailChangeCode")?.addEventListener("click", sendEmailChangeOtp);
-        $("verifyEmailChangeCode")?.addEventListener("click", verifyEmailChangeCode);
+        $("sendPhoneOtp")?.addEventListener("click", sendPhoneOtp);
+        $("verifyPhoneOtp")?.addEventListener("click", verifyPhoneOtp);
     }
 
     // Upload and save the student's profile photo
@@ -525,7 +487,7 @@ const StudyHubProfile = (() => {
         if (profileForm) {
             profileForm.addEventListener("submit", saveProfile);
         }
-        setupEmailChange();
+        setupPhoneChange();
 
         setupMobileNavigation();
         setupLogout();
