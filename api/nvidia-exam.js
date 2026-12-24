@@ -16,14 +16,15 @@ module.exports = async function handler(req, res) {
   if (!text || text.length > EXCERPT_SIZE || !Number.isInteger(count) || count < 1 || count > BATCH_SIZE)
     return res.status(400).json({ error: "بيانات دفعة الأسئلة غير صالحة." });
   const system = "أنت مُعدّ اختبارات تعليمية بالعربية. التزم بمادة المحاضرة فقط. أعد JSON صالحًا فقط بلا Markdown أو نص إضافي.";
-  const accepted = [], deadline = Date.now() + 95000;
+  const accepted = [], diagnostics = [], deadline = Date.now() + 115000;
   try {
     for (let attempt = 0; attempt < 4 && accepted.length < count; attempt++) {
       const remainingTime = deadline - Date.now();
       if (remainingTime < 5000) break;
       const missing = count - accepted.length;
+      const requested = attempt ? Math.min(missing, 3) : missing;
       const used = [...previous, ...accepted.map(q => q.question)];
-      const prompt = "أنشئ " + missing + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز يستند إلى المحاضرة. " +
+      const prompt = "أنشئ " + requested + " أسئلة اختيار من متعدد مختلفة. لكل سؤال أربعة اختيارات مختلفة وإجابة صحيحة واحدة وشرح موجز يستند إلى المحاضرة. " +
         "نوّع بين الفهم والتطبيق والمقارنة والأسباب والنتائج، ولا تكرر سؤالًا أو حقيقة اختُبرت سابقًا. " +
         "استخدم هذا الشكل بالضبط " +
         '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"..."}]}. ' +
@@ -39,9 +40,12 @@ module.exports = async function handler(req, res) {
         if (attempt === 3) throw error;
         continue;
       }
-      accepted.push(...collectExamBatch(result, missing, used));
+      const recovered = collectExamBatch(result, requested, used);
+      accepted.push(...recovered);
+      diagnostics.push({ attempt: attempt + 1, requested, recovered: recovered.length, length: result.length });
     }
     if (accepted.length === count) return res.status(200).json({ questions: accepted });
+    console.warn("NVIDIA exam batch incomplete", { count, accepted: accepted.length, diagnostics });
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
     return res.status(error instanceof NvidiaError ? error.status : 502)

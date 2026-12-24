@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BATCH_SIZE, EXCERPT_SIZE, normalized, parseExamBatch, previousForPrompt, publicQuestions, selectExamExcerpt } from "../supabase/functions/study-assistant/exam.mjs";
+import { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, normalized, parseExamBatch, previousForPrompt, publicQuestions, selectExamExcerpt } from "../supabase/functions/study-assistant/exam.mjs";
 import examHandler from "../api/nvidia-exam.js";
 
 const question = n => ({
@@ -37,6 +37,13 @@ test("avoids an unbounded list of prior questions in prompts", () => {
   assert.equal(selected.length, 48);
   assert.equal(selected[0], previous[0].question);
   assert.equal(selected.at(-1), previous.at(-1).question);
+});
+
+test("recovers complete questions from partially malformed JSON", () => {
+  const raw = '{"questions":[{"question":"broken","options":[invalid]},' + JSON.stringify(question(2)) + ']}';
+  const recovered = collectExamBatch(raw, 2);
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].question, question(2).question);
 });
 
 test("exam endpoint retries malformed output and returns a validated batch", async () => {
