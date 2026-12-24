@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
 
     const profiles = new Map<string, any>();
     for (let start = 0; ; start += PAGE_SIZE) {
-      const { data, error } = await db.from("profiles").select("id,full_name,created_at")
+      const { data, error } = await db.from("profiles").select("id,full_name,contact_phone,created_at")
         .range(start, start + PAGE_SIZE - 1);
       if (error) throw error;
       for (const row of data || []) profiles.set(row.id, row);
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
         id: user.id,
         full_name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
         email: user.email || "",
-        phone: user.phone || "",
+        phone: profile?.contact_phone || user.phone || "",
         created_at: user.created_at || profile?.created_at || null,
         storage_used_bytes: storageByUser.get(user.id) || 0
       };
