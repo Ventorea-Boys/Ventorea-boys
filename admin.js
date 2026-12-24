@@ -4,15 +4,15 @@ const ADMIN_EMAIL="yoyo.mohammed.zakarea@gmail.com";
 const $=id=>document.getElementById(id);
 const client=window.SupabaseClient;
 const labels={
- session_started:"بدأ جلسة",
+ session_started:"تسجيل دخول", session_ended:"تسجيل خروج", auth_failed:"محاولة دخول فاشلة",
  account_created:"أنشأ حسابًا",
  profile_updated:"عدّل الملف الشخصي",
- document_uploaded:"رفع ملف PDF",
+ document_uploaded:"رفع ملف PDF", document_upload_failed:"فشل رفع PDF",
  document_renamed:"غيّر اسم ملف PDF",
- document_replaced:"استبدل ملف PDF",
- document_deleted:"حذف ملف PDF",
- summary_requested:"طلب ملخصًا",
- question_asked:"سأل الذكاء الاصطناعي",
+ document_replaced:"استبدل ملف PDF", document_replace_failed:"فشل استبدال PDF",
+ document_deleted:"حذف ملف PDF", document_delete_failed:"فشل حذف PDF",
+ summary_requested:"طلب ملخصًا", summary_started:"بدأ إنشاء ملخص", summary_completed:"اكتمل الملخص", summary_failed:"فشل الملخص",
+ question_asked:"سأل الذكاء الاصطناعي", pdf_extraction_started:"بدأ استخراج PDF", pdf_extraction_completed:"اكتمل استخراج PDF", pdf_extraction_failed:"فشل استخراج PDF", system_error:"خطأ في النظام",
  summary_saved:"حفظ ملخصًا",
  summary_deleted:"حذف ملخصًا",
  folder_created:"أنشأ مجلد ملخصات",
@@ -26,6 +26,7 @@ function setStatus(message,error=false){$("adminStatus").textContent=message;$("
 function userMap(){return new Map(profiles.map(profile=>[profile.id,profile]));}
 function describe(log){
  const parts=[];
+ if(log.attempted_email)parts.push("البريد: "+log.attempted_email);
  if(Number.isFinite(log.file_size_bytes))parts.push("الحجم "+(log.file_size_bytes/1048576).toFixed(1)+" ميجابايت");
  if(Number.isFinite(log.question_count))parts.push(log.question_count+" سؤال");
  if(Number.isFinite(log.score_percentage))parts.push("النتيجة "+log.score_percentage+"٪");
@@ -43,7 +44,7 @@ function render(){
  rows.forEach(log=>{
   const tr=document.createElement("tr");
   const action=document.createElement("td"),badge=document.createElement("span");badge.className="admin-event";badge.textContent=labels[log.event_type]||"إجراء";action.append(badge);
-  const userCell=document.createElement("td"),name=document.createElement("span"),id=document.createElement("small");name.className="admin-user-name";name.textContent=byId.get(log.user_id)?.full_name||"طالب";id.className="admin-user-id";id.textContent=log.user_id.slice(0,8);userCell.append(name,id);
+  const userCell=document.createElement("td"),name=document.createElement("span"),id=document.createElement("small");name.className="admin-user-name";name.textContent=byId.get(log.user_id)?.full_name||(log.event_type==="auth_failed"?"محاولة دخول غير مسجلة":"طالب");id.className="admin-user-id";id.textContent=log.user_id?log.user_id.slice(0,8):"—";userCell.append(name,id);
   const detail=document.createElement("td");detail.textContent=describe(log);
   const dateCell=document.createElement("td"),date=document.createElement("span");date.className="admin-time";date.textContent=new Date(log.created_at).toLocaleString("ar-EG");dateCell.append(date);
   tr.append(action,userCell,detail,dateCell);root.append(tr);
@@ -59,7 +60,7 @@ async function loadData(){
  setStatus("جارٍ تحميل السجلات...");
  const [profileResult,logResult]=await Promise.all([
   client.from("profiles").select("id,full_name,created_at").order("created_at",{ascending:false}).limit(500),
-  client.from("admin_activity_logs").select("id,user_id,event_type,file_size_bytes,question_count,score_percentage,created_at").order("created_at",{ascending:false}).limit(500)
+  client.from("admin_activity_logs").select("id,user_id,event_type,file_size_bytes,question_count,score_percentage,attempted_email,created_at").order("created_at",{ascending:false}).limit(500)
  ]);
  if(profileResult.error)throw profileResult.error;
  if(logResult.error)throw logResult.error;

@@ -19,10 +19,12 @@ el("pdf").addEventListener("change", async () => {
   formStatus("");
   setBusy(true);
   view.start("جارٍ قراءة ملف PDF...");
+  void window.AdminActivity?.record("pdf_extraction_started");
   try {
     el("text").value = await extractPdfText(file, view.progress);
+    void window.AdminActivity?.record("pdf_extraction_completed");
     view.reset("تم استخراج النص. يمكنك الآن طلب ملخص أو طرح سؤال.");
-  } catch (error) { view.fail(error.message); }
+  } catch (error) { void window.AdminActivity?.record("pdf_extraction_failed"); void window.AdminActivity?.record("system_error"); view.fail(error.message); }
   finally { setBusy(false); }
 });
 async function run(mode) {
@@ -34,16 +36,18 @@ async function run(mode) {
   clearSummaryDownload();
   setBusy(true);
   view.start("جارٍ الاتصال بالمساعد...");
+  void window.AdminActivity?.record(mode === "summary" ? "summary_started" : "question_asked");
   try {
     const answer = mode === "summary"
       ? await summarizeText(text, view.progress, view.update)
       : await askAboutText(text, question, view.update);
     view.finish(answer);
+    if (mode === "summary") void window.AdminActivity?.record("summary_completed");
     if (mode === "summary") {
       latestSummary = answer;
       el("summaryDownloads").hidden = false;
     }
-  } catch (error) { view.fail(error.message); }
+  } catch (error) { void window.AdminActivity?.record(mode === "summary" ? "summary_failed" : "system_error"); void window.AdminActivity?.record("system_error"); view.fail(error.message); }
   finally { setBusy(false); }
 }
 el("summary").addEventListener("click", () => run("summary"));
