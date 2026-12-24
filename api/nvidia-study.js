@@ -27,14 +27,15 @@ export default async function handler(req, res) {
     ? "لخّص المادة بالعربية بعناوين ونقاط واضحة، مع الحفاظ على التعريفات والقوانين والأمثلة المهمة."
     : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 120000);
+  let stage = "connect";
+  let timer = setTimeout(() => controller.abort(), 45000);
   res.on("close", () => controller.abort());
   try {
     const upstream = await fetch(ENDPOINT, {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
-        model: MODEL, stream: true, max_tokens: 4096, temperature: 0.5,
+        model: MODEL, stream: true, max_tokens: 2048, temperature: 0.5,
         reasoning_effort: "low",
         messages: [
           { role: "system", content: INSTRUCTIONS },
@@ -43,9 +44,15 @@ export default async function handler(req, res) {
       }),
       signal: controller.signal
     });
+    clearTimeout(timer);
+    stage = "stream";
+    timer = setTimeout(() => controller.abort(), 90000);
     if (!upstream.ok || !upstream.body) {
+      console.error("NVIDIA response failed", { status: upstream.status });
       return send(res, upstream.status === 429 ? 429 : 502,
-        upstream.status === 429 ? "الخدمة مشغولة الآن. حاول بعد قليل." : "تعذر الحصول على رد من NVIDIA.");
+        upstream.status === 429 ? "الخدمة مشغولة الآن. حاول بعد قليل."
+          : upstream.status === 401 || upstream.status === 403 ? "رفضت NVIDIA إعدادات الاشتراك أو المفتاح."
+          : "تعذر الحصول على رد من NVIDIA (HTTP " + upstream.status + ").");
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -55,8 +62,11 @@ export default async function handler(req, res) {
     }
     res.end();
   } catch (error) {
+    console.error("NVIDIA request failed", { stage, error: error?.name || "Error", code: error?.cause?.code || null });
     if (res.headersSent) res.end();
-    else if (!res.destroyed) send(res, 502, "تعذر الاتصال بالمساعد الآن.");
+    else if (!res.destroyed) send(res, 502, controller.signal.aborted
+      ? "انتهت مهلة الاتصال بـ NVIDIA. حاول مرة أخرى."
+      : "تعذر الوصول إلى NVIDIA الآن. حاول مرة أخرى.");
   } finally {
     clearTimeout(timer);
   }

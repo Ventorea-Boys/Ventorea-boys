@@ -27,3 +27,15 @@ test("incomplete streams and server errors are reported", async () => {
   await assert.rejects(readCompletion(new Response('data: {"choices":[{"delta":{"content":"partial"}}]}\n\n')));
   await assert.rejects(readCompletion(Response.json({error:"unavailable"},{status:503})), /unavailable/);
 });
+
+test("completion returns at the end marker even when the connection stays open", async () => {
+  let canceled = false;
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'));
+    },
+    cancel() { canceled = true; }
+  }));
+  assert.equal(await readCompletion(response), "ok");
+  assert.equal(canceled, true);
+});
