@@ -284,7 +284,7 @@ const StudyHubProfile = (() => {
             $("sendPhoneOtp").hidden = true;
             $("verifyPhoneOtp").hidden = false;
             $("phoneOtp").focus();
-            showPhoneChangeMessage("أرسلنا رمز التحقق برسالة SMS. أدخل الرمز لحفظ رقم الهاتف.", "success");
+            showPhoneChangeMessage("قبل Supabase طلب التحقق. افحص رسائل SMS وأدخل الرمز لحفظ رقم الهاتف. إذا لم يصل الرمز، راجع سجلات Auth وVonage قبل إعادة المحاولة.", "success");
         } catch (error) {
             showPhoneChangeMessage(error.message || "تعذر إرسال رمز SMS.", "error");
         } finally {
