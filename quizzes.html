@@ -543,6 +543,10 @@
                         "quiz",
                         currentUser.id
                     );
+                    void window.AdminActivity?.record("quiz_submitted",{
+                        question_count:questions.length,
+                        score_percentage:Math.round(correct/Math.max(1,questions.length)*100)
+                    });
 
                 } catch (error) {
 
