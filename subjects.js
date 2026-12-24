@@ -57,6 +57,7 @@ async function uploadPdf(file){
   const {data,error}=await client.from("study_documents").insert({user_id:user.id,title:file.name,storage_path:path,mime_type:"application/pdf",file_size:file.size,status:"uploaded"}).select("id,title,file_size,status,created_at,storage_path").single();
   if(error)throw error;
   createdDocument=data;
+  void window.AdminActivity?.record("document_uploaded",{file_size_bytes:file.size});
  }catch(error){await client.storage.from(BUCKET).remove([path]).catch(()=>{});throw error;}
  selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
  $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
@@ -74,6 +75,7 @@ async function renameDocument(doc){
   const {data,error}=await client.from("study_documents").update({title}).eq("id",doc.id).eq("user_id",user.id).select("id,title,file_size,status,created_at,storage_path").single();
   if(error)throw error;
   if(selectedDocument?.id===doc.id)selectedDocument=data;
+  void window.AdminActivity?.record("document_renamed");
   await loadDocuments();say("تم تعديل اسم المحاضرة.");
  }finally{setBusy(false);}
 }
@@ -95,6 +97,7 @@ async function replaceDocumentPdf(doc,file){
   const {data:updated,error}=await client.from("study_documents").update({storage_path:newPath,file_size:file.size,mime_type:"application/pdf",status:"uploaded",extracted_text:null,summary:null,updated_at:new Date().toISOString()}).eq("id",doc.id).eq("user_id",user.id).select("id,title,file_size,status,created_at,storage_path").single();
   if(error)throw error;
   saved=true;
+  void window.AdminActivity?.record("document_replaced",{file_size_bytes:file.size});
   let oldFileError=null;
   if(doc.storage_path){const removed=await client.storage.from(BUCKET).remove([doc.storage_path]);oldFileError=removed.error||null;}
   if(selectedDocument?.id===doc.id){selectedDocument=updated;selectedLocalFile=file;cachedPdfText=null;latestSummary="";$("summarySavePanel").hidden=true;}
@@ -116,6 +119,7 @@ async function deleteDocument(doc){
   if(doc.storage_path){const removed=await client.storage.from(BUCKET).remove([doc.storage_path]);if(removed.error)throw removed.error;}
   const {error}=await client.from("study_documents").delete().eq("id",doc.id).eq("user_id",user.id);
   if(error)throw error;
+  void window.AdminActivity?.record("document_deleted");
   if(selectedDocument?.id===doc.id){selectedDocument=null;selectedLocalFile=null;cachedPdfText=null;latestSummary="";$("summarySavePanel").hidden=true;}
   await loadDocuments();say("تم حذف المحاضرة. الملخصات المحفوظة ونتائج الاختبارات باقية.");
  }finally{setBusy(false);}
@@ -143,12 +147,12 @@ function renderSavedSummaries(){
   const content=document.createElement("div");content.className="saved-summary-text";content.textContent=item.summary_text;renderSummaryMarkup(content,item.summary_text);const actions=document.createElement("div");actions.className="saved-summary-actions";
   const download=document.createElement("button");download.type="button";download.textContent="تنزيل الملخص";download.addEventListener("click",()=>downloadSummaryDocument(item.title,item.summary_text));
   const pdf=document.createElement("button");pdf.type="button";pdf.textContent="حفظ كـ PDF";pdf.addEventListener("click",()=>printSummaryDocument(item.title,item.summary_text));
-  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا الملخص؟"))return;const {error}=await client.from("study_summaries").delete().eq("id",item.id).eq("user_id",user.id);if(error){say(error.message,true);return;}savedSummaries=savedSummaries.filter(x=>x.id!==item.id);renderSavedSummaries();say("تم حذف الملخص.");});
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا الملخص؟"))return;const {error}=await client.from("study_summaries").delete().eq("id",item.id).eq("user_id",user.id);if(error){say(error.message,true);return;}savedSummaries=savedSummaries.filter(x=>x.id!==item.id);void window.AdminActivity?.record("summary_deleted");renderSavedSummaries();say("تم حذف الملخص.");});
   actions.append(download,pdf,remove);card.append(meta,folder,content,actions);root.append(card);
  });
 }
-async function createSummaryFolder(){const name=prompt("اكتب اسم المجلد الجديد");if(!name?.trim())return;const {data,error}=await client.from("study_summary_folders").insert({user_id:user.id,name:name.trim()}).select("id,name").single();if(error)throw error;summaryFolders.push(data);await loadSummaryFolders();$("summaryFolderSelect").value=data.id;$("savedSummaryFolderFilter").value=activeSavedFolder;say("تم إنشاء المجلد.");}
-async function saveCurrentSummary(){if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");const folderId=$("summaryFolderSelect").value||null;const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");const {error}=await client.from("study_summaries").insert({user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,title,summary_text:latestSummary,language:"ar"});if(error)throw error;await loadSavedSummaries();say("تم حفظ الملخص في ملخصاتي المحفوظة أسفل الصفحة.");}
+async function createSummaryFolder(){const name=prompt("اكتب اسم المجلد الجديد");if(!name?.trim())return;const {data,error}=await client.from("study_summary_folders").insert({user_id:user.id,name:name.trim()}).select("id,name").single();if(error)throw error;void window.AdminActivity?.record("folder_created");summaryFolders.push(data);await loadSummaryFolders();$("summaryFolderSelect").value=data.id;$("savedSummaryFolderFilter").value=activeSavedFolder;say("تم إنشاء المجلد.");}
+async function saveCurrentSummary(){if(!latestSummary||!selectedDocument)throw new Error("أنشئ ملخصًا أولًا.");const folderId=$("summaryFolderSelect").value||null;const title="ملخص: "+(selectedDocument.title||"المحاضرة").replace(/\.pdf$/i,"");const {error}=await client.from("study_summaries").insert({user_id:user.id,document_id:selectedDocument.id,folder_id:folderId,title,summary_text:latestSummary,language:"ar"});if(error)throw error;void window.AdminActivity?.record("summary_saved");await loadSavedSummaries();say("تم حفظ الملخص في ملخصاتي المحفوظة أسفل الصفحة.");}
 let summaryMarkdownPromise=null;
 function getSummaryMarkdown(){if(!summaryMarkdownPromise)summaryMarkdownPromise=import("./study-response.mjs?v=quiz-aids-details-20261224").catch(()=>null);return summaryMarkdownPromise;}
 function renderSummaryMarkup(target,body){getSummaryMarkdown().then(module=>{if(!target.isConnected)return;if(module?.renderStudyMarkdown)module.renderStudyMarkdown(body,target);else target.textContent=body;});}
@@ -294,9 +298,11 @@ async function requestAI(mode){
     ?await summarizeText(text,view.progress,view.update)
     :await askAboutText(text,question,view.update);
    view.finish(answer);
-   if(mode==="summary"){latestSummary=answer;$("summarySavePanel").hidden=false;}
+   if(mode==="summary"){void window.AdminActivity?.record("summary_requested");latestSummary=answer;$("summarySavePanel").hidden=false;}
+   else void window.AdminActivity?.record("question_asked");
   }else if(mode==="exam"){
    const data=await generateLectureExam(count,view);
+   void window.AdminActivity?.record("quiz_generated",{question_count:count});
    view.custom(output=>renderExam(data,output));
   }
  }catch(error){

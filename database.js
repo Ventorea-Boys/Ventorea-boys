@@ -343,6 +343,7 @@ const StudyHubDB = (() => {
             .insert({ user_id: userId, title: title.trim(), type })
             .select("*").single();
         if (error) throw error;
+        if (type === "lesson") void window.AdminActivity?.record("lesson_completed");
         return { id: data.id, userId: data.user_id, title: data.title, type: data.type, date: data.occurred_at };
     }
 

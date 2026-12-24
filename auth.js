@@ -26,6 +26,63 @@
         }
     );
 
+    const ADMIN_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
+    const AUDIT_EVENT_FIELDS = Object.freeze({
+        document_uploaded: ["file_size_bytes"], document_replaced: ["file_size_bytes"],
+        quiz_generated: ["question_count"], quiz_submitted: ["question_count", "score_percentage"],
+        quiz_abandoned: ["question_count"]
+    });
+    const AUDIT_EVENT_TYPES = new Set([
+        "session_started", "account_created", "profile_updated",
+        "document_uploaded", "document_renamed", "document_replaced", "document_deleted",
+        "summary_requested", "question_asked", "summary_saved", "summary_deleted", "folder_created",
+        "quiz_generated", "quiz_submitted", "quiz_abandoned", "lesson_completed"
+    ]);
+
+    async function recordActivity(eventType, details = {}) {
+        try {
+            if (!AUDIT_EVENT_TYPES.has(eventType)) return false;
+            const { data, error } = await client.auth.getUser();
+            if (error || !data.user) return false;
+            const row = { user_id: data.user.id, event_type: eventType };
+            for (const field of AUDIT_EVENT_FIELDS[eventType] || []) {
+                const value = Number(details[field]);
+                if (!Number.isSafeInteger(value)) continue;
+                if (field === "file_size_bytes" && value >= 0) row[field] = value;
+                if (field === "question_count" && value >= 1 && value <= 200) row[field] = value;
+                if (field === "score_percentage" && value >= 0 && value <= 100) row[field] = value;
+            }
+            const { error: insertError } = await client.from("admin_activity_logs").insert(row);
+            return !insertError;
+        } catch {
+            return false;
+        }
+    }
+
+    function recordSessionStarted(userId) {
+        try {
+            const marker = "efham-activity-session:" + userId;
+            if (sessionStorage.getItem(marker) === "1") return;
+            sessionStorage.setItem(marker, "1");
+        } catch { /* Continue if session storage is unavailable. */ }
+        void recordActivity("session_started");
+    }
+
+    function addAdminNavigation(user) {
+        if ((user?.email || "").trim().toLowerCase() !== ADMIN_EMAIL) return;
+        document.querySelectorAll(".sidebar-nav").forEach(nav => {
+            const existing = nav.querySelector("[data-admin-nav]");
+            if (existing) { existing.hidden = false; return; }
+            const link = document.createElement("a");
+            link.href = "./admin";
+            link.dataset.adminNav = "true";
+            link.textContent = "الإدارة";
+            const path = location.pathname.replace(/\/+$/, "").toLowerCase();
+            if (path.endsWith("/admin") || path.endsWith("/admin.html")) link.classList.add("active");
+            nav.append(link);
+        });
+    }
+
     function toPublicUser(user, profile = null) {
         if (!user) return null;
         const metadata = user.user_metadata || {};
@@ -110,6 +167,8 @@
                 };
             }
 
+            void recordActivity("account_created");
+            recordSessionStarted(data.user.id);
             return { success: true, user: toPublicUser(data.user, { full_name: name }) };
         } catch (error) {
             console.error("StudyHub registration failed:", error);
@@ -129,6 +188,7 @@
             try { profile = await getProfile(data.user.id); }
             catch (profileError) { console.warn("Could not load profile:", profileError.message); }
 
+            recordSessionStarted(data.user.id);
             return { success: true, user: toPublicUser(data.user, profile) };
         } catch (error) {
             console.error("StudyHub login failed:", error);
@@ -185,6 +245,7 @@
             }).eq("id", userData.user.id);
             if (profileError) throw profileError;
 
+            void recordActivity("profile_updated");
             return { success: true, message: "اتحدّث الاسم بنجاح.", user: toPublicUser({ ...userData.user, user_metadata: { ...userData.user.user_metadata, full_name: name } }, { full_name: name }) };
         } catch (error) {
             console.error("StudyHub profile update failed:", error);
@@ -208,6 +269,7 @@
             }).eq("id", data.user.id);
             if (profileError) throw profileError;
 
+            void recordActivity("profile_updated");
             return { success: true, user: toPublicUser(data.user) };
         } catch (error) {
             console.error("Avatar update failed:", error);
@@ -258,6 +320,7 @@
     }
 
     window.SupabaseClient = client;
+    window.AdminActivity = { record: recordActivity };
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
         updateProfile, updateAvatar, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
@@ -277,7 +340,10 @@
         let profile = null;
         try { profile = await getProfile(data.user.id); }
         catch (profileError) { console.warn("Could not load profile:", profileError.message); }
-        return toPublicUser(data.user, profile);
+        const publicUser = toPublicUser(data.user, profile);
+        recordSessionStarted(data.user.id);
+        addAdminNavigation(publicUser);
+        return publicUser;
     }
 
     window.Auth.ready = ready;
