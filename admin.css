@@ -17,3 +17,6 @@
 .admin-status{min-height:24px;margin:12px 0;color:var(--dash-muted)}.admin-status.error{color:#ff9a9a}
 .admin-footer{margin-top:15px;color:var(--dash-muted);font-size:13px}
 @media(max-width:760px){.admin-toolbar{grid-template-columns:1fr 1fr}.admin-toolbar input{grid-column:1/-1}.admin-toolbar button{grid-column:1/-1}.admin-stats{grid-template-columns:1fr}}
+
+.admin-directory-section{margin:22px 0 28px}.admin-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.admin-directory-heading h3{margin:0;font-size:19px}.admin-directory-table{min-width:1080px}.admin-directory-table td{line-height:1.6}.admin-contact{display:block;direction:ltr;text-align:right;overflow-wrap:anywhere}.admin-secondary{display:block;margin-top:3px;color:var(--dash-muted);font-size:12px}.admin-activity-summary{min-width:180px}
+@media(max-width:760px){.admin-directory-heading{align-items:flex-start;flex-direction:column}.admin-directory-table{min-width:980px}}
