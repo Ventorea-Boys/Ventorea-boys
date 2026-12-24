@@ -292,7 +292,7 @@
             if (currentError) throw currentError;
             if (!current.user) throw new Error("سجّل دخولك أولًا.");
 
-            const currentPhone = String(current.user.phone || "").trim().replace(/[\\s()-]/g, "");
+            const currentPhone = String(current.user.phone || "").trim().replace(/[\s()-]/g, "");
             if (currentPhone === phone) {
                 const { error } = await client.auth.signInWithOtp({
                     phone,
@@ -308,7 +308,7 @@
 
             const { data, error } = await client.auth.updateUser({ phone });
             if (error) throw error;
-            const pendingPhone = String(data?.user?.new_phone || "").trim().replace(/[\\s()-]/g, "");
+            const pendingPhone = String(data?.user?.new_phone || "").trim().replace(/[\s()-]/g, "");
             if (pendingPhone !== phone) {
                 throw new Error("لم يبدأ Supabase تحقق رقم الهاتف. تأكد من صيغة الرقم وتفعيل تأكيد الهاتف ومزوّد SMS.");
             }
