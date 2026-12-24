@@ -1,11 +1,10 @@
-
 /* ========================================
    STUDYHUB EGYPT
    SERVICE WORKER
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v49";
+const CACHE_VERSION = "studyhub-v50";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -230,5 +229,3 @@ self.addEventListener("message", event => {
     }
 
 });
-
-
