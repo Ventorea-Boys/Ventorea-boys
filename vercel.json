@@ -1,3 +1,15 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/environment-testing",
+      "destination": "/subjects",
+      "permanent": true
+    },
+    {
+      "source": "/environment-testing.html",
+      "destination": "/subjects",
+      "permanent": true
+    }
+  ]
 }
