@@ -33,9 +33,9 @@
         quiz_abandoned: ["question_count"]
     });
     const AUDIT_EVENT_TYPES = new Set([
-        "session_started", "account_created", "profile_updated",
-        "document_uploaded", "document_renamed", "document_replaced", "document_deleted",
-        "summary_requested", "question_asked", "summary_saved", "summary_deleted", "folder_created",
+        "session_started", "session_ended", "account_created", "profile_updated", "auth_failed",
+        "document_uploaded", "document_upload_failed", "document_renamed", "document_replaced", "document_replace_failed", "document_deleted", "document_delete_failed",
+        "summary_requested", "summary_started", "summary_completed", "summary_failed", "question_asked", "pdf_extraction_started", "pdf_extraction_completed", "pdf_extraction_failed", "summary_saved", "summary_deleted", "folder_created", "system_error",
         "quiz_generated", "quiz_submitted", "quiz_abandoned", "lesson_completed"
     ]);
 
@@ -192,6 +192,9 @@
             return { success: true, user: toPublicUser(data.user, profile) };
         } catch (error) {
             console.error("StudyHub login failed:", error);
+            if (email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+                try { await client.functions.invoke("audit-login-failure", { body: { email } }); } catch { /* Login remains available if audit logging fails. */ }
+            }
             return { success: false, message: error.message || "تعذر تسجيل الدخول." };
         }
     }
@@ -305,6 +308,7 @@
     }
 
     async function logout() {
+        try { await recordActivity("session_ended"); } catch { /* Keep logout available if logging fails. */ }
         const { error } = await client.auth.signOut();
         if (error) console.error("Supabase sign out failed:", error);
         window.location.href = "./";
