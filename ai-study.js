@@ -1,6 +1,6 @@
 import { extractPdfText, summarizeText, askAboutText } from "./study-nvidia.mjs";
-import { createStudyResponse } from "./study-response.mjs?v=20261224-mathfix";
-import { downloadSummaryReport, printSummaryReport } from "./summary-report.mjs?v=professional-summary-20261224";
+import { createStudyResponse } from "./study-response.mjs?v=visual-study-aids-20261224";
+import { downloadSummaryReport, printSummaryReport } from "./summary-report.mjs?v=visual-study-aids-20261224";
 const el = id => document.getElementById(id);
 const view = createStudyResponse(el("result"));
 let busy = false, latestSummary = "";
