@@ -192,7 +192,7 @@
             return { success: true, user: toPublicUser(data.user, profile) };
         } catch (error) {
             console.error("StudyHub login failed:", error);
-            if (email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 try { await client.functions.invoke("audit-login-failure", { body: { email } }); } catch { /* Login remains available if audit logging fails. */ }
             }
             return { success: false, message: error.message || "تعذر تسجيل الدخول." };
