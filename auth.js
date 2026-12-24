@@ -292,7 +292,8 @@
             if (currentError) throw currentError;
             if (!current.user) throw new Error("سجّل دخولك أولًا.");
 
-            if (current.user.phone === phone) {
+            const currentPhone = String(current.user.phone || "").trim().replace(/[\\s()-]/g, "");
+            if (currentPhone === phone) {
                 const { error } = await client.auth.signInWithOtp({
                     phone,
                     options: { shouldCreateUser: false }
@@ -307,8 +308,9 @@
 
             const { data, error } = await client.auth.updateUser({ phone });
             if (error) throw error;
-            if (data?.user?.new_phone !== phone) {
-                throw new Error("لم يبدأ Supabase طلب إرسال الرمز لهذا الرقم. تحقق من الرقم أو أعد المحاولة بعد قليل.");
+            const pendingPhone = String(data?.user?.new_phone || "").trim().replace(/[\\s()-]/g, "");
+            if (pendingPhone !== phone) {
+                throw new Error("لم يبدأ Supabase تحقق رقم الهاتف. تأكد من صيغة الرقم وتفعيل تأكيد الهاتف ومزوّد SMS.");
             }
             return {
                 success: true,
