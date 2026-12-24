@@ -50,6 +50,7 @@ async function uploadStoragePdf(file,statusLabel){
 }
 async function uploadPdf(file){
  if(!file)return;
+ try {
  validatePdf(file);
  const path=await uploadStoragePdf(file,"جارٍ رفع الملف...");
  let createdDocument;
@@ -62,6 +63,7 @@ async function uploadPdf(file){
  selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
  $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
  try{await loadDocuments();}catch{say("تم رفع المحاضرة، لكن تعذر تحديث قائمة الملفات. حدّث الصفحة.",true);}
+ } catch(error) { void window.AdminActivity?.record("document_upload_failed"); void window.AdminActivity?.record("system_error"); throw error; }
 }
 async function renameDocument(doc){
  if(busy)throw new Error("انتظر انتهاء العملية الحالية.");
@@ -108,6 +110,7 @@ async function replaceDocumentPdf(doc,file){
   else say("تم استبدال ملف المحاضرة.");
  }catch(error){
   if(newPath&&!saved)await client.storage.from(BUCKET).remove([newPath]).catch(()=>{});
+  void window.AdminActivity?.record("document_replace_failed"); void window.AdminActivity?.record("system_error");
   throw error;
  }finally{setBusy(false);}
 }
@@ -122,7 +125,7 @@ async function deleteDocument(doc){
   void window.AdminActivity?.record("document_deleted");
   if(selectedDocument?.id===doc.id){selectedDocument=null;selectedLocalFile=null;cachedPdfText=null;latestSummary="";$("summarySavePanel").hidden=true;}
   await loadDocuments();say("تم حذف المحاضرة. الملخصات المحفوظة ونتائج الاختبارات باقية.");
- }finally{setBusy(false);}
+ }catch(error){void window.AdminActivity?.record("document_delete_failed");void window.AdminActivity?.record("system_error");throw error;}finally{setBusy(false);}
 }
 
 async function loadSummaryFolders(){
