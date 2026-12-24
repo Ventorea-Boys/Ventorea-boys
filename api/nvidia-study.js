@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   const key = process.env.NVIDIA_API_KEY;
   if (!key) return send(res, 503, "المساعد غير مفعّل حاليًا.");
   const task = mode === "summary"
-    ? "لخّص المادة بالعربية بعناوين ونقاط واضحة، مع الحفاظ على التعريفات والقوانين والأمثلة المهمة."
+    ? "أنشئ ملخصًا دراسيًا احترافيًا بالعربية بصيغة Markdown. ابدأ بعنوان واضح وفقرة موجزة تلخص الفكرة، ثم رتّب الموضوع بعناوين فرعية ونقاط مركزة. أبرز المفاهيم والتعريفات والقوانين والأمثلة المهمة، واختم بخلاصة قصيرة للمراجعة. استخدم جدولًا بسيطًا عند وجود مقارنة مفيدة. تجنب التكرار والزخرفة اللفظية، ولا تضف معلومات غير موجودة في المادة."
     : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
   const controller = new AbortController();
   let stage = "connect";
@@ -71,3 +71,4 @@ export default async function handler(req, res) {
     clearTimeout(timer);
   }
 }
+

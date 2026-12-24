@@ -5,7 +5,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v39";
+const CACHE_VERSION = "studyhub-v40";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -220,4 +220,5 @@ self.addEventListener("message", event => {
     }
 
 });
+
 
