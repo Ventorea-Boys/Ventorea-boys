@@ -27,13 +27,59 @@ function element(tag, className) {
   return node;
 }
 
+let katexPromise;
+function loadKatex() {
+  if (!katexPromise) {
+    const css = new Promise((resolve, reject) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css";
+      link.onload = resolve;
+      link.onerror = reject;
+      document.head.append(link);
+    });
+    katexPromise = Promise.all([import("https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.mjs"), css])
+      .then(([module]) => module.default || module);
+  }
+  return katexPromise;
+}
+
+function readableMath(tex) {
+  const subs = "₀₁₂₃₄₅₆₇₈₉", sups = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  return tex.replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, "$1")
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2")
+    .replace(/\\(rightarrow|to|times|cdot|pm|leq|geq|neq|alpha|beta|gamma|pi|theta)\b/g, (_, name) =>
+      ({rightarrow:"→",to:"→",times:"×",cdot:"·",pm:"±",leq:"≤",geq:"≥",neq:"≠",alpha:"α",beta:"β",gamma:"γ",pi:"π",theta:"θ"})[name])
+    .replace(/_\{(\d+)\}|_(\d)/g, (_, a, b) => (a || b).replace(/\d/g, d => subs[Number(d)]))
+    .replace(/\^\{(\d+)\}|\^(\d)/g, (_, a, b) => (a || b).replace(/\d/g, d => sups[Number(d)]))
+    .replace(/\\(?:left|right)\b/g, "");
+}
+
+function mathNode(tex, display = false) {
+  const node = element(display ? "div" : "span", "study-response-math" + (display ? " study-response-math-block" : ""));
+  node.dir = "ltr";
+  node.textContent = readableMath(tex);
+  if (typeof window !== "undefined") {
+    loadKatex().then(katex => {
+      if (node.isConnected) katex.render(tex, node, { displayMode: display, throwOnError: false, strict: "ignore" });
+    }).catch(() => {});
+  }
+  return node;
+}
+
 function inline(parent, value) {
-  const pattern = /(\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
+  const pattern = /(\\\([^\n]*?\\\)|\$(?!\$)[^$\n]+\$|\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
   let last = 0;
   for (const match of value.matchAll(pattern)) {
     if (match.index > last) parent.append(document.createTextNode(value.slice(last, match.index)));
     const token = match[0];
-    if (token.startsWith("**") || token.startsWith("__")) {
+    if (token.startsWith("\\(")) {
+      parent.append(mathNode(token.slice(2, -2)));
+    } else if (token.startsWith("$")) {
+      const tex = token.slice(1, -1);
+      if (/\\|[_^=+{}<>]|^[A-Za-z]$/.test(tex)) parent.append(mathNode(tex));
+      else parent.append(document.createTextNode(token));
+    } else if (token.startsWith("**") || token.startsWith("__")) {
       const strong = element("strong");
       inline(strong, token.slice(2, -2));
       parent.append(strong);
@@ -64,6 +110,7 @@ const fenceMatch = line => line.match(/^ {0,3}(\x60{3,}|~{3,})(.*)$/);
 const headingMatch = line => line.match(/^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
 const ruleMatch = line => /^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line);
 const quoteMatch = line => /^\s*>\s?/.test(line);
+const displayMathMatch = line => line.match(/^\s*(\$\$|\\\[)/);
 const tableRule = line => /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
 const cells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim());
 const ordered = marker => /[.)]$/.test(marker);
@@ -75,7 +122,7 @@ export function renderStudyMarkdown(text, target) {
   const beginsBlock = index => {
     const line = lines[index] || "";
     return !line.trim() || fenceMatch(line) || headingMatch(line) || listMatch(line) ||
-      ruleMatch(line) || quoteMatch(line) || (line.includes("|") && tableRule(lines[index + 1] || ""));
+      ruleMatch(line) || quoteMatch(line) || displayMathMatch(line) || (line.includes("|") && tableRule(lines[index + 1] || ""));
   };
 
   function renderList(index, indent) {
@@ -105,6 +152,21 @@ export function renderStudyMarkdown(text, target) {
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
+    const math = displayMathMatch(line);
+    if (math) {
+      const end = math[1] === "$" ? "$" : "\\]";
+      let rest = line.slice(math[0].length), tex = "";
+      while (true) {
+        const at = rest.indexOf(end);
+        if (at >= 0) { tex += rest.slice(0, at); i++; break; }
+        tex += rest + "\n";
+        i++;
+        if (i >= lines.length) break;
+        rest = lines[i];
+      }
+      if (tex.trim()) fragment.append(mathNode(tex.trim(), true));
+      continue;
+    }
     const fence = fenceMatch(line);
     if (fence) {
       const content = [];

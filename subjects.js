@@ -107,7 +107,7 @@ async function getStudyText(onProgress) {
 
 let responseViewPromise=null;
 function getResponseView(){
- if(!responseViewPromise) responseViewPromise=import("./study-response.mjs")
+ if(!responseViewPromise) responseViewPromise=import("./study-response.mjs?v=20261224-math")
   .then(({createStudyResponse})=>createStudyResponse($("aiOutput")))
   .catch(error=>{responseViewPromise=null;throw error;});
  return responseViewPromise;
