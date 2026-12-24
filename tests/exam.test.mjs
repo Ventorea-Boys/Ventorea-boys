@@ -61,3 +61,26 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
     else process.env.NVIDIA_API_KEY = originalKey;
   }
 });
+
+test("exam endpoint keeps valid questions and retries only missing ones", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalKey = process.env.NVIDIA_API_KEY;
+  process.env.NVIDIA_API_KEY = "test-only";
+  let calls = 0;
+  globalThis.fetch = async () => {
+    const questions = ++calls === 1 ? [question(1), question(2)] : [question(3)];
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) }, finish_reason: "stop" }] });
+  };
+  let status, payload;
+  const response = { setHeader() {}, status(n) { status = n; return this; }, json(value) { payload = value; return this; } };
+  try {
+    await examHandler({ method: "POST", body: { text: "Lesson", count: 2, previousQuestions: [question(1).question] } }, response);
+    assert.equal(status, 200);
+    assert.equal(calls, 2);
+    assert.deepEqual(payload.questions.map(q => q.question), [question(2).question, question(3).question]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
+    else process.env.NVIDIA_API_KEY = originalKey;
+  }
+});
