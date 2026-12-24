@@ -282,9 +282,32 @@
     }
 
 
+    function normalizePhoneValue(value) {
+        return String(value || "").trim().replace(/[\s()-]/g, "");
+    }
+
+    // Translate Supabase / Vonage phone errors into clear Arabic guidance.
+    function describePhoneError(error) {
+        const code = String(error?.code || "");
+        const message = String(error?.message || "").toLowerCase();
+        if (code === "over_sms_send_rate_limit" || message.includes("rate limit")) {
+            return "أُرسلت رموز كثيرة في وقت قصير. انتظر دقيقة واحدة ثم أعد الإرسال.";
+        }
+        if (message.includes("provider") && (message.includes("not enabled") || message.includes("not configured") || message.includes("disabled"))) {
+            return "مزوّد الهاتف غير مفعّل في Supabase. افتح Dashboard ← Authentication ← Providers ← Phone وفعّل Phone provider مع بيانات Vonage.";
+        }
+        if (message.includes("sms")) {
+            return "فشل إرسال الرسالة عبر Vonage. راجع API Key و API Secret ورقم From في إعدادات Phone، وسجل Vonage (Logs ← SMS) لمعرفة السبب.";
+        }
+        if (code === "phone_exists" || message.includes("already been registered") || message.includes("already exists")) {
+            return "هذا الرقم مسجّل بالفعل في حساب آخر.";
+        }
+        return error?.message || "تعذر إرسال رمز SMS.";
+    }
+
     async function requestPhoneChangeVerification(phone) {
         try {
-            phone = String(phone || "").trim().replace(/[\s()-]/g, "");
+            phone = normalizePhoneValue(phone);
             if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
                 throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
             }
@@ -292,13 +315,13 @@
             if (currentError) throw currentError;
             if (!current.user) throw new Error("سجّل دخولك أولًا.");
 
-            const currentPhone = String(current.user.phone || "").trim().replace(/[\s()-]/g, "");
+            const currentPhone = normalizePhoneValue(current.user.phone);
             if (currentPhone === phone) {
                 const { error } = await client.auth.signInWithOtp({
                     phone,
                     options: { shouldCreateUser: false }
                 });
-                if (error) throw error;
+                if (error) throw new Error(describePhoneError(error));
                 return {
                     success: true,
                     verificationType: "sms",
@@ -307,16 +330,34 @@
             }
 
             const { data, error } = await client.auth.updateUser({ phone });
-            if (error) throw error;
-            const pendingPhone = String(data?.user?.new_phone || "").trim().replace(/[\s()-]/g, "");
-            if (pendingPhone !== phone) {
-                throw new Error("لم يبدأ Supabase تحقق رقم الهاتف. تأكد من صيغة الرقم وتفعيل تأكيد الهاتف ومزوّد SMS.");
+            if (error) {
+                console.warn("Supabase rejected the phone change:", error.status, error.code, error.message);
+                throw new Error(describePhoneError(error));
             }
-            return {
-                success: true,
-                verificationType: "phone_change",
-                userId: current.user.id
-            };
+
+            const updatedUser = data?.user || {};
+            if (normalizePhoneValue(updatedUser.new_phone) === phone) {
+                // Supabase accepted the change and is waiting for the phone_change OTP on the new number.
+                return {
+                    success: true,
+                    verificationType: "phone_change",
+                    userId: current.user.id
+                };
+            }
+            if (normalizePhoneValue(updatedUser.phone) === phone && updatedUser.phone_confirmed_at) {
+                // "Confirm phone" is disabled in Supabase, so the number was saved and confirmed directly without any SMS.
+                return {
+                    success: true,
+                    verificationType: "immediate",
+                    userId: current.user.id
+                };
+            }
+            console.warn("Supabase did not start phone verification:", {
+                phone: updatedUser.phone,
+                new_phone: updatedUser.new_phone,
+                phone_confirmed_at: updatedUser.phone_confirmed_at
+            });
+            throw new Error("لم يبدأ Supabase إرسال رمز التحقق. افتح Dashboard ← Authentication ← Providers ← Phone وتأكد من تفعيل Phone provider وخيار Confirm phone وبيانات Vonage (API Key و API Secret ورقم From) ثم أعد المحاولة.");
         } catch (error) {
             console.error("Phone verification request failed:", error);
             return { success: false, message: error.message || "تعذر إرسال رمز SMS." };

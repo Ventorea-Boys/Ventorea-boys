@@ -266,6 +266,14 @@ const StudyHubProfile = (() => {
         try {
             const result = await Auth.requestPhoneChangeVerification(phone);
             if (!result?.success) throw new Error(result?.message || "تعذر إرسال رمز SMS.");
+            if (result.verificationType === "immediate") {
+                // Supabase saved and confirmed the number directly (phone confirmation is disabled).
+                currentUser = await Auth.getCurrentUser();
+                renderProfile(currentUser);
+                resetPhoneChangeForm();
+                showPhoneChangeMessage("تم حفظ رقم الهاتف وتأكيده مباشرةً بدون رسالة تحقق، لأن تأكيد الهاتف (Confirm phone) معطّل في إعدادات Supabase. لتفعيل الإرسال عبر SMS فعّله من Authentication ← Providers ← Phone.", "success");
+                return;
+            }
             pendingPhoneChange = {
                 phone,
                 verificationType: result.verificationType || "phone_change",
