@@ -246,14 +246,14 @@ const StudyHubProfile = (() => {
 
     function getEmailChangeInput() {
         const email = $("newEmail")?.value.trim().toLowerCase() || "";
-        const phone = ($("emailChangePhone")?.value || "").trim().replace(/[\\s()-]/g, "");
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        const phone = ($("emailChangePhone")?.value || "").trim().replace(/[\s()-]/g, "");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             throw new Error("اكتب بريدًا إلكترونيًا صحيحًا.");
         }
         if (email === (currentUser?.email || "").toLowerCase()) {
             throw new Error("هذا هو بريد حسابك الحالي.");
         }
-        if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+        if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
             throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
         }
         return { email, phone };
@@ -303,7 +303,7 @@ const StudyHubProfile = (() => {
         }
 
         const token = $("emailChangeOtp")?.value.trim() || "";
-        if (!pendingEmailChange.phoneVerified && !/^\\d{6,10}$/.test(token)) {
+        if (!pendingEmailChange.phoneVerified && !/^\d{6,10}$/.test(token)) {
             showEmailChangeMessage("اكتب رمز التحقق المكوّن من 6 إلى 10 أرقام.", "error");
             return;
         }
