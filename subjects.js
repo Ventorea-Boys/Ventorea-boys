@@ -27,7 +27,7 @@ async function loadDocuments(){
 }
 function validatePdf(file){
  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))throw new Error("اختر ملف PDF فقط.");
- if(file.size>50*1024*1024)throw new Error("حجم الملف أكبر من 50 ميجابايت.");
+ if(file.size>500000000)throw new Error("حجم الملف أكبر من 500 ميجابايت.");
 }
 async function uploadStoragePdf(file,statusLabel){
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
