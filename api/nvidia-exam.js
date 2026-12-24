@@ -1,9 +1,7 @@
-import { completeNvidia, NvidiaError } from "../lib/nvidia.mjs";
-import { BATCH_SIZE, EXCERPT_SIZE, parseExamBatch, previousForPrompt } from "../supabase/functions/study-assistant/exam.mjs";
+const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
+const { BATCH_SIZE, EXCERPT_SIZE, parseExamBatch, previousForPrompt } = require("../lib/exam.cjs");
 
-export const config = { maxDuration: 120 };
-
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "طريقة الطلب غير مدعومة." });
   let body = req.body;
