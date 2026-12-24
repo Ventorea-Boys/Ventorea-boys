@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
           const selected = Number.isInteger(body.answers?.[index]) ? body.answers[index] : -1;
           const correctIndex = Number(q.correct_index);
           const options = Array.isArray(q.options) ? q.options.map(String) : [];
-          return { question: String(q.question || ""), options, selected_index: selected, correct_index: correctIndex, is_correct: selected === correctIndex, correct_answer: options[correctIndex] || "الإجابة الصحيحة غير متاحة", explanation: String(q.explanation || "لم يتوفر تفسير لهذا السؤال.") };
+          return { question: String(q.question || ""), options, selected_index: selected, correct_index: correctIndex, is_correct: selected === correctIndex, correct_answer: options[correctIndex] || "الإجابة الصحيحة غير متاحة", explanation: String(q.explanation || "لم يتوفر تفسير لهذا السؤال."), example: String(q.example || q.explanation || ""), visual: String(q.visual || "") };
         });
       }
       await db.from("exam_attempts").update({ status, correct_count: mode === "submit" ? correct : 0, answered_count: mode === "submit" ? questions.length : 0, score_percentage: percentage, finished_at: new Date().toISOString() }).eq("id", attemptId).eq("user_id", userId);
