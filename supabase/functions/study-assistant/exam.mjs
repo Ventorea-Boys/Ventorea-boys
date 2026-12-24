@@ -51,12 +51,24 @@ export function parseExamBatch(raw, count, previous = []) {
         !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3 || !explanation)
       throw new Error("وصل سؤال مكرر أو غير مكتمل.");
     seen.add(key);
-    return { question, options, correct_index: correctIndex, explanation: explanation.slice(0, 1500), example: (example || explanation).slice(0, 600), visual };
+    const parsed = { question, options, correct_index: correctIndex, explanation: explanation.slice(0, 1500) };
+    if (typeof q?.example === "string" || typeof q?.visual === "string") {
+      parsed.example = (example || explanation).slice(0, 600);
+      parsed.visual = visual;
+    }
+    return parsed;
   });
 }
 
 export function publicQuestions(questions) {
-  return questions.map(({ question, options, example, visual }) => ({ question, options, example, visual }));
+  return questions.map(question => {
+    const result = { question: question.question, options: question.options };
+    if (typeof question.example === "string" || typeof question.visual === "string") {
+      result.example = String(question.example || question.explanation || "");
+      result.visual = String(question.visual || "");
+    }
+    return result;
+  });
 }
 
 export function collectExamBatch(raw, count, previous = []) {
