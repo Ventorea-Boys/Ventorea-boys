@@ -117,9 +117,7 @@
     }
 
     function getAuthRedirectUrl() {
-        const isLoopback = window.location.hostname === "127.0.0.1";
-        const base = isLoopback ? window.location.origin : "https://www.efham.pro";
-        return base + "/login";
+        return "https://www.efham.pro/login";
     }
 
     async function resendSignupConfirmation(email) {
