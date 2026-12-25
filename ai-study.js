@@ -1,6 +1,11 @@
 import { extractPdfText, summarizeText, askAboutText } from "./study-nvidia.mjs";
 import { createStudyResponse } from "./study-response.mjs?v=visual-study-aids-20261224";
 import { downloadSummaryReport, printSummaryReport } from "./summary-report.mjs?v=visual-study-aids-20261224";
+await window.Auth.ready;
+const currentUser = await window.Auth.getCurrentUser();
+if (!currentUser) {
+  window.location.replace("./login?next=%2Fai-study");
+} else {
 const el = id => document.getElementById(id);
 const view = createStudyResponse(el("result"));
 let busy = false, latestSummary = "";
@@ -63,3 +68,5 @@ el("printSummary").addEventListener("click", () => {
     formStatus("اسمح بفتح نافذة الملخص ثم اختر حفظ كملف PDF.");
   }
 });
+
+}
