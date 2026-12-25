@@ -7,7 +7,6 @@
 const StudyHubProfile = (() => {
 
     let currentUser = null;
-    let pendingPhoneChange = null;
 
     const $ = id => document.getElementById(id);
 
@@ -223,103 +222,42 @@ const StudyHubProfile = (() => {
         return String(value || "").trim().replace(/[\s()-]/g, "");
     }
 
-    function resetPhoneChangeForm() {
-        pendingPhoneChange = null;
+    function resetContactPhoneForm() {
         if ($("phoneChangeFields")) $("phoneChangeFields").hidden = true;
         if ($("startPhoneChange")) {
             $("startPhoneChange").hidden = false;
             $("startPhoneChange").setAttribute("aria-expanded", "false");
         }
-        if ($("phoneOtpField")) $("phoneOtpField").hidden = true;
-        if ($("phoneOtp")) $("phoneOtp").value = "";
-        if ($("sendPhoneOtp")) {
-            $("sendPhoneOtp").hidden = false;
-            $("sendPhoneOtp").disabled = false;
-        }
-        if ($("verifyPhoneOtp")) {
-            $("verifyPhoneOtp").hidden = true;
-            $("verifyPhoneOtp").disabled = false;
-        }
-        if ($("changePhone")) {
-            $("changePhone").disabled = false;
-            $("changePhone").value = currentUser?.phone || "";
-        }
+        if ($("changePhone")) $("changePhone").value = currentUser?.phone || "";
+        if ($("saveContactPhone")) $("saveContactPhone").disabled = false;
     }
 
-    async function sendPhoneOtp() {
+    async function saveContactPhone() {
         const phone = normalizePhone($("changePhone")?.value);
         if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
             showPhoneChangeMessage("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.", "error");
             return;
         }
         if (phone === normalizePhone(currentUser?.phone)) {
-            showPhoneChangeMessage("هذا الرقم محفوظ ومؤكد بالفعل. اكتب رقمًا مختلفًا إذا كنت تريد تغييره.", "error");
+            showPhoneChangeMessage("هذا الرقم محفوظ بالفعل في حسابك.", "error");
             return;
         }
-        if (!window.Auth?.requestPhoneChangeVerification) {
-            showPhoneChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
+        if (!window.Auth?.saveContactPhone) {
+            showPhoneChangeMessage("حفظ رقم الهاتف غير متاح حاليًا.", "error");
             return;
         }
 
-        const button = $("sendPhoneOtp");
+        const button = $("saveContactPhone");
         button.disabled = true;
         try {
-            const result = await Auth.requestPhoneChangeVerification(phone);
-            if (!result?.success) throw new Error(result?.message || "تعذر إرسال رمز SMS.");
-            if (result.verificationType === "immediate") {
-                // Supabase saved and confirmed the number directly (phone confirmation is disabled).
-                currentUser = await Auth.getCurrentUser();
-                renderProfile(currentUser);
-                resetPhoneChangeForm();
-                showPhoneChangeMessage("تم حفظ رقم الهاتف وتأكيده مباشرةً بدون رسالة تحقق، لأن تأكيد الهاتف (Confirm phone) معطّل في إعدادات Supabase. لتفعيل الإرسال عبر SMS فعّله من Authentication ← Providers ← Phone.", "success");
-                return;
-            }
-            pendingPhoneChange = {
-                phone,
-                verificationType: result.verificationType || "phone_change",
-                userId: result.userId || currentUser?.id
-            };
-            $("changePhone").disabled = true;
-            $("phoneOtpField").hidden = false;
-            $("sendPhoneOtp").hidden = true;
-            $("verifyPhoneOtp").hidden = false;
-            $("phoneOtp").focus();
-            showPhoneChangeMessage("قبل Supabase طلب التحقق. افحص رسائل SMS وأدخل الرمز لحفظ رقم الهاتف. إذا لم يصل الرمز، راجع سجلات Auth وVonage قبل إعادة المحاولة.", "success");
-        } catch (error) {
-            showPhoneChangeMessage(error.message || "تعذر إرسال رمز SMS.", "error");
-        } finally {
-            button.disabled = false;
-        }
-    }
-
-    async function verifyPhoneOtp() {
-        if (!pendingPhoneChange) return;
-        const token = $("phoneOtp")?.value.trim() || "";
-        if (!/^\d{6,10}$/.test(token)) {
-            showPhoneChangeMessage("اكتب رمز التحقق المكوّن من 6 إلى 10 أرقام.", "error");
-            return;
-        }
-        if (!window.Auth?.verifyPhoneChangeOtp) {
-            showPhoneChangeMessage("خدمة التحقق غير متاحة حاليًا.", "error");
-            return;
-        }
-
-        const button = $("verifyPhoneOtp");
-        button.disabled = true;
-        try {
-            const result = await Auth.verifyPhoneChangeOtp({
-                phone: pendingPhoneChange.phone,
-                token,
-                verificationType: pendingPhoneChange.verificationType,
-                userId: pendingPhoneChange.userId
-            });
-            if (!result?.success) throw new Error(result?.message || "تعذر تأكيد الهاتف.");
+            const result = await Auth.saveContactPhone(phone);
+            if (!result?.success) throw new Error(result?.message || "تعذر حفظ رقم الهاتف.");
             currentUser = await Auth.getCurrentUser();
             renderProfile(currentUser);
-            resetPhoneChangeForm();
-            showPhoneChangeMessage("تم حفظ رقم هاتفك وتأكيده بنجاح.", "success");
+            resetContactPhoneForm();
+            showPhoneChangeMessage("تم حفظ رقم الهاتف. لن نرسل رمز SMS، والرقم غير موثّق.", "success");
         } catch (error) {
-            showPhoneChangeMessage(error.message || "تعذر تأكيد الهاتف.", "error");
+            showPhoneChangeMessage(error.message || "تعذر حفظ رقم الهاتف.", "error");
         } finally {
             button.disabled = false;
         }
@@ -333,11 +271,10 @@ const StudyHubProfile = (() => {
             $("changePhone").focus();
         });
         $("cancelPhoneChange")?.addEventListener("click", () => {
-            resetPhoneChangeForm();
+            resetContactPhoneForm();
             showPhoneChangeMessage("");
         });
-        $("sendPhoneOtp")?.addEventListener("click", sendPhoneOtp);
-        $("verifyPhoneOtp")?.addEventListener("click", verifyPhoneOtp);
+        $("saveContactPhone")?.addEventListener("click", saveContactPhone);
     }
 
     // Upload and save the student's profile photo

@@ -91,7 +91,7 @@
             name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
             avatarUrl: metadata.avatar_url || "",
             email: user.email || "",
-            phone: user.phone || "",
+            phone: profile?.contact_phone || user.phone || "",
             createdAt: user.created_at || null
         };
     }
@@ -99,7 +99,7 @@
     async function getProfile(userId) {
         const { data, error } = await client
             .from("profiles")
-            .select("id, full_name, created_at")
+            .select("id, full_name, contact_phone, created_at")
             .eq("id", userId)
             .maybeSingle();
         if (error) throw error;
@@ -287,116 +287,40 @@
     }
 
     // Translate Supabase / Vonage phone errors into clear Arabic guidance.
-    function describePhoneError(error) {
-        const code = String(error?.code || "");
-        const message = String(error?.message || "").toLowerCase();
-        if (code === "over_sms_send_rate_limit" || message.includes("rate limit")) {
-            return "أُرسلت رموز كثيرة في وقت قصير. انتظر دقيقة واحدة ثم أعد الإرسال.";
-        }
-        if (message.includes("provider") && (message.includes("not enabled") || message.includes("not configured") || message.includes("disabled"))) {
-            return "مزوّد الهاتف غير مفعّل في Supabase. افتح Dashboard ← Authentication ← Providers ← Phone وفعّل Phone provider مع بيانات Vonage.";
-        }
-        if (message.includes("sms")) {
-            return "فشل إرسال الرسالة عبر Vonage. راجع API Key و API Secret ورقم From في إعدادات Phone، وسجل Vonage (Logs ← SMS) لمعرفة السبب.";
-        }
-        if (code === "phone_exists" || message.includes("already been registered") || message.includes("already exists")) {
-            return "هذا الرقم مسجّل بالفعل في حساب آخر.";
-        }
-        return error?.message || "تعذر إرسال رمز SMS.";
-    }
-
-    async function requestPhoneChangeVerification(phone) {
+    async function saveContactPhone(phone) {
         try {
             phone = normalizePhoneValue(phone);
             if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
                 throw new Error("اكتب رقم الهاتف بصيغة دولية تبدأ بعلامة + ورمز الدولة.");
             }
-            const { data: current, error: currentError } = await client.auth.getUser();
-            if (currentError) throw currentError;
-            if (!current.user) throw new Error("سجّل دخولك أولًا.");
 
-            const currentPhone = normalizePhoneValue(current.user.phone);
-            if (currentPhone === phone) {
-                const { error } = await client.auth.signInWithOtp({
-                    phone,
-                    options: { shouldCreateUser: false }
-                });
-                if (error) throw new Error(describePhoneError(error));
-                return {
-                    success: true,
-                    verificationType: "sms",
-                    userId: current.user.id
-                };
-            }
+            const { data: authData, error: authError } = await client.auth.getUser();
+            if (authError) throw authError;
+            if (!authData.user) throw new Error("سجّل دخولك أولًا.");
 
-            const { data, error } = await client.auth.updateUser({ phone });
+            const { data, error } = await client
+                .from("profiles")
+                .update({ contact_phone: phone, updated_at: new Date().toISOString() })
+                .eq("id", authData.user.id)
+                .select("contact_phone")
+                .maybeSingle();
+
             if (error) {
-                console.warn("Supabase rejected the phone change:", error.status, error.code, error.message);
-                throw new Error(describePhoneError(error));
-            }
-
-            const updatedUser = data?.user || {};
-            if (normalizePhoneValue(updatedUser.new_phone) === phone) {
-                // Supabase accepted the change and is waiting for the phone_change OTP on the new number.
-                return {
-                    success: true,
-                    verificationType: "phone_change",
-                    userId: current.user.id
-                };
-            }
-            if (normalizePhoneValue(updatedUser.phone) === phone && updatedUser.phone_confirmed_at) {
-                // "Confirm phone" is disabled in Supabase, so the number was saved and confirmed directly without any SMS.
-                return {
-                    success: true,
-                    verificationType: "immediate",
-                    userId: current.user.id
-                };
-            }
-
-            // updateUser resolved without an error. Supabase versions/configurations may omit
-            // new_phone from the returned User even when the phone-change OTP was accepted.
-            // Treat the successful response as a pending phone_change instead of showing a
-            // misleading configuration error. If delivery fails, Auth/Vonage logs will show why.
-            if (updatedUser.id === current.user.id) {
-                return {
-                    success: true,
-                    verificationType: "phone_change",
-                    userId: current.user.id
-                };
-            }
-
-            throw new Error("لم يؤكد Supabase بدء التحقق من الرقم. راجع سجل Auth في Supabase لمعرفة رد الطلب قبل إعادة المحاولة.");
-        } catch (error) {
-            console.error("Phone verification request failed:", error);
-            return { success: false, message: error.message || "تعذر إرسال رمز SMS." };
-        }
-    }
-
-    async function verifyPhoneChangeOtp({ phone, token, verificationType = "phone_change", userId }) {
-        try {
-            phone = String(phone || "").trim().replace(/[\s()-]/g, "");
-            token = String(token || "").trim();
-            if (!/^\+[1-9]\d{7,14}$/.test(phone) || !/^\d{6,10}$/.test(token)) {
-                throw new Error("رقم الهاتف أو رمز التحقق غير صالح.");
-            }
-            const type = verificationType === "sms" ? "sms" : "phone_change";
-            const { data, error } = await client.auth.verifyOtp({
-                phone,
-                token,
-                type
-            });
-            if (error) throw error;
-            if (!data?.user || data.user.id !== userId || data.user.phone !== phone || !data.user.phone_confirmed_at) {
-                if (data?.user?.id && data.user.id !== userId) {
-                    await client.auth.signOut();
-                    throw new Error("لم يتم تأكيد الهاتف لهذا الحساب. سجّل الدخول مرة أخرى ثم حاول.");
+                if (error.code === "23505" || String(error.message || "").includes("phone_already_registered")) {
+                    throw new Error("رقم الهاتف مستخدم بالفعل في حساب آخر.");
                 }
-                throw new Error("لم يتم تأكيد رقم الهاتف.");
+                if (error.code === "22023" || String(error.message || "").includes("invalid_phone_format")) {
+                    throw new Error("اكتب رقم الهاتف بصيغة دولية صحيحة.");
+                }
+                throw error;
             }
-            return { success: true, user: toPublicUser(data.user) };
+            if (!data) throw new Error("تعذر العثور على ملف حسابك. حدّث الصفحة ثم حاول مرة أخرى.");
+
+            void recordActivity("profile_updated");
+            return { success: true, phone: data.contact_phone };
         } catch (error) {
-            console.error("Phone verification failed:", error);
-            return { success: false, message: error.message || "تعذر تأكيد الهاتف." };
+            console.error("Contact phone save failed:", error);
+            return { success: false, message: error.message || "تعذر حفظ رقم الهاتف." };
         }
     }
 
@@ -470,7 +394,7 @@
     window.AdminActivity = { record: recordActivity };
     window.Auth = {
         init, register, login, loginWithGoogle, logout, getCurrentUser,
-        updateProfile, updateAvatar, requestPhoneChangeVerification, verifyPhoneChangeOtp, requestEmailChange, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
+        updateProfile, updateAvatar, saveContactPhone, requestEmailChange, resetPassword, updatePassword, resendSignupConfirmation, requireAuth
     };
 
     // Resolve Supabase's persisted session and OAuth callback before any page checks auth.
