@@ -156,7 +156,7 @@
     <script>
         function getPostLoginUrl() {
             const requested = new URLSearchParams(window.location.search).get("next");
-            return requested === "/environment-testing" ? requested : "./dashboard";
+            return ["/environment-testing", "/ai-study"].includes(requested) ? requested : "./dashboard";
         }
 
         document.addEventListener("DOMContentLoaded", async () => {
