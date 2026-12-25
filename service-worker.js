@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v55";
+const CACHE_VERSION = "studyhub-v56";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -13,7 +13,7 @@ const CLEAN_ROUTE_PAGES = new Map([
     ["materials", "subjects.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
     ["profile", "profile.html"], ["admin", "admin.html"], ["admin.en", "admin.en.html"], ["welcome", "welcome.html"],
     ["privacy", "privacy.html"], ["terms", "terms.html"],
-    ["features", "index.html"], ["about", "index.html"]
+    ["features", "index.html"], ["about", "index.html"], ["aboutus", "index.html"]
 ]);
 
 function getRoutePageUrl(url) {
@@ -24,7 +24,7 @@ function getRoutePageUrl(url) {
 
     const pageUrl = new URL(url);
     pageUrl.pathname = pathname.slice(0, -route.length) + page;
-    if (page === "index.html" && (route === "features" || route === "about")) {
+    if (page === "index.html" && (route === "features" || route === "about" || route === "aboutus")) {
         pageUrl.searchParams.set("clean-route", route);
     }
     return pageUrl;
