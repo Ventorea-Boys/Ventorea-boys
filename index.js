@@ -161,6 +161,7 @@ const StudyHubHome = (() => {
         } catch (error) {}
 
         for (const route of [pathRoute, queryRoute, savedRoute]) {
+            if (route === "aboutus") return "about";
             if (route === "features" || route === "about") return route;
         }
 
