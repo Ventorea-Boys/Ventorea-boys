@@ -12,11 +12,5 @@
       "permanent": true
     }
   ],
-  "rewrites": [],
-  "crons": [
-    {
-      "path": "/api/cron/section-ranking",
-      "schedule": "0 * * * *"
-    }
-  ]
+  "rewrites": []
 }
