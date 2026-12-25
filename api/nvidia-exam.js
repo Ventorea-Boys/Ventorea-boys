@@ -1,9 +1,11 @@
 const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
 const { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, previousForPrompt } = require("../lib/exam.cjs");
+const { authorizeAndLimit } = require("../lib/request-guard.cjs");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "طريقة الطلب غير مدعومة." });
+  if (!await authorizeAndLimit(req, res, "nvidia-exam", 30, 600)) return;
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
