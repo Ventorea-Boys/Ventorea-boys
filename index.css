@@ -793,3 +793,5 @@ html[data-theme="light"] .theme-toggle {
 .contact-direct { margin-top: 22px; color: var(--text-secondary); font-size: 13px; text-align: center; }
 .contact-direct a { color: var(--primary-light); }
 @media (max-width: 480px) { .contact-actions .btn { width: 100%; } }
+
+.contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
