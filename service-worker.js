@@ -71,6 +71,7 @@ const APP_FILES = [
     "./quizzes.html",
     "./ranking.html",
     "./ranking.js",
+    "./ranking.js?v=hourly-ranking-20261225",
     "./profile.html",
     "./privacy.html",
     "./terms.html",
