@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1e">
+    <meta name="description" content="تواصل مع فريق منصة إفهم.">
+    <title>تواصل معنا | إفهم</title>
+    <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+    <script src="theme.js?v=appearance-global-20261215" defer></script>
+    <link rel="stylesheet" href="support.css?v=smart-support-20261215">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-container">
+            <a href="./" class="navbar-brand">
+                <img class="navbar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
+                <div><h2>إفهم</h2><span>التعليم في مصر</span></div>
+            </a>
+            <nav class="navbar-links" id="navbarLinks">
+                <a href="./">الرئيسية</a>
+                <a href="./features">المميزات</a>
+                <a href="./subjects">المواد</a>
+                <a href="./aboutus">عن المنصة</a>
+                <a href="./contact" class="active">تواصل معنا</a>
+            </nav>
+            <div class="navbar-actions">
+                <a href="./login" class="btn btn-secondary" id="loginButton">سجّل دخولك</a>
+                <a href="./register" class="btn btn-primary" id="registerButton">ابدأ الآن</a>
+                <a href="./dashboard" class="btn btn-primary hidden" id="dashboardButton">لوحة التحكم</a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الفاتح" aria-pressed="false" title="تغيير المظهر">☀️</button>
+                <button class="mobile-nav-button" id="mobileNavButton" aria-label="افتح القائمة" aria-expanded="false">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="section" id="contact">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-label">تواصل معنا</div>
+                    <h1>إحنا جاهزين نساعدك</h1>
+                    <p>اكتب رسالتك، وسنفتحها لك في تطبيق البريد لإرسالها إلى فريق إفهم.</p>
+                </div>
+                <div class="contact-card">
+                    <form id="contactForm" class="contact-form">
+                        <div class="contact-field">
+                            <label for="contactName">اسمك</label>
+                            <input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contactEmail">بريدك الإلكتروني</label>
+                            <input id="contactEmail" name="email" type="email" maxlength="254" autocomplete="email" dir="ltr" required>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contactMessage">رسالتك</label>
+                            <textarea id="contactMessage" name="message" rows="5" maxlength="5000" required></textarea>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="btn btn-primary" type="submit">افتح البريد لإرسال الرسالة</button>
+                            <span id="contactStatus" class="contact-status" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+                    <p class="contact-direct">أو راسلنا مباشرةً: <a href="mailto:ventorea.boys.support@gmail.com">ventorea.boys.support@gmail.com</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span>© 2026 إفهم. كل الحقوق محفوظة.</span>
+                <nav class="legal-links" aria-label="Legal pages">
+                    <a href="./privacy">سياسة الخصوصية</a>
+                    <a href="./terms">الشروط والأحكام</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+    <script src="auth.js?v=session-ready-20261214"></script>
+    <script src="index.js"></script>
+    <script src="support.js?v=public-guest-chat-20261225"></script>
+</body>
+</html>
