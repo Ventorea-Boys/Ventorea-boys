@@ -5,10 +5,9 @@ const MAX_REQUESTS_PER_WINDOW = 12;
 const MIN_REQUEST_INTERVAL_MS = 1400;
 
 function getRequesterKey(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const firstForwarded = (Array.isArray(forwarded) ? forwarded[0] : String(forwarded || "")).split(",")[0].trim();
-  const ip = firstForwarded || String(req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").trim();
-  return ip.slice(0, 128) || "unknown";
+  const rawIp = req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+  const ip = Array.isArray(rawIp) ? rawIp[0] : rawIp;
+  return String(ip).trim().slice(0, 128) || "unknown";
 }
 
 function rateLimitMessage(req) {
@@ -91,13 +90,14 @@ module.exports = async function handler(req, res) {
     return send(res, 400, { error: "اكتب رسالة من 1 إلى 1500 حرف." });
   }
 
-   if (!process.env.NVIDIA_API_KEY) {
-      return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
-    }
+  if (!process.env.NVIDIA_API_KEY) {
+    return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
+  }
 
-    const limitMessage = rateLimitMessage(req);
-    if (limitMessage) return send(res, 429, { error: limitMessage });
+  const limitMessage = rateLimitMessage(req);
+  if (limitMessage) return send(res, 429, { error: limitMessage });
 
+  try {
     const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
     const contents = history
       .filter(item => item && ["user", "model"].includes(item.role) && typeof item.text === "string")
@@ -117,5 +117,4 @@ module.exports = async function handler(req, res) {
     console.error("Efham support request failed:", error);
     return send(res, error instanceof NvidiaError ? error.status : 500, { error: error instanceof NvidiaError ? error.message : "حدث خطأ أثناء تشغيل الدعم الذكي." });
   }
-}
-
+};
