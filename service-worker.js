@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v59";
+const CACHE_VERSION = "studyhub-v60";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -102,6 +102,11 @@ const APP_FILES = [
     "./i18n.js?v=pdf-learning-1",
     "./support.css?v=smart-support-20261218",
     "./profile.js?v=email-phone-contact-20261225"
+    "./auth.css?v=google-oauth-20261214",
+    "./auth.css?v=email-register-20261214",
+    "./auth.js?v=auth-confirmation-20261215",
+    "./dashboard.js?v=diagnostic-20261215",
+    "./admin-en.js?v=admin-users-20261224"
 ];
 
 // Install and cache local files
