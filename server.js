@@ -29,7 +29,7 @@ const server = http.createServer(async (request, response) => {
     let filePath;
     try {
         const pathname = decodeURIComponent(
-            new URL(request.url, "http://localhost").pathname
+            new URL(request.url, "http://127.0.0.1").pathname
         );
         const normalizedPath = pathname.replace(/\\/+$/, "") || "/";
         const routePages = new Map([
@@ -37,7 +37,7 @@ const server = http.createServer(async (request, response) => {
             ["/dashboard", "dashboard.html"], ["/subjects", "subjects.html"],
             ["/materials", "subjects.html"], ["/quizzes", "quizzes.html"],
             ["/profile", "profile.html"], ["/welcome", "welcome.html"],
-            ["/privacy", "privacy.html"], ["/terms", "terms.html"],
+            ["/privacy", "privacy.html"], ["/terms", "terms.html"], ["/contact", "contact.html"],
             ["/test", "test.html"],
             ["/features", "index.html"], ["/about", "index.html"]
         ]);
@@ -90,6 +90,6 @@ server.on("error", error => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-    console.log(`StudyHub is running at http://localhost:${PORT}`);
+    console.log(`StudyHub is running at http://127.0.0.1:${PORT}`);
     console.log("Keep this window open while you use the site.");
 });
