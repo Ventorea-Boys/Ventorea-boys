@@ -54,6 +54,8 @@
 
                 <a href="./about">عن المنصة</a>
 
+                <a href="./#contact">تواصل معنا</a>
+
             </nav>
 
             <div class="navbar-actions">
@@ -398,6 +400,38 @@
         </section>
 
 
+        <!-- CONTACT SECTION -->
+        <section class="section" id="contact">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-label">تواصل معنا</div>
+                    <h2>إحنا جاهزين نساعدك</h2>
+                    <p>اكتب رسالتك، وسنفتحها لك في تطبيق البريد لإرسالها إلى فريق إفهم.</p>
+                </div>
+                <div class="contact-card">
+                    <form id="contactForm" class="contact-form">
+                        <div class="contact-field">
+                            <label for="contactName">اسمك</label>
+                            <input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contactEmail">بريدك الإلكتروني</label>
+                            <input id="contactEmail" name="email" type="email" maxlength="254" autocomplete="email" dir="ltr" required>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contactMessage">رسالتك</label>
+                            <textarea id="contactMessage" name="message" rows="5" maxlength="5000" required></textarea>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="btn btn-primary" type="submit">افتح البريد لإرسال الرسالة</button>
+                            <span id="contactStatus" class="contact-status" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+                    <p class="contact-direct">أو راسلنا مباشرةً: <a href="mailto:ventorea.boys.support@gmail.com">ventorea.boys.support@gmail.com</a></p>
+                </div>
+            </div>
+        </section>
+
         <!-- CALL TO ACTION -->
         <section class="cta-section">
 
@@ -470,6 +504,7 @@
 
                     <a href="./about">عن المنصة</a>
                     <a href="./profile">الملف الشخصي</a>
+                    <a href="./#contact">تواصل معنا</a>
 
                 </div>
 
@@ -505,7 +540,7 @@
     <script src="index.js"></script>
     <script src="offline.js"></script>
 
-<script src="support.js?v=neo-ai-20261218"></script>
+<script src="support.js?v=public-guest-chat-20261225"></script>
 </body>
 
 </html>

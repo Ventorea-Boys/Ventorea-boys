@@ -5,6 +5,7 @@
         10:"الصف الأول الثانوي",11:"الصف الثاني الثانوي",12:"الصف الثالث الثانوي"
     };
     let currentUser = null;
+    let lastRankingRefreshAt = 0;
 
     function makeAvatar(name,url){
         if(url){const image=document.createElement("img");image.className="ranking-avatar";image.src=url;image.alt="";image.referrerPolicy="no-referrer";image.onerror=()=>{const fallback=document.createElement("div");fallback.className="ranking-avatar";fallback.textContent=(name||"ط").trim().charAt(0);image.replaceWith(fallback);};return image;}
@@ -55,12 +56,14 @@
             const average=rows.length?Math.round(rows.reduce((sum,row)=>sum+Number(row.average_percentage||0),0)/rows.length):0;
             $("rankingAverage").textContent=rows.length?average+"%":"—";
             renderRows(rows,currentUser?.id||null);
+            lastRankingRefreshAt = Date.now();
         }catch(error){
             console.error("Grade ranking load failed:",error);list.replaceChildren();
             const empty=document.createElement("div");empty.className="ranking-empty";
             const title=document.createElement("strong");title.textContent="تعذر تحميل التصنيف";
             const description=document.createElement("span");description.textContent="تحقق من اتصالك بالإنترنت ثم أعد تحميل الصفحة.";
             empty.append(title,description);list.append(empty);
+            lastRankingRefreshAt = Date.now();
         }
     }
 
@@ -78,6 +81,13 @@
             }
             select.addEventListener("change",()=>loadGradeRanking(select.value));
             await loadGradeRanking(select.value);
+            const refreshIfDue = () => {
+                if (!document.hidden && Date.now() - lastRankingRefreshAt >= 60 * 60 * 1000) {
+                    void loadGradeRanking(select.value);
+                }
+            };
+            window.setInterval(refreshIfDue, 60 * 60 * 1000);
+            document.addEventListener("visibilitychange", refreshIfDue);
         }catch(error){
             console.error("Ranking initialization failed:",error);
             const list=$("rankingList");list.replaceChildren();

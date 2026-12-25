@@ -1,7 +1,40 @@
 const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
-const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVQfZlb6";
-const recentRequests = new Map();
+const requestBuckets = new Map();
+const REQUEST_WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 12;
+const MIN_REQUEST_INTERVAL_MS = 1400;
+
+function getRequesterKey(req) {
+  const rawIp = req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+  const ip = Array.isArray(rawIp) ? rawIp[0] : rawIp;
+  return String(ip).trim().slice(0, 128) || "unknown";
+}
+
+function rateLimitMessage(req) {
+  const now = Date.now();
+  const key = getRequesterKey(req);
+  let bucket = requestBuckets.get(key);
+  if (!bucket || now - bucket.startedAt >= REQUEST_WINDOW_MS) {
+    bucket = { startedAt: now, lastRequestAt: 0, count: 0 };
+  }
+  if (now - bucket.lastRequestAt < MIN_REQUEST_INTERVAL_MS) {
+    requestBuckets.set(key, bucket);
+    return "انتظر لحظة قبل إرسال رسالة أخرى.";
+  }
+  if (bucket.count >= MAX_REQUESTS_PER_WINDOW) {
+    requestBuckets.set(key, bucket);
+    return "وصلت للحد المؤقت للرسائل. حاول بعد عشر دقائق.";
+  }
+  bucket.count += 1;
+  bucket.lastRequestAt = now;
+  requestBuckets.set(key, bucket);
+  if (requestBuckets.size > 5000) {
+    for (const [storedKey, storedBucket] of requestBuckets) {
+      if (now - storedBucket.startedAt >= REQUEST_WINDOW_MS) requestBuckets.delete(storedKey);
+    }
+  }
+  return "";
+}
 
 const SUPPORT_INSTRUCTIONS = `
 You are Neo AI, Efham's AI support assistant, helping students use https://efham.pro.
@@ -46,48 +79,25 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
 
-  const authorization = req.headers.authorization || "";
-  const match = authorization.match(/^Bearer\s+(.+)$/i);
-  if (!match) return send(res, 401, { error: "سجّل دخولك لاستخدام الدعم الذكي." });
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); }
+    catch { return send(res, 400, { error: "صيغة الطلب غير صالحة." }); }
+  }
+
+  const message = String(body?.message || "").trim();
+  if (!message || message.length > 1500) {
+    return send(res, 400, { error: "اكتب رسالة من 1 إلى 1500 حرف." });
+  }
+
+  if (!process.env.NVIDIA_API_KEY) {
+    return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
+  }
+
+  const limitMessage = rateLimitMessage(req);
+  if (limitMessage) return send(res, 429, { error: limitMessage });
 
   try {
-    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${match[1]}` }
-    });
-    if (!userResponse.ok) {
-      const authError = await userResponse.text();
-      console.error("Efham support Supabase auth rejected request:", {
-        status: userResponse.status,
-        response: authError.slice(0, 500)
-      });
-      return send(res, userResponse.status === 401 ? 401 : 502, {
-        error: userResponse.status === 401
-          ? "رفضت خدمة تسجيل الدخول الجلسة. سجّل الخروج ثم ادخل مرة أخرى."
-          : "تعذر التحقق من جلسة الدخول حاليًا. حاول مرة أخرى لاحقًا."
-      });
-    }
-    const user = await userResponse.json();
-
-    const now = Date.now();
-    const previous = recentRequests.get(user.id) || 0;
-    if (now - previous < 1400) return send(res, 429, { error: "انتظر لحظة قبل إرسال رسالة أخرى." });
-    recentRequests.set(user.id, now);
-
-   if (!process.env.NVIDIA_API_KEY) {
-      return send(res, 503, { error: "الدعم الذكي غير مفعّل حاليًا. يرجى المحاولة لاحقًا." });
-    }
-
-    let body = req.body;
-    if (typeof body === "string") {
-      try { body = JSON.parse(body); }
-      catch { return send(res, 400, { error: "صيغة الطلب غير صالحة." }); }
-    }
-
-    const message = String(body?.message || "").trim();
-    if (!message || message.length > 1500) {
-      return send(res, 400, { error: "اكتب رسالة من 1 إلى 1500 حرف." });
-    }
-
     const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
     const contents = history
       .filter(item => item && ["user", "model"].includes(item.role) && typeof item.text === "string")
@@ -107,5 +117,4 @@ module.exports = async function handler(req, res) {
     console.error("Efham support request failed:", error);
     return send(res, error instanceof NvidiaError ? error.status : 500, { error: error instanceof NvidiaError ? error.message : "حدث خطأ أثناء تشغيل الدعم الذكي." });
   }
-}
-
+};

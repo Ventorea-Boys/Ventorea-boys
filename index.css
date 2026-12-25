@@ -762,3 +762,34 @@ html[data-theme="light"] .theme-toggle {
         height: 38px;
     }
 }
+
+/* CONTACT */
+.contact-card {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 38px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.contact-form { display: grid; gap: 20px; }
+.contact-field { display: grid; gap: 8px; }
+.contact-field label { font-size: 14px; font-weight: 700; }
+.contact-field input,
+.contact-field textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background-secondary);
+    color: var(--text);
+    font: inherit;
+}
+.contact-field textarea { min-height: 140px; resize: vertical; }
+.contact-field input:focus,
+.contact-field textarea:focus { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+.contact-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.contact-status { color: var(--text-secondary); font-size: 13px; }
+.contact-direct { margin-top: 22px; color: var(--text-secondary); font-size: 13px; text-align: center; }
+.contact-direct a { color: var(--primary-light); }
+@media (max-width: 480px) { .contact-actions .btn { width: 100%; } }
