@@ -23,6 +23,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const action = String(body.action || "");
+    if (action === "history") {
+      const { data, error } = await db.from("admin_moderation_logs").select("id,actor_id,target_user_id,action,reason,metadata,created_at").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return reply({ success: true, logs: data || [] }, 200, origin);
+    }
     const targetId = String(body.user_id || "");
     const reason = String(body.reason || "").trim().slice(0, 1000);
     if (!targetId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId))
