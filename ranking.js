@@ -6,6 +6,7 @@
     };
     let currentUser = null;
     let lastRankingRefreshAt = 0;
+    let lastSectionRankingRefreshAt = 0;
 
     function makeAvatar(name,url){
         if(url){const image=document.createElement("img");image.className="ranking-avatar";image.src=url;image.alt="";image.referrerPolicy="no-referrer";image.onerror=()=>{const fallback=document.createElement("div");fallback.className="ranking-avatar";fallback.textContent=(name||"ط").trim().charAt(0);image.replaceWith(fallback);};return image;}
@@ -36,6 +37,48 @@
             const examsLabel=document.createElement("small");examsLabel.textContent="اختبارات";exams.append(examsLabel);
             row.append(position,identity,level,average,exams);list.append(row);
         });
+    }
+
+    async function loadSectionRanking(){
+        const root=$("sectionRankingList");
+        if(!root)return;
+        root.replaceChildren();
+        const loading=document.createElement("div");loading.className="ranking-loading";loading.textContent="جارٍ تحميل ترتيب الأقسام...";root.append(loading);
+        try{
+            const response=await fetch("/api/section-ranking",{cache:"no-store"});
+            if(!response.ok)throw new Error("Section ranking request failed");
+            const payload=await response.json();
+            const rows=Array.isArray(payload.rankings)?payload.rankings:[];
+            root.replaceChildren();
+            if(!rows.length){
+                const empty=document.createElement("div");empty.className="ranking-empty";
+                const title=document.createElement("strong");title.textContent="لا توجد بيانات كافية حتى الآن";
+                const description=document.createElement("span");description.textContent="سيظهر ترتيب الأقسام بعد تسجيل نشاط دراسي من الطلاب.";
+                empty.append(title,description);root.append(empty);
+            }else{
+                rows.forEach((section,index)=>{
+                    const row=document.createElement("div");row.className="section-ranking-row";
+                    const position=document.createElement("div");position.className="ranking-position";position.textContent=String(index+1);
+                    const title=document.createElement("strong");title.textContent=section.section_title||section.section_key;
+                    const students=document.createElement("div");students.className="section-ranking-count";students.textContent=String(section.student_count||0);
+                    const studentsLabel=document.createElement("small");studentsLabel.textContent="طلاب";students.append(studentsLabel);
+                    const usage=document.createElement("div");usage.className="section-ranking-count";usage.textContent=String(section.usage_count||0);
+                    const usageLabel=document.createElement("small");usageLabel.textContent="نشاط";usage.append(usageLabel);
+                    row.append(position,title,students,usage);root.append(row);
+                });
+            }
+            const updated=$("sectionRankingUpdated");
+            if(updated)updated.textContent=payload.updatedAt?"آخر تحديث: "+new Date(payload.updatedAt).toLocaleString("ar-EG"):"لم يُحدّث بعد";
+            lastSectionRankingRefreshAt=Date.now();
+        }catch(error){
+            console.error("Section ranking load failed:",error);
+            root.replaceChildren();
+            const empty=document.createElement("div");empty.className="ranking-empty";
+            const title=document.createElement("strong");title.textContent="تعذر تحميل ترتيب الأقسام";
+            const description=document.createElement("span");description.textContent="تحقق من اتصالك ثم حاول مرة أخرى.";
+            empty.append(title,description);root.append(empty);
+            lastSectionRankingRefreshAt=Date.now();
+        }
     }
 
     async function loadGradeRanking(grade){
@@ -80,7 +123,7 @@
                 if(profile?.grade&&GRADE_NAMES[profile.grade])select.value=String(profile.grade);
             }
             select.addEventListener("change",()=>loadGradeRanking(select.value));
-            await loadGradeRanking(select.value);
+            await Promise.all([loadGradeRanking(select.value),loadSectionRanking()]);
             const refreshIfDue = () => {
                 if (!document.hidden && Date.now() - lastRankingRefreshAt >= 60 * 60 * 1000) {
                     void loadGradeRanking(select.value);
