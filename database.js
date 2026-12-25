@@ -326,6 +326,30 @@ const StudyHubDB = (() => {
         const { data, error } = await window.SupabaseClient.from("student_progress")
             .upsert(row, { onConflict: "id" }).select("*").single();
         if (error) throw error;
+
+        // Count meaningful study progress for the hourly public section ranking.
+        if (completed > 0) {
+            const sectionTitles = {
+                english: "اللغة الإنجليزية",
+                arabic: "اللغة العربية",
+                programming: "البرمجة والذكاء الاصطناعي",
+                history: "التاريخ"
+            };
+            const sectionTitle = sectionTitles[String(subjectId)] || String(subjectId).replace(/[-_]+/g, " ");
+            try {
+                const { error: usageError } = await window.SupabaseClient
+                    .from("study_section_usage")
+                    .insert({
+                        user_id: userId,
+                        section_key: String(subjectId).slice(0, 100),
+                        section_title: sectionTitle.slice(0, 160)
+                    });
+                if (usageError) console.warn("Section usage tracking failed:", usageError.message);
+            } catch (usageError) {
+                console.warn("Section usage tracking failed:", usageError?.message || usageError);
+            }
+        }
+
         return {
             id: data.id, userId: data.user_id, subjectId: data.subject_id,
             completed: data.completed, completedCount: data.completed_count,
