@@ -20,7 +20,7 @@ begin
   end if;
 
   normalized_phone := regexp_replace(btrim(new.contact_phone), '[[:space:]()-]', '', 'g');
-  if normalized_phone !~ '^\\+[1-9][0-9]{7,14}$' then
+  if normalized_phone !~ '^\+[1-9][0-9]{7,14}$' then
     raise exception using errcode = '22023', message = 'invalid_phone_format';
   end if;
 
