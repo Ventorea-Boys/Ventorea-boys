@@ -32,6 +32,4 @@ drop policy if exists "Users read own moderation status" on public.user_moderati
 create policy "Users read own moderation status" on public.user_moderation for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "Users read own warnings" on public.user_warnings;
 create policy "Users read own warnings" on public.user_warnings for select to authenticated using (auth.uid() = user_id);
-drop policy if exists "Users acknowledge own warnings" on public.user_warnings;
-create policy "Users acknowledge own warnings" on public.user_warnings for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 -- No client write policies. All moderation writes run through the verified Edge Function using the service role.
