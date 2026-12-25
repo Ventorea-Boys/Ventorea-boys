@@ -176,7 +176,7 @@ const StudyHubHome = (() => {
         const links = document.querySelectorAll(".navbar-links a");
         const cleanRoute = getCleanLandingRoute();
         const currentPath = cleanRoute
-            ? "/" + cleanRoute
+            ? (cleanRoute === "about" ? "/aboutus" : "/" + cleanRoute)
             : window.location.pathname.replace(/\/+$/, "") || "/";
 
         links.forEach(link => {
