@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
-const ADMIN_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
+const ADMIN_EMAILS = new Set(["yoyo.mohammed.zakarea@gmail.com", "alielbar615@gmail.com"]);
 const PAGE_SIZE = 1000;
 const ALLOWED_ORIGINS = new Set([
   "https://www.efham.pro",
@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: authData, error: authError } = await db.auth.getUser(token);
   if (authError || !authData.user) return json({ error: "جلسة الدخول غير صالحة." }, 401, origin);
-  if ((authData.user.email || "").trim().toLowerCase() !== ADMIN_EMAIL)
+  if (!ADMIN_EMAILS.has((authData.user.email || "").trim().toLowerCase()))
     return json({ error: "ليس لديك صلاحية لعرض هذه البيانات." }, 403, origin);
 
   try {
