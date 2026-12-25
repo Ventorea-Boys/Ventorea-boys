@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.en
+Disallow: /profile
+Disallow: /results
+Disallow: /dashboard
+
+Sitemap: https://www.efham.pro/sitemap.xml
