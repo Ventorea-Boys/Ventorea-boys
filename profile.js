@@ -209,6 +209,74 @@ const StudyHubProfile = (() => {
     }
 
 
+    function showEmailChangeMessage(text, type = "info") {
+        const message = $("emailChangeMessage");
+        if (!message) return;
+        message.textContent = text;
+        message.classList.remove("success", "error");
+        if (type === "success") message.classList.add("success");
+        if (type === "error") message.classList.add("error");
+    }
+
+    function resetEmailChangeForm() {
+        if ($("emailChangeFields")) $("emailChangeFields").hidden = true;
+        if ($("startEmailChange")) {
+            $("startEmailChange").hidden = false;
+            $("startEmailChange").setAttribute("aria-expanded", "false");
+        }
+        if ($("changeEmail")) $("changeEmail").value = "";
+        if ($("saveEmailChange")) $("saveEmailChange").disabled = false;
+    }
+
+    async function saveEmailChange() {
+        const emailInput = $("changeEmail");
+        const email = String(emailInput?.value || "").trim().toLowerCase();
+        if (!emailInput?.checkValidity() || !email) {
+            showEmailChangeMessage("اكتب بريدًا إلكترونيًا صحيحًا.", "error");
+            return;
+        }
+        if (email === String(currentUser?.email || "").toLowerCase()) {
+            showEmailChangeMessage("هذا هو بريد حسابك الحالي.", "error");
+            return;
+        }
+        if (!window.Auth?.requestEmailChange) {
+            showEmailChangeMessage("تغيير البريد الإلكتروني غير متاح حاليًا.", "error");
+            return;
+        }
+        const button = $("saveEmailChange");
+        button.disabled = true;
+        try {
+            const result = await Auth.requestEmailChange(email);
+            if (!result?.success) throw new Error(result?.message || "تعذر إرسال طلب تغيير البريد.");
+            if (result.emailChangedImmediately) {
+                currentUser = await Auth.getCurrentUser();
+                renderProfile(currentUser);
+                resetEmailChangeForm();
+                showEmailChangeMessage("تم تحديث البريد الإلكتروني.", "success");
+            } else {
+                showEmailChangeMessage("تم إرسال طلب التغيير. افتح رسالة التأكيد في البريد الجديد لإكمال العملية.", "success");
+            }
+        } catch (error) {
+            showEmailChangeMessage(error.message || "تعذر تغيير البريد الإلكتروني.", "error");
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    function setupEmailChange() {
+        $("startEmailChange")?.addEventListener("click", () => {
+            $("emailChangeFields").hidden = false;
+            $("startEmailChange").hidden = true;
+            $("startEmailChange").setAttribute("aria-expanded", "true");
+            $("changeEmail").focus();
+        });
+        $("cancelEmailChange")?.addEventListener("click", () => {
+            resetEmailChangeForm();
+            showEmailChangeMessage("");
+        });
+        $("saveEmailChange")?.addEventListener("click", saveEmailChange);
+    }
+
     function showPhoneChangeMessage(text, type = "info") {
         const message = $("phoneChangeMessage");
         if (!message) return;
@@ -432,6 +500,7 @@ const StudyHubProfile = (() => {
         if (profileForm) {
             profileForm.addEventListener("submit", saveProfile);
         }
+        setupEmailChange();
         setupPhoneChange();
 
         setupMobileNavigation();
