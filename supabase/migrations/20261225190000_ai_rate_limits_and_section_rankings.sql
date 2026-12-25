@@ -111,3 +111,12 @@ $$;
 
 revoke all on function public.refresh_study_section_rankings() from public, anon, authenticated;
 grant execute on function public.refresh_study_section_rankings() to service_role;
+
+
+-- Run the aggregate refresh hourly inside Postgres, independent of Vercel plan limits.
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule(
+  'efham-section-ranking-hourly',
+  '0 * * * *',
+  'select public.refresh_study_section_rankings();'
+);
