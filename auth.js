@@ -117,9 +117,7 @@
     }
 
     function getAuthRedirectUrl() {
-        const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-        const base = isLocal ? window.location.origin : "https://www.efham.pro";
-        return base + "/login";
+        return "https://www.efham.pro/login";
     }
 
     async function resendSignupConfirmation(email) {
