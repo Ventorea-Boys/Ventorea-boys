@@ -162,8 +162,8 @@
             }
 
             // Initialize local database
-            await إفهمDB.init();
-            await إفهمEducation.init();
+            await StudyHubDB.init();
+            await StudyHubEducation.init();
 
             let materials = [];
             let subjects = [];
@@ -171,8 +171,8 @@
             // Load subjects and materials
             async function loadData() {
 
-                subjects = await إفهمEducation.getSubjects();
-                materials = await إفهمEducation.getMaterials();
+                subjects = await StudyHubEducation.getSubjects();
+                materials = await StudyHubEducation.getMaterials();
 
                 populateSubjectFilter();
                 renderMaterials();
