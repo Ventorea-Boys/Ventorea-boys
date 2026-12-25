@@ -7,7 +7,7 @@ module.exports = async function handler(req, res) {
   try {
     const response = await fetch(
       SUPABASE_URL + "/rest/v1/study_section_rankings?select=section_key,section_title,student_count,usage_count,updated_at&order=usage_count.desc,student_count.desc&limit=30",
-      { headers: { apikey: PUBLISHABLE_KEY, Authorization: "Bearer " + PUBLISHABLE_KEY }, signal: AbortSignal.timeout(8000) }
+      { headers: { apikey: PUBLISHABLE_KEY }, signal: AbortSignal.timeout(8000) }
     );
     if (!response.ok) {
       console.error("Section ranking read failed", { status: response.status });
