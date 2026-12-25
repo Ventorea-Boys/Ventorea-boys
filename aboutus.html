@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1e">
+    <meta name="description" content="تعرف على منصة إفهم وأدواتها التعليمية لمساعدة الطلاب على تنظيم الدراسة ومراجعة الدروس.">
+    <title>عن إفهم | منصة تعليمية للطلاب</title>
+    <link rel="icon" type="image/png" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+    <script src="theme.js?v=appearance-global-20261215" defer></script>
+    <link rel="stylesheet" href="support.css?v=smart-support-20261215">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-container">
+            <a href="./" class="navbar-brand">
+                <img class="navbar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="Efham Education">
+                <div><h2>إفهم</h2><span>التعليم في مصر</span></div>
+            </a>
+            <nav class="navbar-links" id="navbarLinks">
+                <a href="./">الرئيسية</a>
+                <a href="./features">المميزات</a>
+                <a href="./subjects">المواد</a>
+                <a href="./aboutus" class="active">عن المنصة</a>
+                <a href="./#contact">تواصل معنا</a>
+            </nav>
+            <div class="navbar-actions">
+                <a href="./login" class="btn btn-secondary" id="loginButton">سجّل دخولك</a>
+                <a href="./register" class="btn btn-primary" id="registerButton">ابدأ الآن</a>
+                <a href="./dashboard" class="btn btn-primary hidden" id="dashboardButton">لوحة التحكم</a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الفاتح" aria-pressed="false" title="تغيير المظهر">☀️</button>
+                <button class="mobile-nav-button" id="mobileNavButton" aria-label="افتح القائمة" aria-expanded="false">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="section" id="about">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-label">عن إفهم</div>
+                    <h1>مذاكرتك في مكان واحد</h1>
+                    <p>إفهم منصة تعليمية تساعد الطلاب على ترتيب الدراسة والوصول إلى أدوات المراجعة والتدريب بسهولة.</p>
+                </div>
+                <div class="features-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h2>نظّم موادك</h2>
+                        <p>اجمع المواد والملفات والملاحظات التعليمية في مكان واحد، وارجع للمحتوى الذي تحتاجه وقت المذاكرة.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon">📝</div>
+                        <h2>راجع وتدرّب</h2>
+                        <p>استخدم الملخصات والاختبارات لمراجعة الدروس، وتابع نتائجك وتقدمك الدراسي.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h2>استفد من أدوات الذكاء الاصطناعي</h2>
+                        <p>أنشئ ملخصات واختبارات من ملفاتك، واسأل Neo AI عن استخدام المنصة. تحتاج ميزات الذكاء الاصطناعي إلى اتصال بالإنترنت.</p>
+                    </article>
+                </div>
+                <div class="hero-buttons" style="justify-content:center;margin-top:34px">
+                    <a href="./register" class="btn btn-primary btn-large" id="heroStartButton">ابدأ استخدام إفهم ←</a>
+                    <a href="./subjects" class="btn btn-secondary btn-large">استكشف المواد</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span>© 2026 إفهم. كل الحقوق محفوظة.</span>
+                <nav class="legal-links" aria-label="Legal pages">
+                    <a href="./privacy">سياسة الخصوصية</a>
+                    <a href="./terms">الشروط والأحكام</a>
+                    <a href="./#contact">تواصل معنا</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+    <script src="auth.js?v=session-ready-20261214"></script>
+    <script src="index.js"></script>
+    <script src="support.js?v=public-guest-chat-20261225"></script>
+</body>
+</html>
