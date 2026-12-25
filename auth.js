@@ -117,8 +117,8 @@
     }
 
     function getAuthRedirectUrl() {
-        const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-        const base = isLocal ? window.location.origin : "https://www.efham.pro";
+        const isLoopback = window.location.hostname === "127.0.0.1";
+        const base = isLoopback ? window.location.origin : "https://www.efham.pro";
         return base + "/login";
     }
 
