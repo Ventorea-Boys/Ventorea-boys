@@ -234,6 +234,23 @@ const StudyHubHome = (() => {
     }
 
     // Initialize homepage
+    function setupContactForm() {
+        const form = document.getElementById("contactForm");
+        if (!form) return;
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = document.getElementById("contactName").value.trim();
+            const email = document.getElementById("contactEmail").value.trim();
+            const message = document.getElementById("contactMessage").value.trim();
+            const status = document.getElementById("contactStatus");
+            const subject = encodeURIComponent("رسالة من موقع إفهم");
+            const body = encodeURIComponent(`الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`);
+            status.textContent = "افتح تطبيق البريد واضغط إرسال لإتمام التواصل.";
+            window.location.href = `mailto:ventorea.boys.support@gmail.com?subject=${subject}&body=${body}`;
+        });
+    }
+
     async function init() {
 
         setupLanguage();
@@ -241,6 +258,8 @@ const StudyHubHome = (() => {
         setupThemeToggle();
 
         setupCleanSectionRoute();
+
+        setupContactForm();
 
         setupMobileNavigation();
 
