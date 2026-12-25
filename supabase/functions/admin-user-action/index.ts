@@ -39,6 +39,10 @@ Deno.serve(async (req) => {
     const { data: target, error: targetErr } = await db.auth.admin.getUserById(targetId);
     if (targetErr || !target.user) return reply({ error: "User not found." }, 404, origin);
     if (ADMINS.has((target.user.email || "").trim().toLowerCase())) return reply({ error: "Admin accounts are protected." }, 400, origin);
+    const revokeSessions = async () => {
+      const { error } = await db.rpc("admin_revoke_user_sessions", { target_user_id: targetId });
+      if (error) throw error;
+    };
 
     let metadata: Record<string, unknown> = {};
     if (action === "warn") {
@@ -50,10 +54,12 @@ Deno.serve(async (req) => {
     } else if (action === "temp_ban") {
       const days = Number(body.days);
       if (![1, 3, 7, 14, 30, 90].includes(days)) return reply({ error: "Choose a supported ban duration." }, 400, origin);
-      const { error } = await db.auth.admin.updateUserById(targetId, { ban_duration: `${days}d` });
+      await revokeSessions();
+      const { error } = await db.auth.admin.updateUserById(targetId, { ban_duration: `${days * 24}h` });
       if (error) throw error;
       metadata = { days };
     } else if (action === "permanent_ban" || action === "deactivate") {
+      await revokeSessions();
       const { error } = await db.auth.admin.updateUserById(targetId, { ban_duration: "876000h" });
       if (error) throw error;
       if (action === "deactivate") {
@@ -69,6 +75,7 @@ Deno.serve(async (req) => {
       }
     } else if (action === "delete") {
       if (body.confirmation !== "DELETE") return reply({ error: "Explicit DELETE confirmation is required." }, 400, origin);
+      await revokeSessions();
       const { error } = await db.auth.admin.deleteUser(targetId, false);
       if (error) throw error;
       metadata = { deleted: true };
