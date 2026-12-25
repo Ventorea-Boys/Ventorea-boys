@@ -21,6 +21,30 @@ const Dashboard = (() => {
         updateElement("userAvatar",first.charAt(0)||"ط");
         const avatar=$("userAvatar");if(avatar)avatar.title=user.name||"طالب";
     }
+    async function loadWarnings(){
+        const section=$("accountWarnings"),container=$("accountWarningList");
+        if(!section||!container||!currentUser)return;
+        const {data,error}=await SupabaseClient.from("user_warnings")
+            .select("id,message,created_at")
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false})
+            .limit(10);
+        if(error){console.warn("Could not load account warnings:",error.message);return;}
+        container.replaceChildren();
+        if(!data?.length){section.hidden=true;return;}
+        data.forEach(warning=>{
+            const item=document.createElement("article");
+            item.style.cssText="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+            const message=document.createElement("p");
+            message.textContent=warning.message;
+            message.style.cssText="margin:0 0 6px;color:#fff;line-height:1.8";
+            const date=document.createElement("small");
+            date.textContent=warning.created_at?new Date(warning.created_at).toLocaleString("ar-EG"):"";
+            date.style.color="#aab8d0";
+            item.append(message,date);container.append(item);
+        });
+        section.hidden=false;
+    }
     async function loadStatistics(){
         if(!currentUser)return;
         const statistics=await StudyHubDB.getStatistics(currentUser.id);
@@ -140,7 +164,7 @@ const Dashboard = (() => {
         if(!studentProfile?.onboarding_completed||new URLSearchParams(location.search).get("setup")==="1")openOnboarding();
         else buildPlan();
     }
-    async function refresh(){await Promise.all([loadStatistics(),loadSubjects(),loadActivity()]);}
+    async function refresh(){await Promise.all([loadStatistics(),loadSubjects(),loadActivity(),loadWarnings()]);}
     async function init(){
         try{
             if(!window.Auth||!window.StudyHubDB||!window.SupabaseClient)throw new Error("تعذر تحميل مكونات المنصة.");
