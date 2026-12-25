@@ -427,7 +427,28 @@ const StudyHubDB = (() => {
                 completed_at: new Date().toISOString()
             }, { onConflict: "id" }).select("*").single();
         if (error) throw error;
-        if (!existing) await addActivity("خلصت درس: " + lesson.title, "lesson", userId);
+        if (!existing) {
+            await addActivity("خلصت درس: " + lesson.title, "lesson", userId);
+            const sectionTitles = {
+                english: "اللغة الإنجليزية",
+                arabic: "اللغة العربية",
+                programming: "البرمجة والذكاء الاصطناعي",
+                history: "التاريخ"
+            };
+            const sectionTitle = sectionTitles[String(lesson.subjectId)] || String(lesson.subjectId || "قسم دراسي").replace(/[-_]+/g, " ");
+            try {
+                const { error: usageError } = await window.SupabaseClient
+                    .from("study_section_usage")
+                    .insert({
+                        user_id: userId,
+                        section_key: String(lesson.subjectId || "general").slice(0, 100),
+                        section_title: sectionTitle.slice(0, 160)
+                    });
+                if (usageError) console.warn("Section usage tracking failed:", usageError.message);
+            } catch (usageError) {
+                console.warn("Section usage tracking failed:", usageError?.message || usageError);
+            }
+        }
         return {
             id: data.id, userId: data.user_id, lessonId: data.lesson_id,
             subjectId: data.subject_id, completed: data.completed,
