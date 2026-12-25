@@ -128,6 +128,9 @@
                 if (!document.hidden && Date.now() - lastRankingRefreshAt >= 60 * 60 * 1000) {
                     void loadGradeRanking(select.value);
                 }
+                if (!document.hidden && Date.now() - lastSectionRankingRefreshAt >= 60 * 60 * 1000) {
+                    void loadSectionRanking();
+                }
             };
             window.setInterval(refreshIfDue, 60 * 60 * 1000);
             document.addEventListener("visibilitychange", refreshIfDue);
