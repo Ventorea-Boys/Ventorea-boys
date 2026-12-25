@@ -4,13 +4,13 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v58";
+const CACHE_VERSION = "studyhub-v68";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
     ["login", "login.html"], ["register", "register.html"],
     ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
-    ["materials", "subjects.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
+    ["materials", "materials.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
     ["profile", "profile.html"], ["admin", "admin.html"], ["admin.en", "admin.en.html"], ["welcome", "welcome.html"],
     ["privacy", "privacy.html"], ["terms", "terms.html"], ["contact", "contact.html"],
     ["features", "index.html"], ["about", "index.html"], ["aboutus", "aboutus.html"]
@@ -84,7 +84,31 @@ const APP_FILES = [
     "./admin.css?v=admin-activity-20261224",
     "./admin.js?v=admin-activity-20261224",
     "./admin.en.html",
-    "./admin-en.js?v=admin-english-20261224"
+    "./admin-en.js?v=admin-english-20261224",
+    "./theme.css",
+    "./theme.css?v=appearance-global-20261215",
+    "./theme.js",
+    "./theme.js?v=appearance-global-20261215",
+    "./theme.js?v=appearance-20261215",
+    "./auth.js?v=session-ready-20261214",
+    "./auth.js?v=ranking-20261214",
+    "./auth.js?v=admin-users-20261224",
+    "./auth.js?v=admin-access-20261225",
+    "./auth.js?v=password-reset-20261219",
+    "./auth.css?v=password-reset-20261219",
+    "./admin.css?v=admin-users-20261224",
+    "./admin.js?v=admin-users-20261224",
+    "./i18n.js?v=msa-arabic-20261214",
+    "./i18n.js?v=arabic-only-20261214",
+    "./i18n.js?v=ranking-grade-20261215",
+    "./i18n.js?v=pdf-learning-1",
+    "./support.css?v=smart-support-20261218",
+    "./profile.js?v=email-phone-contact-20261225",
+    "./auth.css?v=google-oauth-20261214",
+    "./auth.css?v=email-register-20261214",
+    "./auth.js?v=auth-confirmation-20261215",
+    "./dashboard.js?v=diagnostic-20261215",
+    "./admin-en.js?v=admin-users-20261224"
 ];
 
 // Install and cache local files

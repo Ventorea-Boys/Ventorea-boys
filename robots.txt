@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.en
+Disallow: /profile
+Disallow: /results
+Disallow: /dashboard
+Disallow: /subjects
+Disallow: /materials
+Disallow: /quizzes
+Disallow: /ai-study
+
+Sitemap: https://www.efham.pro/sitemap.xml

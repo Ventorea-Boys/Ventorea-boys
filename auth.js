@@ -26,7 +26,7 @@
         }
     );
 
-    const ADMIN_EMAIL = "yoyo.mohammed.zakarea@gmail.com";
+    const ADMIN_EMAILS = new Set(["yoyo.mohammed.zakarea@gmail.com", "alielbar615@gmail.com"]);
     const AUDIT_EVENT_FIELDS = Object.freeze({
         document_uploaded: ["file_size_bytes"], document_replaced: ["file_size_bytes"],
         quiz_generated: ["question_count"], quiz_submitted: ["question_count", "score_percentage"],
@@ -69,7 +69,7 @@
     }
 
     function addAdminNavigation(user) {
-        if ((user?.email || "").trim().toLowerCase() !== ADMIN_EMAIL) return;
+        if (!ADMIN_EMAILS.has((user?.email || "").trim().toLowerCase())) return;
         document.querySelectorAll(".sidebar-nav").forEach(nav => {
             const existing = nav.querySelector("[data-admin-nav]");
             if (existing) { existing.hidden = false; return; }

@@ -49,16 +49,20 @@ test("recovers complete questions from partially malformed JSON", () => {
 test("exam endpoint retries malformed output and returns a validated batch", async () => {
   const originalFetch = globalThis.fetch;
   const originalKey = process.env.NVIDIA_API_KEY;
+  const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   process.env.NVIDIA_API_KEY = "test-only";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/auth/v1/user")) return Response.json({ id: "test-user" });
+    if (String(url).includes("/rpc/consume_ai_api_rate_limit")) return Response.json(true);
     const content = ++calls === 1 ? "غير مكتمل" : JSON.stringify({ questions: [question(1)] });
     return Response.json({ choices: [{ message: { content }, finish_reason: "stop" }] });
   };
   let status, payload;
   const response = { setHeader() {}, status(n) { status = n; return this; }, json(value) { payload = value; return this; } };
   try {
-    await examHandler({ method: "POST", body: { text: "نص المحاضرة", count: 1, previousQuestions: [] } }, response);
+    await examHandler({ method: "POST", headers: { authorization: "Bearer test-jwt" }, body: { text: "نص المحاضرة", count: 1, previousQuestions: [] } }, response);
     assert.equal(status, 200);
     assert.equal(calls, 2);
     assert.equal(payload.questions[0].correct_index, 1);
@@ -66,22 +70,28 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
     globalThis.fetch = originalFetch;
     if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
     else process.env.NVIDIA_API_KEY = originalKey;
+    if (originalServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceKey;
   }
 });
 
 test("exam endpoint keeps valid questions and retries only missing ones", async () => {
   const originalFetch = globalThis.fetch;
   const originalKey = process.env.NVIDIA_API_KEY;
+  const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   process.env.NVIDIA_API_KEY = "test-only";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/auth/v1/user")) return Response.json({ id: "test-user" });
+    if (String(url).includes("/rpc/consume_ai_api_rate_limit")) return Response.json(true);
     const questions = ++calls === 1 ? [question(1), question(2)] : [question(3)];
     return Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) }, finish_reason: "stop" }] });
   };
   let status, payload;
   const response = { setHeader() {}, status(n) { status = n; return this; }, json(value) { payload = value; return this; } };
   try {
-    await examHandler({ method: "POST", body: { text: "Lesson", count: 2, previousQuestions: [question(1).question] } }, response);
+    await examHandler({ method: "POST", headers: { authorization: "Bearer test-jwt" }, body: { text: "Lesson", count: 2, previousQuestions: [question(1).question] } }, response);
     assert.equal(status, 200);
     assert.equal(calls, 2);
     assert.deepEqual(payload.questions.map(q => q.question), [question(2).question, question(3).question]);
@@ -89,5 +99,7 @@ test("exam endpoint keeps valid questions and retries only missing ones", async 
     globalThis.fetch = originalFetch;
     if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
     else process.env.NVIDIA_API_KEY = originalKey;
+    if (originalServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceKey;
   }
 });

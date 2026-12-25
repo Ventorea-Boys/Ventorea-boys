@@ -81,8 +81,18 @@ export async function readCompletion(response, onText = () => {}) {
 
 export async function requestNvidia(mode, text, question = "", onText = () => {}) {
   try {
+    const client = window.SupabaseClient;
+    if (!client?.auth) throw new Error("سجّل الدخول لاستخدام المساعد الدراسي.");
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session?.access_token) {
+      throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+    }
     const response = await fetch("/api/nvidia-study", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionData.session.access_token
+      },
       body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
     });
     return await readCompletion(response, onText);

@@ -13,6 +13,12 @@
     <script src="i18n.js?v=ranking-grade-20261215" defer></script>
     <style>
         .ranking-intro { margin-bottom: 24px; }
+        .section-ranking-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+        .section-ranking-row:last-child{border-bottom:0}
+        .section-ranking-count{text-align:center;font-weight:800}
+        .section-ranking-count small{display:block;color:#aab8d0;font-size:11px;font-weight:400;margin-top:4px}
+        @media(max-width:650px){.section-ranking-row{grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px}}
+
         .ranking-intro p { color: #aab8d0; margin-top: 8px; }
         .ranking-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
         .ranking-stat { padding: 18px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; background: rgba(255,255,255,.04); }
@@ -91,6 +97,15 @@
                 <h2>تصنيف الطلاب ومستوياتهم</h2>
                 <p>التصنيف متاح للجميع. يبدأ كل طالب من المستوى الأول ويتقدم عند اجتياز الاختبارات.</p>
             </div>
+            <section class="ranking-panel" id="sectionRankingPanel" style="margin-bottom:22px">
+                <div class="ranking-panel-head">
+                    <div><h3>الأقسام الأكثر استخدامًا</h3><p>ترتيب الأقسام حسب نشاط الطلاب خلال آخر 30 يومًا، ويتحدّث كل ساعة.</p></div>
+                    <span id="sectionRankingUpdated" class="ranking-you">جارٍ التحديث...</span>
+                </div>
+                <div id="sectionRankingList" class="ranking-list">
+                    <div class="ranking-loading">جارٍ تحميل ترتيب الأقسام...</div>
+                </div>
+            </section>
             <div class="ranking-summary">
                 <div class="ranking-stat"><strong id="rankingStudents">—</strong><span>طلاب في التصنيف</span></div>
                 <div class="ranking-stat"><strong id="rankingExams">—</strong><span>اختبارات مكتملة</span></div>
@@ -118,7 +133,7 @@
     </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="auth.js?v=ranking-20261214"></script>
+<script src="auth.js?v=admin-access-20261225"></script>
 <script src="ranking.js?v=hourly-ranking-20261225"></script>
 <script>
     const menuButton = document.getElementById("menuButton");
