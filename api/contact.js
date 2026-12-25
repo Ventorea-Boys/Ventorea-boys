@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        from: "Efham Website <website@ventoreastudios.online>",
+        from: "Efham Website <website@mail.efham.pro>",
         to: ["ventorea.boys.support@gmail.com"],
         reply_to: email,
         subject: "رسالة جديدة من إفهم: " + name.slice(0, 80),
