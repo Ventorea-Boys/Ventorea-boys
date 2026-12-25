@@ -20,3 +20,7 @@
 
 .admin-directory-section{margin:22px 0 28px}.admin-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.admin-directory-heading h3{margin:0;font-size:19px}.admin-directory-table{min-width:1080px}.admin-directory-table td{line-height:1.6}.admin-contact{display:block;direction:ltr;text-align:right;overflow-wrap:anywhere}.admin-secondary{display:block;margin-top:3px;color:var(--dash-muted);font-size:12px}.admin-activity-summary{min-width:180px}
 @media(max-width:760px){.admin-directory-heading{align-items:flex-start;flex-direction:column}.admin-directory-table{min-width:980px}}
+
+.admin-manage-button{border:1px solid rgba(120,170,255,.35);border-radius:9px;padding:8px 12px;background:rgba(52,120,246,.16);color:#dce8ff;font-weight:700;cursor:pointer;white-space:nowrap}
+.admin-manage-button:hover{background:rgba(52,120,246,.3)}
+.admin-directory-table{min-width:1180px}
