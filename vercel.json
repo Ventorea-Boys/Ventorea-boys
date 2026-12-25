@@ -12,10 +12,5 @@
       "permanent": true
     }
   ],
-  "rewrites": [
-    {
-      "source": "/aboutus",
-      "destination": "/index.html"
-    }
-  ]
+  "rewrites": []
 }
