@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
         id: user.id,
         full_name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
         email: user.email || "",
-        phone: profile?.contact_phone || user.phone || "",
+        phone: profile?.contact_phone || "",
         created_at: user.created_at || profile?.created_at || null,
         storage_used_bytes: storageByUser.get(user.id) || 0
       };

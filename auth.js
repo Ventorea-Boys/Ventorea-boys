@@ -91,7 +91,7 @@
             name: profile?.full_name || metadata.full_name || metadata.name || user.email?.split("@")[0] || "طالب",
             avatarUrl: metadata.avatar_url || "",
             email: user.email || "",
-            phone: profile?.contact_phone || user.phone || "",
+            phone: profile?.contact_phone || "",
             createdAt: user.created_at || null
         };
     }
