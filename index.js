@@ -234,21 +234,42 @@ const StudyHubHome = (() => {
         });
     }
 
-    // Initialize homepage
+    // Send contact messages through the website API
     function setupContactForm() {
         const form = document.getElementById("contactForm");
         if (!form) return;
 
-        form.addEventListener("submit", event => {
+        const submitButton = form.querySelector('button[type="submit"]');
+        const status = document.getElementById("contactStatus");
+
+        form.addEventListener("submit", async event => {
             event.preventDefault();
-            const name = document.getElementById("contactName").value.trim();
-            const email = document.getElementById("contactEmail").value.trim();
-            const message = document.getElementById("contactMessage").value.trim();
-            const status = document.getElementById("contactStatus");
-            const subject = encodeURIComponent("رسالة من موقع إفهم");
-            const body = encodeURIComponent(`الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`);
-            status.textContent = "افتح تطبيق البريد واضغط إرسال لإتمام التواصل.";
-            window.location.href = `mailto:ventorea.boys.support@gmail.com?subject=${subject}&body=${body}`;
+            if (!form.reportValidity()) return;
+
+            const payload = {
+                name: document.getElementById("contactName").value.trim(),
+                email: document.getElementById("contactEmail").value.trim(),
+                message: document.getElementById("contactMessage").value.trim(),
+                website: document.getElementById("contactWebsite")?.value.trim() || ""
+            };
+
+            submitButton.disabled = true;
+            status.textContent = "جارٍ إرسال رسالتك...";
+            try {
+                const response = await fetch("/api/contact", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || "تعذر إرسال رسالتك.");
+                form.reset();
+                status.textContent = result.message || "تم إرسال رسالتك بنجاح. شكرًا لتواصلك.";
+            } catch (error) {
+                status.textContent = error.message || "تعذر إرسال رسالتك الآن. حاول مرة أخرى.";
+            } finally {
+                submitButton.disabled = false;
+            }
         });
     }
 

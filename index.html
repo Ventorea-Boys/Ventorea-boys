@@ -406,10 +406,10 @@
                 <div class="section-header">
                     <div class="section-label">تواصل معنا</div>
                     <h2>إحنا جاهزين نساعدك</h2>
-                    <p>اكتب رسالتك، وسنفتحها لك في تطبيق البريد لإرسالها إلى فريق إفهم.</p>
+                    <p>اكتب رسالتك وسيتم إرسالها مباشرةً إلى فريق إفهم.</p>
                 </div>
                 <div class="contact-card">
-                    <form id="contactForm" class="contact-form">
+                    <form id="contactForm" class="contact-form" method="post" action="/api/contact">
                         <div class="contact-field">
                             <label for="contactName">اسمك</label>
                             <input id="contactName" name="name" type="text" maxlength="80" autocomplete="name" required>
@@ -421,9 +421,10 @@
                         <div class="contact-field">
                             <label for="contactMessage">رسالتك</label>
                             <textarea id="contactMessage" name="message" rows="5" maxlength="5000" required></textarea>
+                            <div class="contact-honeypot" aria-hidden="true"><label for="contactWebsite">اترك هذا الحقل فارغًا</label><input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
                         </div>
                         <div class="contact-actions">
-                            <button class="btn btn-primary" type="submit">افتح البريد لإرسال الرسالة</button>
+                            <button class="btn btn-primary" type="submit">إرسال الرسالة</button>
                             <span id="contactStatus" class="contact-status" role="status" aria-live="polite"></span>
                         </div>
                     </form>
