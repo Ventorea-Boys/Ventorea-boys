@@ -1,15 +1,7 @@
-/* Neo AI support chat. Uses the signed-in Supabase session. */
+/* Public Neo AI support chat. No account required. */
 (() => {
-  const SUPABASE_URL = "https://vxvedvozfyjgyvwutjdr.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6";
   const init = () => {
     if (document.getElementById("efham-support-launcher")) return;
-    if (!window.SupabaseClient && window.supabase?.createClient) {
-      window.SupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-    }
-
     const launcher = document.createElement("button");
     launcher.id = "efham-support-launcher";
     launcher.type = "button";
@@ -29,7 +21,7 @@
         <button class="efham-support-close" type="button" aria-label="إغلاق">×</button>
       </header>
       <div class="efham-support-messages" aria-live="polite">
-        <div class="efham-support-message bot">أهلًا بك! أنا مساعد Neo AI في إفهم. أقدر أساعدك في تسجيل الدخول، الملف الشخصي، الاختبارات، أو حل مشكلات المنصة. تحب أساعدك في إيه؟</div>
+        <div class="efham-support-message bot">أهلًا بك! تقدر تستخدم Neo AI من غير تسجيل دخول. أساعدك في استخدام إفهم وحل مشكلات المنصة. تحب أساعدك في إيه؟</div>
       </div>
       <div class="efham-support-suggestions">
         <button type="button" data-question="مش عارف أسجل الدخول">مشكلة في الدخول</button>
@@ -40,7 +32,7 @@
         <input type="text" maxlength="1500" placeholder="اكتب سؤالك عن استخدام إفهم..." aria-label="اكتب رسالتك">
         <button type="button" aria-label="إرسال">➤</button>
       </div>
-      <div class="efham-support-note">Neo AI مخصص للمساعدة في استخدام المنصة فقط.</div>`;
+      <div class="efham-support-note">Neo AI مخصص للمساعدة في استخدام المنصة فقط. لا ترسل كلمة مرور أو رمز تحقق أو معلومات خاصة.</div>`;
     document.body.append(launcher, panel);
 
     const messages = panel.querySelector(".efham-support-messages");
@@ -76,38 +68,11 @@
       messages.scrollTop = messages.scrollHeight;
       try {
         if (!navigator.onLine) throw new Error("Neo AI يحتاج إلى اتصال بالإنترنت. يمكنك متابعة استخدام الصفحات المحفوظة دون إنترنت.");
-        const client = window.SupabaseClient;
-        if (!client) throw new Error("تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
-        const getAccessToken = async () => {
-          const { data, error } = await client.auth.getSession();
-          if (error) throw error;
-          if (data.session?.access_token) return data.session.access_token;
-
-          const refreshed = await client.auth.refreshSession();
-          if (refreshed.error) throw refreshed.error;
-          const token = refreshed.data.session?.access_token;
-          if (!token) throw new Error("سجّل دخولك أولًا، ثم افتح Neo AI مرة أخرى.");
-          return token;
-        };
-
-        const request = accessToken => fetch("/api/support-chat", {
+        const response = await fetch("/api/support-chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message, history })
         });
-
-        let response = await request(await getAccessToken());
-        if (response.status === 401) {
-          // Supabase may have rotated the refresh token or updated the session
-          // after getSession returned. Refresh once, then read the stored session
-          // again to ensure the retry uses the latest access token.
-          const refreshed = await client.auth.refreshSession();
-          if (refreshed.error) {
-            throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم جرّب Neo AI.");
-          }
-          const freshToken = await getAccessToken();
-          response = await request(freshToken);
-        }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "تعذر إرسال رسالتك.");
         const answer = String(result.answer || "").trim();
