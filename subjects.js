@@ -31,32 +31,24 @@ function validatePdf(file){
 }
 async function uploadStoragePdf(file,statusLabel){
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
- // Wait for Supabase auth initialization so the persisted session is fully restored.
  try{await Auth.ready;}catch(error){console.warn("Auth initialization before PDF upload failed:",error);}
- let {data:{session},error:sessionError}=await client.auth.getSession();
- // Recover a missing/expired access token from the persisted refresh token before failing the upload.
- if(sessionError||!session?.access_token){
-  const refreshed=await client.auth.refreshSession();
-  session=refreshed.data?.session||null;
-  sessionError=refreshed.error||null;
- }
- if(sessionError||!session?.access_token){
-  throw new Error("تعذر تجديد جلسة الدخول تلقائيًا. سجّل الدخول مرة أخرى ثم أعد رفع الملف.");
- }
  $("uploadStatus").textContent=statusLabel;
- return new Promise((resolve,reject)=>{
-  const upload=new tus.Upload(file,{
-   endpoint:"https://"+PROJECT_ID+".supabase.co/storage/v1/upload/resumable",
-   retryDelays:[0,3000,5000,10000,20000],
-   headers:{authorization:"Bearer "+session.access_token,apikey:"sb_publishable_zRfjGQZLDcNwgVIJuB61xQ_BVfZlb6"},
-   uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
-   metadata:{bucketName:BUCKET,objectName:path,contentType:"application/pdf",cacheControl:"3600"},
-   onError:error=>reject(new Error("فشل رفع الملف إلى التخزين: "+(error?.message||String(error)))),
-   onProgress:(sent,total)=>{$("uploadProgress").style.width=((sent/total)*100).toFixed(1)+"%";$("uploadStatus").textContent=statusLabel+" · "+Math.round(sent/total*100)+"٪";},
-   onSuccess:()=>resolve(path)
-  });
-  upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start();}).catch(reject);
+ // Use Supabase's native Storage client. It refreshes auth tokens automatically,
+ // unlike manually attaching a possibly stale token to a separate TUS request.
+ let result=await client.storage.from(BUCKET).upload(path,file,{
+  contentType:"application/pdf",cacheControl:"3600",upsert:false
  });
+ if(result.error&&/token|jwt|auth|session|expired/i.test(result.error.message||"")){
+  const refreshed=await client.auth.refreshSession();
+  if(refreshed.error||!refreshed.data?.session?.access_token){
+   throw new Error("انتهت جلسة الدخول وتعذر تجديدها. سجّل الدخول مرة أخرى ثم أعد رفع الملف.");
+  }
+  result=await client.storage.from(BUCKET).upload(path,file,{
+   contentType:"application/pdf",cacheControl:"3600",upsert:false
+  });
+ }
+ if(result.error)throw new Error("فشل رفع الملف إلى التخزين: "+(result.error.message||"خطأ غير معروف"));
+ return path;
 }
 async function uploadPdf(file){
  if(!file)return;
