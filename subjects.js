@@ -245,14 +245,28 @@ function getResponseView(){
  return responseViewPromise;
 }
 async function invokeStudy(body){
- const {data,error}=await client.functions.invoke("study-assistant",{body});
- if(error){
-  let detail="";try{detail=await error.context?.json?.();}catch{}
-  const failure=new Error(detail?.error||error.message||"تعذر الاتصال بالمساعد.");
-  failure.retryable=!error.context;throw failure;
+ // PDF parsing and long exam generation may leave an old access token in the tab.
+ // Refresh once and retry when the Edge Function reports an expired/invalid session.
+ let result=await client.functions.invoke("study-assistant",{body});
+ if(result.error){
+  let detail="";
+  try{detail=await result.error.context?.json?.();}catch{}
+  const message=String(detail?.error||result.error.message||"");
+  if(/جلسة الدخول غير صالحة|انتهت جلسة الدخول|invalid.*session|expired.*token|jwt expired/i.test(message)){
+   const refreshed=await client.auth.refreshSession();
+   if(refreshed.error||!refreshed.data?.session?.access_token){
+    throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد المحاولة.");
+   }
+   result=await client.functions.invoke("study-assistant",{body});
+  }
  }
- if(data?.error)throw new Error(data.error);
- return data;
+ if(result.error){
+  let detail="";try{detail=await result.error.context?.json?.();}catch{}
+  const failure=new Error(detail?.error||result.error.message||"تعذر الاتصال بالمساعد.");
+  failure.retryable=!result.error.context;throw failure;
+ }
+ if(result.data?.error)throw new Error(result.data.error);
+ return result.data;
 }
 async function generateLectureExam(count,view){
  const text=await getStudyText(view.progress);
