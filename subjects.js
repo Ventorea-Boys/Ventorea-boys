@@ -31,8 +31,18 @@ function validatePdf(file){
 }
 async function uploadStoragePdf(file,statusLabel){
  const path=user.id+"/"+crypto.randomUUID()+".pdf";
- const {data:{session},error:sessionError}=await client.auth.getSession();
- if(sessionError||!session?.access_token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مجددًا.");
+ // Wait for Supabase auth initialization so the persisted session is fully restored.
+ try{await Auth.ready;}catch(error){console.warn("Auth initialization before PDF upload failed:",error);}
+ let {data:{session},error:sessionError}=await client.auth.getSession();
+ // Recover a missing/expired access token from the persisted refresh token before failing the upload.
+ if(sessionError||!session?.access_token){
+  const refreshed=await client.auth.refreshSession();
+  session=refreshed.data?.session||null;
+  sessionError=refreshed.error||null;
+ }
+ if(sessionError||!session?.access_token){
+  throw new Error("تعذر تجديد جلسة الدخول تلقائيًا. سجّل الدخول مرة أخرى ثم أعد رفع الملف.");
+ }
  $("uploadStatus").textContent=statusLabel;
  return new Promise((resolve,reject)=>{
   const upload=new tus.Upload(file,{
