@@ -48,9 +48,11 @@ test("recovers complete questions from partially malformed JSON", () => {
 
 test("exam endpoint retries malformed output and returns a validated batch", async () => {
   const originalFetch = globalThis.fetch;
-  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;\n  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
   const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";\n  process.env.CLOUDFLARE_API_TOKEN = "test-only";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-only";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
   globalThis.fetch = async (url) => {
@@ -99,8 +101,10 @@ test("exam endpoint keeps valid questions and retries only missing ones", async 
     assert.deepEqual(payload.questions.map(q => q.question), [question(2).question, question(3).question]);
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
-    else process.env.NVIDIA_API_KEY = originalKey;
+    if (originalAccountId === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = originalAccountId;
+    if (originalKey === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = originalKey;
     if (originalServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     else process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceKey;
   }
