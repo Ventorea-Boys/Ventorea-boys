@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION = "studyhub-v72";
+const CACHE_VERSION = "studyhub-v73";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -53,6 +53,7 @@ const APP_FILES = [
     "./support.js",
     "./support.js?v=public-guest-chat-20261225",
     "./study-nvidia.mjs",
+    "./study-nvidia.mjs?v=summary-pipeline-20261227-parallel",
     "./study-response.mjs",
     "./study-response.mjs?v=visual-study-aids-20261224",
     "./summary-report.mjs?v=visual-study-aids-20261224",
