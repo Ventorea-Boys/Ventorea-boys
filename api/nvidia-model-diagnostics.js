@@ -4,7 +4,7 @@ const { authorizeAndLimit } = requestGuard;
 export const config = { maxDuration: 300 };
 
 const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
-const ADMIN_EMAIL = "alielbar615@gmail.com";
+const ADMIN_EMAILS = ["yoyo.mohammed.zakarea@gmail.com", "alielbar615@gmail.com"];
 
 // All entries below are listed by NVIDIA as Free Endpoint models.
 const MODELS = [
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
 
   const user = await authorizeAndLimit(req, res, "nvidia-model-diagnostics", 1, 3600);
   if (!user) return;
-  if (String(user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+  if (!ADMIN_EMAILS.includes(String(user.email || "").trim().toLowerCase())) {
     return res.status(404).json({ error: "Not found." });
   }
 
