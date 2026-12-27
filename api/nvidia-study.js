@@ -15,7 +15,7 @@ function send(res, status, error) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return send(res, 405, "طريقة الطلب غير مدعومة.");
-  if (!await authorizeAndLimit(req, res, "nvidia-study", 30, 600)) return;
+  if (!await authorizeAndLimit(req, res, "huggingface-study", 30, 600)) return;
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
-        model: MODEL, stream: true, max_tokens: mode === "summary-final" ? 4096 : 2048, temperature: 0.3,
+        model: MODEL, stream: true, max_tokens: mode === "summary-final" ? 4096 : 2048, temperature: 0.3, reasoning_effort: "low",
         messages: [
           { role: "system", content: INSTRUCTIONS },
           { role: "user", content: task + "\n\nالمادة:\n" + text }
