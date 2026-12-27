@@ -51,6 +51,6 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
     return res.status(error instanceof CloudflareError ? error.status : 502)
-      .json({ error: error instanceof NvidiaError ? error.message : "تعذر إنشاء الأسئلة الآن." });
+      .json({ error: error instanceof CloudflareError ? error.message : "تعذر إنشاء الأسئلة الآن." });
   }
 };
