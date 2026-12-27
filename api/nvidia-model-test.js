@@ -24,6 +24,10 @@ export default async function handler(req, res) {
 
   const user = await authorizeAndLimit(req, res, "nvidia-model-test", 1, 900);
   if (!user) return;
+  const adminEmails = new Set(["yoyo.mohammed.zakarea@gmail.com", "alielbar615@gmail.com"]);
+  if (!adminEmails.has(String(user.email || "").trim().toLowerCase())) {
+    return reply(res, 403, { error: "Admin access required." });
+  }
 
   const key = process.env.NVIDIA_API_KEY;
   if (!key) return reply(res, 503, { error: "NVIDIA_API_KEY is not configured." });
