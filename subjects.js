@@ -322,12 +322,12 @@ async function compressLessonImage(file){
   return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر قراءة الصورة."));reader.readAsDataURL(blob);});
  }finally{bitmap.close?.();}
 }
-async function extractLessonImages(files,details,onProgress){
+async function extractLessonImages(files,onProgress){
  const images=[];
  for(let i=0;i<files.length;i++){onProgress("تجهيز الصورة "+(i+1)+" من "+files.length+"...");images.push(await compressLessonImage(files[i]));}
  const token=await getVisionAccessToken();
  onProgress("يقرأ الذكاء الاصطناعي نصوص الصور...");
- const response=await fetch("/api/vision-study",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({images,lesson:details}),signal:AbortSignal.timeout(150000)});
+ const response=await fetch("/api/vision-study",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({images}),signal:AbortSignal.timeout(150000)});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||"تعذر استخراج النص من الصور.");
  if(typeof data.text!=="string"||!data.text.trim())throw new Error("لم يتمكن الذكاء الاصطناعي من قراءة النصوص. جرّب صورًا أوضح.");
@@ -353,12 +353,11 @@ async function requestAI(mode){
    else void window.AdminActivity?.record("question_asked");
   }else if(mode==="photo-summary"){
    if(!selectedLessonImages.length)throw new Error("اختر صورة واحدة على الأقل.");
-   const details={grade:$("lessonGrade").value.trim(),term:$("lessonTerm").value.trim(),subject:$("lessonSubject").value.trim(),topic:$("lessonTopic").value.trim()};
    view.progress("جارٍ قراءة صور الدرس...");
-   const source=await extractLessonImages(selectedLessonImages,details,view.progress);
-   const context="بيانات الدرس: "+[details.grade,details.term,details.subject,details.topic].filter(Boolean).join("، ")+"\n\nالنص المستخرج من صور الطالب:\n"+source;
+   const source=await extractLessonImages(selectedLessonImages,view.progress);
+   const context="النص المستخرج من صور الطالب:\n"+source;
    const answer=await summarizeText(context,view.progress,view.update);
-   latestSummaryTitle="ملخص: "+(details.topic||"الدرس المصوّر");latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
+   latestSummaryTitle="ملخص الدرس المصوّر";latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
   }else if(mode==="exam"){
    const data=await generateLectureExam(count,view);void window.AdminActivity?.record("quiz_generated",{question_count:count});view.custom(output=>renderExam(data,output));
   }
