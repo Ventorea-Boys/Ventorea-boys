@@ -231,7 +231,7 @@ async function getStudyText(onProgress) {
   if(!response.ok) throw new Error("تعذر تنزيل ملف المحاضرة.");
   file=new File([await response.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
  }
- const {extractPdfText}=await import("./study-nvidia.mjs?v=summary-pipeline-20261227");
+ const {extractPdfText}=await import("./study-nvidia.mjs?v=lesson-input-photos-20261227");
  const text=await extractPdfText(file,onProgress);
  cachedPdfText={id:selectedDocument.id,text};
  return text;
@@ -323,7 +323,7 @@ async function compressLessonImage(file){
   const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.78));
   if(!blob)throw new Error("تعذر تجهيز الصورة.");
-  if(blob.size>1100000)throw new Error("إحدى الصور كبيرة بعد الضغط. اختر صورة أصغر.");
+  if(blob.size>600000)throw new Error("إحدى الصور كبيرة بعد الضغط. اختر صورة أصغر أو ارفع صورًا أقل.");
   return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذر قراءة الصورة."));reader.readAsDataURL(blob);});
  }finally{bitmap.close?.();}
 }
@@ -349,7 +349,7 @@ async function requestAI(mode){
  setBusy(true);let view;
  try{
   view=await getResponseView();view.start("جارٍ تجهيز طلبك...");
-  const {summarizeText,askAboutText,requestNvidia}=await import("./study-nvidia.mjs");
+  const {summarizeText,askAboutText,requestNvidia}=await import("./study-nvidia.mjs?v=lesson-input-photos-20261227");
   if(mode==="summary"||mode==="ask"){
    const text=await getStudyText(view.progress);
    const answer=mode==="summary"?await summarizeText(text,view.progress,view.update):await askAboutText(text,question,view.update);
