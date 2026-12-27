@@ -39,21 +39,20 @@
 <main class="dashboard-main">
 <header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><h1 class="topbar-title">المواد الدراسية</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">ط</div></div></header>
 <section class="dashboard-section learning-wrap">
-<div class="section-heading"><div><h2>مركز التعلّم الذكي</h2><p>ارفع محاضرتك بصيغة PDF، ثم اطلب ملخصًا أو اختبارًا أو شرحًا من الذكاء الاصطناعي.</p></div></div>
+<div class="section-heading"><div><h2>مركز التعلّم الذكي</h2><p>ارفع محاضرتك بصيغة PDF أو صور، ثم اطلب ملخصًا أو شرحًا أو اختبارًا.</p></div></div>
 <section class="learning-card" id="lesson-source">
-<h3>١. اختر طريقة إدخال الدرس</h3>
-<p class="learning-muted">لخّص درسًا من صور صفحات الكتاب، أو اكتب بيانات الدرس مباشرة. لا تحتاج إلى رفع PDF.</p>
+<h3>١. لخّص الدرس من الصور</h3>
+<p class="learning-muted">ارفع حتى 4 صور واضحة لصفحات الدرس. بيانات الدرس اختيارية وتساعد الذكاء الاصطناعي على فهم السياق.</p>
 <div class="learning-grid">
 <div class="learning-doc">
-<h4>تلخيص من الصور</h4>
 <label for="lessonImages">اختر صور صفحات الدرس</label>
 <input id="lessonImages" class="learning-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-<p class="learning-muted">حتى 4 صور في الطلب. استخدم صورًا واضحة، كاملة، وبإضاءة جيدة.</p>
+<p class="learning-muted">حتى 4 صور في الطلب. استخدم صورًا واضحة وكاملة.</p>
 <div id="lessonImagesPreview" class="learning-muted" aria-live="polite">لم تختر صورًا بعد.</div>
 <div class="learning-actions"><button id="photoSummaryButton" type="button">تلخيص الصور</button></div>
 </div>
 <div class="learning-doc">
-<h4>تلخيص حسب بيانات الدرس</h4>
+<h4>بيانات اختيارية للصور</h4>
 <label for="lessonGrade">الصف الدراسي</label>
 <select id="lessonGrade" class="learning-select">
 <option value="">اختر الصف</option><option>الأول الإعدادي</option><option>الثاني الإعدادي</option><option>الثالث الإعدادي</option><option>الأول الثانوي</option><option>الثاني الثانوي</option><option>الثالث الثانوي</option>
@@ -62,9 +61,8 @@
 <select id="lessonTerm" class="learning-select"><option value="">اختر الفصل</option><option value="الأول">الفصل الدراسي الأول</option><option value="الثاني">الفصل الدراسي الثاني</option></select>
 <label for="lessonSubject">المادة</label>
 <input id="lessonSubject" class="learning-input" maxlength="80" placeholder="مثال: الفيزياء">
-<label for="lessonTopic">اسم الدرس أو الموضوع</label>
+<label for="lessonTopic">اسم الدرس</label>
 <input id="lessonTopic" class="learning-input" maxlength="160" placeholder="مثال: الحركة بعجلة منتظمة">
-<div class="learning-actions"><button id="topicSummaryButton" type="button">إنشاء ملخص للدرس</button></div>
 </div>
 </div>
 </section>
@@ -85,7 +83,7 @@
 <p class="learning-muted">حتى 200 سؤال. يُنشأ الاختبار على دفعات مع عرض التقدم أثناء الإنشاء.</p>
 <div class="learning-actions"><button id="generateExamButton" type="button">إنشاء الاختبار</button></div>
 </section>
-<section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div><div id="lessonSources" class="learning-muted" hidden style="margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)"></div>
+<section class="learning-card"><h3>النتيجة</h3><div id="aiOutput" class="learning-output" aria-live="polite">ستظهر إجابة المساعد هنا.</div>
 <div id="summarySavePanel" hidden style="margin-top:18px;padding:16px;border:1px solid rgba(100,150,255,.28);border-radius:12px">
 <h4>احفظ ملخصك للرجوع إليه</h4>
 <label for="summaryFolderSelect">اختر مجلدًا</label>
@@ -105,7 +103,7 @@
 </section></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="auth.js?v=admin-access-20261225"></script><script src="subjects.js?v=cloudflare-web-search-20261227"></script>
+<script src="auth.js?v=admin-access-20261225"></script><script src="subjects.js?v=files-photos-only-20261227"></script>
 <script src="support.js?v=public-guest-chat-20261225"></script>
 </body></html>
 
