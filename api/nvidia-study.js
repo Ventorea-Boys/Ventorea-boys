@@ -5,6 +5,9 @@ const INSTRUCTIONS = "أنت مساعد دراسي دقيق. استخدم نص �
 import requestGuard from "../lib/request-guard.cjs";
 const { authorizeAndLimit } = requestGuard;
 
+// Allow streamed study responses enough time to finish on Vercel.
+export const config = { maxDuration: 300 };
+
 function send(res, status, error) {
   return res.status(status).json({ error });
 }
@@ -36,7 +39,7 @@ export default async function handler(req, res) {
         : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
   const controller = new AbortController();
   let stage = "connect";
-  let timer = setTimeout(() => controller.abort(), 45000);
+  let timer = setTimeout(() => controller.abort(), 90000);
   res.on("close", () => controller.abort());
   try {
     const upstream = await fetch(ENDPOINT, {
@@ -53,7 +56,7 @@ export default async function handler(req, res) {
     });
     clearTimeout(timer);
     stage = "stream";
-    timer = setTimeout(() => controller.abort(), 90000);
+    timer = setTimeout(() => controller.abort(), 180000);
     if (!upstream.ok || !upstream.body) {
       console.error("NVIDIA response failed", { status: upstream.status });
       return send(res, upstream.status === 429 ? 429 : 502,
