@@ -45,6 +45,40 @@ function render(){
 function stats(){const today=new Date().toLocaleDateString("en-CA");$("userCount").textContent=String(users.length);$("logCount").textContent=String(logs.length);$("todayCount").textContent=String(logs.filter(x=>new Date(x.created_at).toLocaleDateString("en-CA")===today).length);}
 async function loadData(){setStatus(words.loading);const [dir,activity,moderation]=await Promise.all([client.functions.invoke("admin-user-directory"),client.from("admin_activity_logs").select("id,user_id,event_type,file_size_bytes,question_count,score_percentage,attempted_email,created_at").order("created_at",{ascending:false}).limit(500),client.functions.invoke("admin-user-action",{body:{action:"history"}})]);if(dir.error)throw dir.error;if(activity.error)throw activity.error;if(moderation.error)throw moderation.error;users=Array.isArray(dir.data?.users)?dir.data.users:[];logs=[...(activity.data||[]),...(moderation.data?.logs||[]).map(x=>({id:"mod-"+x.id,user_id:x.target_user_id,event_type:"moderation_"+x.action,reason:x.reason,metadata:x.metadata,created_at:x.created_at}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,500);
  const uf=$("userFilter"),ef=$("eventFilter");uf.replaceChildren();const au=document.createElement("option");au.value="";au.textContent=words.allUsers;uf.append(au);users.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=(u.full_name||words.student)+" · "+String(u.id||"").slice(0,8);uf.append(o);});ef.replaceChildren();const ae=document.createElement("option");ae.value="";ae.textContent=words.allActions;ef.append(ae);Object.entries(labels).forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;ef.append(o);});stats();render();setStatus(words.loaded);}
+async function runNvidiaModelTest(){
+ const button=$("runNvidiaModelTest"),root=$("nvidiaModelTestResults");
+ if(!button||!root)return;
+ button.disabled=true;button.textContent="جارٍ اختبار النماذج...";
+ root.hidden=false;root.textContent="قد يستغرق الاختبار بضع دقائق. لا تغلق الصفحة.";
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  const token=sessionData.session?.access_token;
+  if(!token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+  const response=await fetch("/api/nvidia-model-test",{method:"POST",headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||("HTTP "+response.status));
+  root.replaceChildren();
+  const summary=document.createElement("p");
+  const passed=payload.results.filter(x=>x.ok).length;
+  summary.textContent="نجح "+passed+" من "+payload.results.length+" نماذج. زمن الاختبار لكل نموذج موضح أدناه.";
+  root.append(summary);
+  payload.results.forEach(result=>{
+   const item=document.createElement("div");
+   item.style.cssText="padding:12px 0;border-top:1px solid rgba(148,163,184,.22)";
+   const title=document.createElement("strong");
+   title.textContent=(result.ok?"✓ ":"✕ ")+result.label+" · "+(result.elapsedMs/1000).toFixed(1)+" ثانية"+(result.status?" · HTTP "+result.status:"");
+   item.append(title);
+   const detail=document.createElement("p");
+   detail.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0";
+   detail.textContent=result.ok?(result.answer||"وصل رد فارغ"):(result.error||"فشل غير معروف");
+   item.append(detail);
+   if(result.deprecated){const note=document.createElement("small");note.textContent="هذا النموذج معلن كمتوقف في كتالوج NVIDIA.";item.append(note);}
+   root.append(item);
+  });
+ }catch(error){root.hidden=false;root.textContent="تعذر إكمال الاختبار: "+(error?.message||String(error));}
+ finally{button.disabled=false;button.textContent="اختبار النماذج الآن";}
+}
 async function init(){try{await window.Auth.ready;const user=await window.Auth.getCurrentUser();if(!user){location.href="./login";return;}if(!ADMIN_EMAILS.includes((user.email||"").trim().toLowerCase())){$("adminGate").textContent=words.permission;return;}$("adminGate").hidden=true;$("adminContent").hidden=false;await loadData();}catch(e){$("adminGate").textContent=words.loadError+(e?.message||"");$("adminGate").hidden=false;}}
-$("userFilter").addEventListener("change",render);$("eventFilter").addEventListener("change",render);$("searchFilter").addEventListener("input",render);$("refreshButton").addEventListener("click",()=>loadData().catch(e=>setStatus(e.message||words.refresh,true)));$("logoutButton").addEventListener("click",()=>window.Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});init();
+$("userFilter").addEventListener("change",render);$("eventFilter").addEventListener("change",render);$("searchFilter").addEventListener("input",render);$("refreshButton").addEventListener("click",()=>loadData().catch(e=>setStatus(e.message||words.refresh,true)));$("runNvidiaModelTest").addEventListener("click",runNvidiaModelTest);$("logoutButton").addEventListener("click",()=>window.Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});init();
 })();
