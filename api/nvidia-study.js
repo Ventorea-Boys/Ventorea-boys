@@ -38,6 +38,8 @@ export default async function handler(req, res) {
       : mode === "summary"
         ? "أنشئ ملخصًا دراسيًا بالعربية بصيغة Markdown. احتفظ بالمفاهيم والتعريفات والقوانين والخطوات والأمثلة المهمة. لا تضف معلومات خارج المادة."
         : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
+  const systemInstructions = INSTRUCTIONS;
+  const userContent = task + "\n\nالمادة:\n" + text;
   const controller = new AbortController();
   let stage = "connect";
   let timer = setTimeout(() => controller.abort(), 90000);
