@@ -79,22 +79,43 @@ export async function readCompletion(response, onText = () => {}) {
   return answer.trim();
 }
 
+async function getStudyAccessToken(client, forceRefresh = false) {
+  let session = null;
+  if (!forceRefresh) {
+    const { data, error } = await client.auth.getSession();
+    if (error) console.warn("Could not read the current study session:", error.message);
+    session = data?.session || null;
+  }
+  const expiresSoon = !session?.expires_at || session.expires_at * 1000 <= Date.now() + 60000;
+  if (forceRefresh || !session?.access_token || expiresSoon) {
+    const { data, error } = await client.auth.refreshSession();
+    if (error || !data?.session?.access_token) {
+      throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+    }
+    session = data.session;
+  }
+  return session.access_token;
+}
+
 export async function requestNvidia(mode, text, question = "", onText = () => {}) {
   try {
     const client = window.SupabaseClient;
     if (!client?.auth) throw new Error("سجّل الدخول لاستخدام المساعد الدراسي.");
-    const { data: sessionData, error: sessionError } = await client.auth.getSession();
-    if (sessionError || !sessionData.session?.access_token) {
-      throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
-    }
-    const response = await fetch("/api/nvidia-study", {
+    await window.Auth?.ready;
+    let token = await getStudyAccessToken(client);
+    const makeRequest = accessToken => fetch("/api/nvidia-study", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionData.session.access_token
+        Authorization: "Bearer " + accessToken
       },
       body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
     });
+    let response = await makeRequest(token);
+    if (response.status === 401) {
+      token = await getStudyAccessToken(client, true);
+      response = await makeRequest(token);
+    }
     return await readCompletion(response, onText);
   } catch (error) {
     if (error?.name === "TimeoutError" || error?.name === "AbortError")
