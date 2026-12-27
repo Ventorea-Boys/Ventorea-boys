@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const user = await authorizeAndLimit(req, res, "nvidia-model-diagnostics-v4", 2, 600);
+  const user = await authorizeAndLimit(req, res, "nvidia-model-diagnostics-v5", 2, 600);
   if (!user) return;
   if (!ADMIN_EMAILS.includes(String(user.email || "").trim().toLowerCase())) {
     return res.status(404).json({ error: "Not found." });
@@ -94,7 +94,18 @@ export default async function handler(req, res) {
       }
 
       const data = await response.json();
-      const output = data?.choices?.[0]?.message?.content;
+      const choice = data?.choices?.[0] || {};
+      const message = choice.message || {};
+      const candidates = [
+        message.content,
+        message.reasoning_content,
+        message.reasoning,
+        choice.text
+      ];
+      const output = candidates.find(value => typeof value === "string" && value.trim())
+        || (Array.isArray(message.content)
+          ? message.content.map(part => typeof part === "string" ? part : part?.text || "").filter(Boolean).join("\\n")
+          : "");
       results.push({
         model,
         ok: typeof output === "string" && output.trim().length > 0,
@@ -102,7 +113,15 @@ export default async function handler(req, res) {
         elapsedMs,
         finishReason: data?.choices?.[0]?.finish_reason || null,
         output: preview(output),
-        error: typeof output === "string" && output.trim() ? null : "Model returned no text."
+        responseShape: {
+          choiceKeys: Object.keys(choice),
+          messageKeys: Object.keys(message),
+          contentType: Array.isArray(message.content) ? "array" : typeof message.content,
+          finishReason: choice.finish_reason || null,
+          usage: data?.usage || null,
+          responsePreview: preview(JSON.stringify(choice))
+        },
+        error: typeof output === "string" && output.trim() ? null : "HTTP 200, but no readable text was found in the returned message."
       });
     } catch (error) {
       results.push({
