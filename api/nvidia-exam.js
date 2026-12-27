@@ -1,11 +1,11 @@
-const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
+const { completeCloudflare, CloudflareError } = require("../lib/cloudflare.cjs");
 const { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, previousForPrompt } = require("../lib/exam.cjs");
 const { authorizeAndLimit } = require("../lib/request-guard.cjs");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "طريقة الطلب غير مدعومة." });
-  if (!await authorizeAndLimit(req, res, "nvidia-exam", 30, 600)) return;
+  if (!await authorizeAndLimit(req, res, "cloudflare-exam", 30, 600)) return;
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
@@ -34,11 +34,11 @@ module.exports = async function handler(req, res) {
         previousForPrompt(used.map(question => ({ question }))).join("\n") + "\n\nنص المحاضرة:\n" + text;
       let result;
       try {
-        result = await completeNvidia([
+        result = await completeCloudflare([
           { role: "system", content: system }, { role: "user", content: prompt }
         ], { maxTokens: 4096, temperature: 0.5 + attempt * 0.08, timeout: Math.min(40000, remainingTime) });
       } catch (error) {
-        if (error instanceof NvidiaError && (error.status === 429 || error.status === 503)) throw error;
+        if (error instanceof CloudflareError && (error.status === 429 || error.status === 503)) throw error;
         if (attempt === 3) throw error;
         continue;
       }
@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
     console.warn("NVIDIA exam batch incomplete", { count, accepted: accepted.length, diagnostics });
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
-    return res.status(error instanceof NvidiaError ? error.status : 502)
+    return res.status(error instanceof CloudflareError ? error.status : 502)
       .json({ error: error instanceof NvidiaError ? error.message : "تعذر إنشاء الأسئلة الآن." });
   }
 };
