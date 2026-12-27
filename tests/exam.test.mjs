@@ -81,9 +81,11 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
 
 test("exam endpoint keeps valid questions and retries only missing ones", async () => {
   const originalFetch = globalThis.fetch;
-  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;\n  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
+  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
   const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";\n  process.env.CLOUDFLARE_API_TOKEN = "test-only";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-only";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
   globalThis.fetch = async (url) => {
