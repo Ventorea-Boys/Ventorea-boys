@@ -113,6 +113,7 @@ const APP_FILES = [
     "./admin-en.js?v=admin-users-20261224",
     "./admin.css?v=admin-moderation-20261225",
     "./admin.js?v=nvidia-model-test-20261227",
+    "./admin.js?v=nvidia-diagnostics-fix-20261227",
     "./admin-en.js?v=admin-moderation-20261225",
     "./dashboard.js?v=account-warnings-20261225"
 ];
