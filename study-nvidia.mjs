@@ -97,7 +97,7 @@ async function getStudyAccessToken(client, forceRefresh = false) {
   return session.access_token;
 }
 
-export async function requestNvidia(mode, text, question = "", onText = () => {}) {
+export async function requestNvidia(mode, text, question = "", onText = () => {}, lesson = null) {
   try {
     const client = window.SupabaseClient;
     if (!client?.auth) throw new Error("سجّل الدخول لاستخدام المساعد الدراسي.");
@@ -109,7 +109,7 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
         "Content-Type": "application/json",
         Authorization: "Bearer " + accessToken
       },
-      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(285000)
+      body: JSON.stringify({ mode, text, question, lesson }), signal: AbortSignal.timeout(285000)
     });
     let response = await makeRequest(token);
     if (response.status === 401) {
