@@ -12,7 +12,7 @@ function send(res, status, error) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return send(res, 405, "طريقة الطلب غير مدعومة.");
-  if (!await authorizeAndLimit(req, res, "nvidia-study", 20, 600)) return;
+  if (!await authorizeAndLimit(req, res, "nvidia-study", 30, 600)) return;
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }

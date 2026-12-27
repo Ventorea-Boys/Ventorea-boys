@@ -1,6 +1,6 @@
 const PDF_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
-const CHUNK_SIZE = 12000;
+const CHUNK_SIZE = 18000;
 
 export async function extractPdfText(file, onProgress = () => {}) {
   if (!file || typeof file.arrayBuffer !== "function") throw new Error("اختر ملف PDF أولًا.");
@@ -129,9 +129,14 @@ export async function summarizeText(text, onProgress = () => {}, onText = () => 
   let parts = splitText(text);
   for (let round = 0; parts.length > 1 && round < 8; round++) {
     const notes = [];
-    for (let i = 0; i < parts.length; i++) {
-      onProgress("تلخيص الجزء " + (i + 1) + " من " + parts.length + "...");
-      notes.push(await requestNvidia("summary-notes", parts[i]));
+    // Run two independent sections at a time. Keep results in source order.
+    for (let i = 0; i < parts.length; i += 2) {
+      const batch = parts.slice(i, i + 2);
+      onProgress("تلخيص الأجزاء " + (i + 1) + " إلى " + (i + batch.length) + " من " + parts.length + "...");
+      const batchNotes = await Promise.all(
+        batch.map(part => requestNvidia("summary-notes", part))
+      );
+      notes.push(...batchNotes);
     }
     parts = splitText(notes.join("\n\n"), 14000);
   }
