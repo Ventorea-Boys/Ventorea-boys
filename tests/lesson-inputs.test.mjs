@@ -52,14 +52,14 @@ test("topic summary searches Cloudflare Web Search, grounds GLM, and streams ver
     return Response.json({items:[{title:"مصدر تعليمي",url:"https://example.edu/lesson",description:"شرح الدرس وتعريفاته"}]});
    }
    modelRequest=JSON.parse(options.body);
-   const event='data: {"choices":[{"delta":{"content":"ملخص الدرس"}}]}\\n\\ndata: [DONE]\\n\\n';
+   const event='data: {"choices":[{"delta":{"content":"ملخص الدرس"}}]}\n\ndata: [DONE]\n\n';
    return new Response(event,{headers:{"Content-Type":"text/event-stream"}});
   });
   let output="";
   const response={setHeader(){},on(){},write(chunk){output+=Buffer.from(chunk).toString();},end(){},status(code){this.statusCode=code;return this;},json(value){this.payload=value;return this;}};
   await studyHandler({method:"POST",headers:{authorization:"Bearer test-jwt"},body:{mode:"lesson-summary",text:"",lesson:{grade:"الثاني الثانوي",term:"الأول",subject:"الفيزياء",topic:"الحركة بعجلة منتظمة"}}},response);
   assert.equal(response.statusCode,200);
-  assert.match(searchRequest.url,/\\/ai\\/websearch\\/$/);
+  assert.ok(searchRequest.url.endsWith("/ai/websearch/"));
   assert.equal(searchRequest.body.provider,"ceramic");
   assert.equal(searchRequest.body.options.gateway.id,"default");
   assert.match(searchRequest.body.query,/الحركة بعجلة منتظمة/);
@@ -68,6 +68,6 @@ test("topic summary searches Cloudflare Web Search, grounds GLM, and streams ver
   assert.match(modelRequest.messages[1].content,/شرح الدرس وتعريفاته/);
   assert.match(output,/ملخص الدرس/);
   assert.match(output,/efham_sources/);
-  assert.match(output,/https:\\/\\/example.edu\\/lesson/);
+  assert.ok(output.includes("https://example.edu/lesson"));
  });
 });
