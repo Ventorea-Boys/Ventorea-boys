@@ -6,6 +6,15 @@ const PROJECT_ID="vxvedvozfyjgyvwutjdr";
 const BUCKET="study-pdfs";
 let user=null, selectedDocument=null, selectedLocalFile=null, busy=false, latestSummary="", latestSummaryTitle="ملخص إفهم", summaryFolders=[], savedSummaries=[], activeSavedFolder="all", selectedLessonImages=[];
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
+function renderLessonSources(sources){
+ const root=$("lessonSources");if(!root)return;root.replaceChildren();
+ const valid=(Array.isArray(sources)?sources:[]).filter(source=>{try{return typeof source?.url==="string"&&["https:","http:"].includes(new URL(source.url).protocol);}catch{return false;}});
+ if(!valid.length){root.hidden=true;return;}
+ const heading=document.createElement("h4");heading.textContent="المصادر التي استخدمها البحث";root.append(heading);
+ const list=document.createElement("ul");
+ valid.slice(0,6).forEach(source=>{const item=document.createElement("li");const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=String(source.title||source.url).slice(0,240);item.append(link);list.append(item);});
+ root.append(list);root.hidden=false;
+}
 function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton","photoSummaryButton","topicSummaryButton"].forEach(id=>{if($(id))$(id).disabled=value;});document.querySelectorAll(".document-actions button").forEach(button=>button.disabled=value);}
 async function loadDocuments(){
  const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at,storage_path").order("created_at",{ascending:false});
@@ -231,7 +240,7 @@ async function getStudyText(onProgress) {
   if(!response.ok) throw new Error("تعذر تنزيل ملف المحاضرة.");
   file=new File([await response.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
  }
- const {extractPdfText}=await import("./study-nvidia.mjs?v=lesson-input-photos-20261227");
+ const {extractPdfText}=await import("./study-nvidia.mjs?v=cloudflare-web-search-20261227");
  const text=await extractPdfText(file,onProgress);
  cachedPdfText={id:selectedDocument.id,text};
  return text;
@@ -346,7 +355,8 @@ async function requestAI(mode){
  if(mode==="ask"&&(!selectedDocument||!question))throw new Error("اختر محاضرة واكتب سؤالك أولًا.");
  if(mode==="summary"&&!selectedDocument)throw new Error("اختر محاضرة أو استخدم الصور أو بيانات الدرس أعلاه.");
  if(mode==="summary"||mode==="photo-summary"||mode==="topic-summary"){latestSummary="";$("summarySavePanel").hidden=true;}
- setBusy(true);let view;
+ if(mode==="topic-summary")renderLessonSources([]);
+ setBusy(true);let view;let topicSources=[];
  try{
   view=await getResponseView();view.start("جارٍ تجهيز طلبك...");
   const {summarizeText,askAboutText,requestNvidia}=await import("./study-nvidia.mjs?v=lesson-input-photos-20261227");
@@ -366,7 +376,8 @@ async function requestAI(mode){
    latestSummaryTitle="ملخص: "+(details.topic||"الدرس المصوّر");latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
   }else if(mode==="topic-summary"){
    const lesson=getLessonDetails();view.progress("جارٍ إعداد ملخص الدرس حسب الصف والمنهج...");
-   const answer=await requestNvidia("lesson-summary","", "",view.update,lesson);
+   view.progress("جارٍ البحث عن مصادر للدرس...");
+    const answer=await requestNvidia("lesson-summary","", "",view.update,lesson,sources=>{topicSources=sources;renderLessonSources(sources);});
    latestSummaryTitle="ملخص: "+lesson.topic+"، "+lesson.subject;latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
   }else if(mode==="exam"){
    const data=await generateLectureExam(count,view);void window.AdminActivity?.record("quiz_generated",{question_count:count});view.custom(output=>renderExam(data,output));
