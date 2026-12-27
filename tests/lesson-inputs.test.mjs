@@ -40,34 +40,18 @@ test("photo OCR endpoint authenticates, sends images to Cloudflare Vision, and r
  });
 });
 
-test("topic summary searches Cloudflare Web Search, grounds GLM, and streams verified sources",async()=>{
+test("standalone topic summaries are rejected without calling a search provider",async()=>{
  await withStudyEnv(async setFetch=>{
-  let modelRequest=null,searchRequest=null;
-  setFetch(async(url,options={})=>{
-   const target=String(url);
+  const urls=[];
+  setFetch(async(url)=>{
+   const target=String(url);urls.push(target);
    if(target.includes("/auth/v1/user"))return Response.json({id:"test-user"});
    if(target.includes("/rpc/consume_ai_api_rate_limit"))return Response.json(true);
-   if(target.endsWith("/ai/websearch/")){
-    searchRequest={url:target,body:JSON.parse(options.body)};
-    return Response.json({items:[{title:"مصدر تعليمي",url:"https://example.edu/lesson",description:"شرح الدرس وتعريفاته"}]});
-   }
-   modelRequest=JSON.parse(options.body);
-   const event='data: {"choices":[{"delta":{"content":"ملخص الدرس"}}]}\n\ndata: [DONE]\n\n';
-   return new Response(event,{headers:{"Content-Type":"text/event-stream"}});
+   throw new Error("Unexpected external request: "+target);
   });
-  let output="";
-  const response={setHeader(){},on(){},write(chunk){output+=Buffer.from(chunk).toString();},end(){},status(code){this.statusCode=code;return this;},json(value){this.payload=value;return this;}};
-  await studyHandler({method:"POST",headers:{authorization:"Bearer test-jwt"},body:{mode:"lesson-summary",text:"",lesson:{grade:"الثاني الثانوي",term:"الأول",subject:"الفيزياء",topic:"الحركة بعجلة منتظمة"}}},response);
-  assert.equal(response.statusCode,200);
-  assert.ok(searchRequest.url.endsWith("/ai/websearch/"));
-  assert.equal(searchRequest.body.provider,"ceramic");
-  assert.equal(searchRequest.body.options.gateway.id,"default");
-  assert.match(searchRequest.body.query,/الحركة بعجلة منتظمة/);
-  assert.equal(modelRequest.model,"@cf/zai-org/glm-4.7-flash");
-  assert.match(modelRequest.messages[1].content,/الثاني الثانوي/);
-  assert.match(modelRequest.messages[1].content,/شرح الدرس وتعريفاته/);
-  assert.match(output,/ملخص الدرس/);
-  assert.match(output,/efham_sources/);
-  assert.ok(output.includes("https://example.edu/lesson"));
+  const response=jsonResponse();
+  await studyHandler({method:"POST",headers:{authorization:"Bearer test-jwt"},body:{mode:"lesson-summary",text:"",lesson:{grade:"الثاني الثانوي",term:"الأول",subject:"الفيزياء",topic:"الحركة"}}},response);
+  assert.equal(response.statusCode,400);
+  assert.ok(!urls.some(url=>url.includes("/ai/websearch/")));
  });
 });
