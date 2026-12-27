@@ -109,7 +109,7 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
         "Content-Type": "application/json",
         Authorization: "Bearer " + accessToken
       },
-      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
+      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(285000)
     });
     let response = await makeRequest(token);
     if (response.status === 401) {
