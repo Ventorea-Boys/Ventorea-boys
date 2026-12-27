@@ -231,7 +231,7 @@ async function getStudyText(onProgress) {
   if(!response.ok) throw new Error("تعذر تنزيل ملف المحاضرة.");
   file=new File([await response.blob()],selectedDocument.title||"lecture.pdf",{type:"application/pdf"});
  }
- const {extractPdfText}=await import("./study-nvidia.mjs");
+ const {extractPdfText}=await import("./study-nvidia.mjs?v=summary-pipeline-20261227");
  const text=await extractPdfText(file,onProgress);
  cachedPdfText={id:selectedDocument.id,text};
  return text;
