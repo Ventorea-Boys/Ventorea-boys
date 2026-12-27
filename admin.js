@@ -55,7 +55,7 @@ async function runNvidiaModelTest(){
   if(sessionError)throw sessionError;
   const token=sessionData.session?.access_token;
   if(!token)throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
-  const response=await fetch("/api/nvidia-model-test",{method:"POST",headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
+  const response=await fetch("/api/nvidia-model-diagnostics",{method:"POST",headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||("HTTP "+response.status));
   root.replaceChildren();
@@ -67,11 +67,11 @@ async function runNvidiaModelTest(){
    const item=document.createElement("div");
    item.style.cssText="padding:12px 0;border-top:1px solid rgba(148,163,184,.22)";
    const title=document.createElement("strong");
-   title.textContent=(result.ok?"✓ ":"✕ ")+result.label+" · "+(result.elapsedMs/1000).toFixed(1)+" ثانية"+(result.status?" · HTTP "+result.status:"");
+   title.textContent=(result.ok?"✓ ":"✕ ")+result.model+" · "+(result.elapsedMs/1000).toFixed(1)+" ثانية"+(result.status?" · HTTP "+result.status:"");
    item.append(title);
    const detail=document.createElement("p");
    detail.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0";
-   detail.textContent=result.ok?(result.answer||"وصل رد فارغ"):(result.error||"فشل غير معروف");
+   detail.textContent=result.ok?(result.output||"وصل رد فارغ"):(result.error||"فشل غير معروف");
    item.append(detail);
    if(result.deprecated){const note=document.createElement("small");note.textContent="هذا النموذج معلن كمتوقف في كتالوج NVIDIA.";item.append(note);}
    root.append(item);
