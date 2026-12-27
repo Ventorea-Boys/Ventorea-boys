@@ -55,8 +55,8 @@ test("topic summary sends grade, term, subject, and topic to Cloudflare GLM",asy
   await studyHandler({method:"POST",headers:{authorization:"Bearer test-jwt"},body:{mode:"lesson-summary",text:"",lesson:{grade:"الثاني الثانوي",term:"الأول",subject:"الفيزياء",topic:"الحركة بعجلة منتظمة"}}},response);
   assert.equal(response.statusCode,200);
   assert.equal(requestBody.model,"@cf/zai-org/glm-4.7-flash");
-  assert.match(requestBody.messages[0].content,/الثاني الثانوي/);
-  assert.match(requestBody.messages[0].content,/الحركة بعجلة منتظمة/);
+  assert.match(requestBody.messages[1].content,/الثاني الثانوي/);
+  assert.match(requestBody.messages[1].content,/الحركة بعجلة منتظمة/);
   assert.match(output,/ملخص الدرس/);
  });
 });
