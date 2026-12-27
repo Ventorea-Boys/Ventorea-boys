@@ -24,14 +24,19 @@ export default async function handler(req, res) {
   const mode = body?.mode;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   const question = typeof body?.question === "string" ? body.question.trim() : "";
-  if (!["summary", "summary-notes", "summary-final", "ask"].includes(mode) || !text || text.length > 60000)
-    return send(res, 400, "أرسل نصًا من 1 إلى 60000 حرف.");
+  const lesson = body?.lesson && typeof body.lesson === "object" ? body.lesson : {};
+  if (!["summary", "summary-notes", "summary-final", "ask", "lesson-summary"].includes(mode)) return send(res, 400, "نوع الطلب غير مدعوم.");
+  if (mode === "lesson-summary") {
+    if (![lesson.grade, lesson.term, lesson.subject, lesson.topic].every(value => typeof value === "string" && value.trim()) || lesson.grade.length > 50 || lesson.term.length > 30 || lesson.subject.length > 80 || lesson.topic.length > 160) return send(res, 400, "أرسل الصف والفصل والمادة واسم الدرس بشكل صحيح.");
+  } else if (!text || text.length > 60000) return send(res, 400, "أرسل نصًا من 1 إلى 60000 حرف.");
   if (mode === "ask" && (!question || question.length > 4000))
     return send(res, 400, "اكتب سؤالًا لا يتجاوز 4000 حرف.");
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const key = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !key) return send(res, 503, "خدمة Cloudflare AI غير مفعّلة حاليًا.");
-  const task = mode === "summary-notes"
+  const task = mode === "lesson-summary"
+    ? "أنشئ ملخصًا تعليميًا موجزًا ودقيقًا باللغة العربية لدرس في المنهج المصري. بيانات الطالب: الصف " + lesson.grade + "، الفصل الدراسي " + lesson.term + "، المادة " + lesson.subject + "، عنوان الدرس " + lesson.topic + ". اشرح المفاهيم والتعريفات والقوانين والخطوات الأساسية مع أمثلة قصيرة وأسئلة مراجعة. لا تدّعِ أنك تنقل نصًا من كتاب بعينه. إذا لم تكن متأكدًا من تفاصيل الدرس أو اختلاف المنهج، اذكر ذلك بوضوح واطلب من الطالب رفع صور الدرس للحصول على ملخص مطابق لمصدره. تجنب الحشو والتفاصيل غير الضرورية."
+    : mode === "summary-notes"
     ? "استخرج ملاحظات دراسية مركزة بالعربية بصيغة Markdown. احتفظ بالتعريفات والأفكار والقوانين والخطوات والأمثلة والأرقام والاستثناءات المهمة. لا تكتب مقدمة أو خاتمة، ولا تكرر الكلام، ولا تضف معلومات خارج النص. اجعلها مختصرة لتجميع أجزاء متعددة."
     : mode === "summary-final"
       ? "حوّل الملاحظات إلى ملخص دراسي واضح ومفصل بالعربية بصيغة Markdown. ابدأ بعنوان وفكرة رئيسية، ثم رتّب المفاهيم والتعريفات والقوانين والخطوات بعناوين ونقاط. حافظ على المعلومات والأمثلة المهمة دون تكرار، واشرح خطوات الحل. استخدم جدولًا عند الحاجة، واختم بخلاصة مراجعة قصيرة. لا تضف معلومات خارج النص."
@@ -47,10 +52,10 @@ export default async function handler(req, res) {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
-        model: MODEL, stream: true, max_completion_tokens: mode === "summary-final" ? 4096 : 2048, temperature: 0.3,
+        model: MODEL, stream: true, max_completion_tokens: mode === "summary-final" ? 3072 : mode === "lesson-summary" ? 3072 : 2048, temperature: 0.3,
         messages: [
           { role: "system", content: INSTRUCTIONS },
-          { role: "user", content: task + "\n\nالمادة:\n" + text }
+          { role: "user", content: mode === "lesson-summary" ? task : task + "\n\nالمادة:\n" + text }
         ]
       }),
       signal: controller.signal
