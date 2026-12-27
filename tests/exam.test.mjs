@@ -48,9 +48,9 @@ test("recovers complete questions from partially malformed JSON", () => {
 
 test("exam endpoint retries malformed output and returns a validated batch", async () => {
   const originalFetch = globalThis.fetch;
-  const originalKey = process.env.NVIDIA_API_KEY;
+  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;\n  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
   const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.NVIDIA_API_KEY = "test-only";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";\n  process.env.CLOUDFLARE_API_TOKEN = "test-only";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
   globalThis.fetch = async (url) => {
@@ -77,9 +77,9 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
 
 test("exam endpoint keeps valid questions and retries only missing ones", async () => {
   const originalFetch = globalThis.fetch;
-  const originalKey = process.env.NVIDIA_API_KEY;
+  const originalAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;\n  const originalKey = process.env.CLOUDFLARE_API_TOKEN;
   const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.NVIDIA_API_KEY = "test-only";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";\n  process.env.CLOUDFLARE_API_TOKEN = "test-only";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
   let calls = 0;
   globalThis.fetch = async (url) => {
