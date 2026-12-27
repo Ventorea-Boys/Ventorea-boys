@@ -21,15 +21,19 @@ export default async function handler(req, res) {
   const mode = body?.mode;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   const question = typeof body?.question === "string" ? body.question.trim() : "";
-  if (!["summary", "ask"].includes(mode) || !text || text.length > 60000)
+  if (!["summary", "summary-notes", "summary-final", "ask"].includes(mode) || !text || text.length > 60000)
     return send(res, 400, "أرسل نصًا من 1 إلى 60000 حرف.");
   if (mode === "ask" && (!question || question.length > 4000))
     return send(res, 400, "اكتب سؤالًا لا يتجاوز 4000 حرف.");
   const key = process.env.NVIDIA_API_KEY;
   if (!key) return send(res, 503, "المساعد غير مفعّل حاليًا.");
-  const task = mode === "summary"
-    ? "أنشئ ملخصًا دراسيًا احترافيًا ومفصلًا بالعربية بصيغة Markdown. ابدأ بعنوان واضح وفقرة موجزة للفكرة الرئيسية، ثم نظّم المفاهيم والتعريفات والقوانين والخطوات بعناوين فرعية ونقاط واضحة. أضف مثالًا تطبيقيًا أو مثالًا محلولًا قصيرًا لكل مفهوم رئيسي عندما توفر المادة مثالًا مناسبًا، واشرح خطوات الحل عند وجودها. استخدم جدول Markdown للمقارنات المفيدة. اجعل التفاصيل والأمثلة جزءًا من الشرح نفسه، ولا تضف قسم مخطط بصري مستقل في الملخص. اختم بخلاصة قصيرة للمراجعة، ولا تضف أي معلومة غير موجودة في المادة."
-    : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
+  const task = mode === "summary-notes"
+    ? "استخرج ملاحظات دراسية مركزة بالعربية بصيغة Markdown. احتفظ بالتعريفات والأفكار والقوانين والخطوات والأمثلة والأرقام والاستثناءات المهمة. لا تكتب مقدمة أو خاتمة، ولا تكرر الكلام، ولا تضف معلومات خارج النص. اجعلها مختصرة لتجميع أجزاء متعددة."
+    : mode === "summary-final"
+      ? "حوّل الملاحظات إلى ملخص دراسي واضح ومفصل بالعربية بصيغة Markdown. ابدأ بعنوان وفكرة رئيسية، ثم رتّب المفاهيم والتعريفات والقوانين والخطوات بعناوين ونقاط. حافظ على المعلومات والأمثلة المهمة دون تكرار، واشرح خطوات الحل. استخدم جدولًا عند الحاجة، واختم بخلاصة مراجعة قصيرة. لا تضف معلومات خارج النص."
+      : mode === "summary"
+        ? "أنشئ ملخصًا دراسيًا بالعربية بصيغة Markdown. احتفظ بالمفاهيم والتعريفات والقوانين والخطوات والأمثلة المهمة. لا تضف معلومات خارج المادة."
+        : "أجب بالعربية اعتمادًا على المادة فقط. السؤال: " + question;
   const controller = new AbortController();
   let stage = "connect";
   let timer = setTimeout(() => controller.abort(), 45000);
@@ -39,7 +43,7 @@ export default async function handler(req, res) {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
-        model: MODEL, stream: true, max_tokens: 2048, temperature: 0.5,
+        model: MODEL, stream: true, max_tokens: mode === "summary-final" ? 4096 : 2048, temperature: 0.3,
         chat_template_kwargs: { enable_thinking: false },
         messages: [
           { role: "system", content: INSTRUCTIONS },

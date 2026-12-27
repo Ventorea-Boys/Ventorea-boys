@@ -1,6 +1,6 @@
 const PDF_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
-const CHUNK_SIZE = 22000;
+const CHUNK_SIZE = 12000;
 
 export async function extractPdfText(file, onProgress = () => {}) {
   if (!file || typeof file.arrayBuffer !== "function") throw new Error("اختر ملف PDF أولًا.");
@@ -106,17 +106,17 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
 export async function summarizeText(text, onProgress = () => {}, onText = () => {}) {
   if (!text.trim() || text.length > 300000) throw new Error("أدخل نصًا لا يتجاوز 300000 حرف.");
   let parts = splitText(text);
-  for (let round = 0; parts.length > 1 && round < 5; round++) {
+  for (let round = 0; parts.length > 1 && round < 8; round++) {
     const notes = [];
     for (let i = 0; i < parts.length; i++) {
       onProgress("تلخيص الجزء " + (i + 1) + " من " + parts.length + "...");
-      notes.push(await requestNvidia("summary", parts[i]));
+      notes.push(await requestNvidia("summary-notes", parts[i]));
     }
-    parts = splitText(notes.join("\n\n"));
+    parts = splitText(notes.join("\n\n"), 14000);
   }
-  if (parts.length !== 1) throw new Error("تعذر دمج الملخصات. جرّب ملفًا أقصر.");
+  if (parts.length !== 1) throw new Error("المادة طويلة على عملية التلخيص الحالية. قسّم PDF إلى فصول أصغر ثم أعد المحاولة.");
   onProgress("جارٍ إعداد الملخص النهائي...");
-  return requestNvidia("summary", parts[0], "", onText);
+  return requestNvidia("summary-final", parts[0], "", onText);
 }
 
 export function selectContext(text, question) {
