@@ -1,4 +1,4 @@
-const { completeNvidia, NvidiaError } = require("../lib/nvidia.cjs");
+const { completeHuggingFace, ProviderError } = require("../lib/huggingface.cjs");
 const { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, previousForPrompt } = require("../lib/exam.cjs");
 const { authorizeAndLimit } = require("../lib/request-guard.cjs");
 
@@ -34,11 +34,11 @@ module.exports = async function handler(req, res) {
         previousForPrompt(used.map(question => ({ question }))).join("\n") + "\n\nنص المحاضرة:\n" + text;
       let result;
       try {
-        result = await completeNvidia([
+        result = await completeHuggingFace([
           { role: "system", content: system }, { role: "user", content: prompt }
         ], { maxTokens: 4096, temperature: 0.5 + attempt * 0.08, timeout: Math.min(40000, remainingTime) });
       } catch (error) {
-        if (error instanceof NvidiaError && (error.status === 429 || error.status === 503)) throw error;
+        if (error instanceof ProviderError && (error.status === 429 || error.status === 503)) throw error;
         if (attempt === 3) throw error;
         continue;
       }
@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
     console.warn("NVIDIA exam batch incomplete", { count, accepted: accepted.length, diagnostics });
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
-    return res.status(error instanceof NvidiaError ? error.status : 502)
-      .json({ error: error instanceof NvidiaError ? error.message : "تعذر إنشاء الأسئلة الآن." });
+    return res.status(error instanceof ProviderError ? error.status : 502)
+      .json({ error: error instanceof ProviderError ? error.message : "تعذر إنشاء الأسئلة الآن." });
   }
 };
