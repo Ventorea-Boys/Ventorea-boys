@@ -63,7 +63,7 @@ async function uploadPdf(file){
   void window.AdminActivity?.record("document_uploaded",{file_size_bytes:file.size});
  }catch(error){await client.storage.from(BUCKET).remove([path]).catch(()=>{});throw error;}
  selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
- $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
+ $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى Cloudflare AI عند طلب التلخيص.";
  try{await loadDocuments();}catch{say("تم رفع المحاضرة، لكن تعذر تحديث قائمة الملفات. حدّث الصفحة.",true);}
  } catch(error) { void window.AdminActivity?.record("document_upload_failed"); void window.AdminActivity?.record("system_error"); throw error; }
 }
