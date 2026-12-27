@@ -41,7 +41,7 @@ export function splitText(text, size = CHUNK_SIZE) {
   return parts;
 }
 
-export async function readCompletion(response, onText = () => {}, onSources = () => {}) {
+export async function readCompletion(response, onText = () => {}) {
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw new Error(data.error || "تعذر الاتصال بالمساعد.");
@@ -59,7 +59,6 @@ export async function readCompletion(response, onText = () => {}, onSources = ()
     try { event = JSON.parse(payload); }
     catch { throw new Error("وصلت استجابة غير مكتملة من المساعد."); }
     if (event.error) throw new Error("تعذر إكمال الرد من المساعد.");
-    if (Array.isArray(event.efham_sources)) { onSources(event.efham_sources); return; }
     const delta = event.choices?.[0]?.delta?.content;
     if (typeof delta === "string") { answer += delta; onText(answer); }
   };
@@ -98,7 +97,7 @@ async function getStudyAccessToken(client, forceRefresh = false) {
   return session.access_token;
 }
 
-export async function requestNvidia(mode, text, question = "", onText = () => {}, lesson = null, onSources = () => {}) {
+export async function requestNvidia(mode, text, question = "", onText = () => {}) {
   try {
     const client = window.SupabaseClient;
     if (!client?.auth) throw new Error("سجّل الدخول لاستخدام المساعد الدراسي.");
@@ -110,14 +109,14 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
         "Content-Type": "application/json",
         Authorization: "Bearer " + accessToken
       },
-      body: JSON.stringify({ mode, text, question, lesson }), signal: AbortSignal.timeout(285000)
+      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(285000)
     });
     let response = await makeRequest(token);
     if (response.status === 401) {
       token = await getStudyAccessToken(client, true);
       response = await makeRequest(token);
     }
-    return await readCompletion(response, onText, onSources);
+    return await readCompletion(response, onText);
   } catch (error) {
     if (error?.name === "TimeoutError" || error?.name === "AbortError")
       throw new Error("انتهت مهلة الرد. حاول مرة أخرى.");

@@ -6,16 +6,7 @@ const PROJECT_ID="vxvedvozfyjgyvwutjdr";
 const BUCKET="study-pdfs";
 let user=null, selectedDocument=null, selectedLocalFile=null, busy=false, latestSummary="", latestSummaryTitle="ملخص إفهم", summaryFolders=[], savedSummaries=[], activeSavedFolder="all", selectedLessonImages=[];
 const say=(message,error=false)=>{ $("learningMessage").textContent=message; $("learningMessage").style.color=error?"#ff9a9a":""; };
-function renderLessonSources(sources){
- const root=$("lessonSources");if(!root)return;root.replaceChildren();
- const valid=(Array.isArray(sources)?sources:[]).filter(source=>{try{return typeof source?.url==="string"&&["https:","http:"].includes(new URL(source.url).protocol);}catch{return false;}});
- if(!valid.length){root.hidden=true;return;}
- const heading=document.createElement("h4");heading.textContent="المصادر التي استخدمها البحث";root.append(heading);
- const list=document.createElement("ul");
- valid.slice(0,6).forEach(source=>{const item=document.createElement("li");const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=String(source.title||source.url).slice(0,240);item.append(link);list.append(item);});
- root.append(list);root.hidden=false;
-}
-function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton","photoSummaryButton","topicSummaryButton"].forEach(id=>{if($(id))$(id).disabled=value;});document.querySelectorAll(".document-actions button").forEach(button=>button.disabled=value);}
+function setBusy(value){busy=value;["summaryButton","askButton","generateExamButton","photoSummaryButton"].forEach(id=>{if($(id))$(id).disabled=value;});document.querySelectorAll(".document-actions button").forEach(button=>button.disabled=value);}
 async function loadDocuments(){
  const {data,error}=await client.from("study_documents").select("id,title,file_size,status,created_at,storage_path").order("created_at",{ascending:false});
  if(error)throw error;
@@ -72,7 +63,7 @@ async function uploadPdf(file){
   void window.AdminActivity?.record("document_uploaded",{file_size_bytes:file.size});
  }catch(error){await client.storage.from(BUCKET).remove([path]).catch(()=>{});throw error;}
  selectedDocument=createdDocument;selectedLocalFile=file;latestSummary="";cachedPdfText=null;
- $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى NVIDIA عند طلب التلخيص.";
+ $("uploadStatus").textContent="اكتمل رفع المحاضرة. سيُرسل نصها إلى Cloudflare AI عند طلب التلخيص.";
  try{await loadDocuments();}catch{say("تم رفع المحاضرة، لكن تعذر تحديث قائمة الملفات. حدّث الصفحة.",true);}
  } catch(error) { void window.AdminActivity?.record("document_upload_failed"); void window.AdminActivity?.record("system_error"); throw error; }
 }
@@ -306,11 +297,6 @@ async function generateLectureExam(count,view){
   throw error;
  }
 }
-function getLessonDetails(){
- const grade=$("lessonGrade").value.trim(),term=$("lessonTerm").value.trim(),subject=$("lessonSubject").value.trim(),topic=$("lessonTopic").value.trim();
- if(!grade||!term||!subject||!topic)throw new Error("اختر الصف والفصل الدراسي واكتب المادة واسم الدرس.");
- return {grade,term,subject,topic};
-}
 async function getVisionAccessToken(){
  let {data,error}=await client.auth.getSession();
  if(error)console.warn("Could not read session for image summary:",error.message);
@@ -353,13 +339,12 @@ async function requestAI(mode){
  const count=Number($("questionCount").value);
  if(mode==="exam"&&(!selectedDocument||!Number.isInteger(count)||count<1||count>200))throw new Error("اختر محاضرة وأدخل عددًا من 1 إلى 200 سؤال.");
  if(mode==="ask"&&(!selectedDocument||!question))throw new Error("اختر محاضرة واكتب سؤالك أولًا.");
- if(mode==="summary"&&!selectedDocument)throw new Error("اختر محاضرة أو استخدم الصور أو بيانات الدرس أعلاه.");
- if(mode==="summary"||mode==="photo-summary"||mode==="topic-summary"){latestSummary="";$("summarySavePanel").hidden=true;}
- if(mode==="topic-summary")renderLessonSources([]);
- setBusy(true);let view;let topicSources=[];
+ if(mode==="summary"&&!selectedDocument)throw new Error("اختر محاضرة محفوظة أو ارفع ملف PDF أو صور الدرس أولًا.");
+ if(mode==="summary"||mode==="photo-summary"){latestSummary="";$("summarySavePanel").hidden=true;}
+ setBusy(true);let view;
  try{
   view=await getResponseView();view.start("جارٍ تجهيز طلبك...");
-  const {summarizeText,askAboutText,requestNvidia}=await import("./study-nvidia.mjs?v=lesson-input-photos-20261227");
+  const {summarizeText,askAboutText}=await import("./study-nvidia.mjs?v=files-photos-only-20261227");
   if(mode==="summary"||mode==="ask"){
    const text=await getStudyText(view.progress);
    const answer=mode==="summary"?await summarizeText(text,view.progress,view.update):await askAboutText(text,question,view.update);
@@ -374,11 +359,6 @@ async function requestAI(mode){
    const context="بيانات الدرس: "+[details.grade,details.term,details.subject,details.topic].filter(Boolean).join("، ")+"\n\nالنص المستخرج من صور الطالب:\n"+source;
    const answer=await summarizeText(context,view.progress,view.update);
    latestSummaryTitle="ملخص: "+(details.topic||"الدرس المصوّر");latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
-  }else if(mode==="topic-summary"){
-   const lesson=getLessonDetails();view.progress("جارٍ إعداد ملخص الدرس حسب الصف والمنهج...");
-   view.progress("جارٍ البحث عن مصادر للدرس...");
-    const answer=await requestNvidia("lesson-summary","", "",view.update,lesson,sources=>{topicSources=sources;renderLessonSources(sources);});
-   latestSummaryTitle="ملخص: "+lesson.topic+"، "+lesson.subject;latestSummary=answer;view.finish(answer);$("summarySavePanel").hidden=false;void window.AdminActivity?.record("summary_requested");
   }else if(mode==="exam"){
    const data=await generateLectureExam(count,view);void window.AdminActivity?.record("quiz_generated",{question_count:count});view.custom(output=>renderExam(data,output));
   }
@@ -392,7 +372,6 @@ async function initializeSubjectsPage(){
  $("pdfFile").addEventListener("change",async e=>{try{selectedLocalFile=e.target.files?.[0]||null;$("uploadProgress").style.width="0%";$("uploadStatus").textContent="جارٍ بدء الرفع...";await uploadPdf(e.target.files?.[0]);}catch(error){selectedLocalFile=null;$("uploadStatus").textContent="فشل رفع الملف: "+(error.message||"خطأ غير معروف");$("uploadStatus").style.color="#ff9a9a";say(error.message||"تعذر رفع الملف.",true);}finally{e.target.value="";}});
  $("lessonImages").addEventListener("change",e=>{selectedLessonImages=Array.from(e.target.files||[]);if(selectedLessonImages.length>4){selectedLessonImages=[];e.target.value="";$("lessonImagesPreview").textContent="اختر 4 صور أو أقل.";say("يمكنك اختيار 4 صور كحد أقصى.",true);return;}$("lessonImagesPreview").textContent=selectedLessonImages.length?selectedLessonImages.map(file=>file.name).join("، "):"لم تختر صورًا بعد.";});
  $("photoSummaryButton").addEventListener("click",()=>requestAI("photo-summary").catch(e=>say(e.message,true)));
- $("topicSummaryButton").addEventListener("click",()=>requestAI("topic-summary").catch(e=>say(e.message,true)));
  $("summaryButton").addEventListener("click",()=>requestAI("summary").catch(e=>say(e.message,true)));$("saveSummaryButton").addEventListener("click",()=>saveCurrentSummary().catch(e=>say(e.message,true)));$("downloadSummaryButton").addEventListener("click",()=>downloadSummaryDocument(latestSummaryTitle||("ملخص: "+(selectedDocument?.title||"الدرس").replace(/\.pdf$/i,"")),latestSummary));$("printSummaryButton").addEventListener("click",printCurrentSummary);$("createSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("newSummaryFolderButton").addEventListener("click",()=>createSummaryFolder().catch(error=>say(error.message,true)));$("savedSummaryFolderFilter").addEventListener("change",()=>{activeSavedFolder=$("savedSummaryFolderFilter").value;renderSavedSummaries();});$("askButton").addEventListener("click",()=>requestAI("ask").catch(e=>say(e.message,true)));$("generateExamButton").addEventListener("click",()=>requestAI("exam").catch(e=>say(e.message,true)));$("logoutButton").addEventListener("click",()=>Auth.logout());$("menuButton").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeSubjectsPage, { once: true });
