@@ -50,9 +50,9 @@ async function readLegacyPdf(db: any, doc: any) {
   } finally { await pdf.destroy(); }
 }
 
-async function legacyStudy(mode: string, text: string, question: string) {
+async function legacyStudy(mode: string, text: string, question: string, auth: string) {
   const response = await fetch(SITE + "/api/nvidia-study", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: auth },
     body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
   });
   if (!response.ok) {
@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
       const question = String(body.question || "").slice(0, 4000);
       if (mode === "ask" && !question.trim()) return json({ error: "اكتب سؤالك أولًا." }, 400);
       const text = await readLegacyPdf(db, doc);
-      const result = await legacyStudy(mode, text, question);
+      const result = await legacyStudy(mode, text, question, auth);
       if (mode === "summary") await db.from("study_documents")
         .update({ summary: result, status: "ready", updated_at: new Date().toISOString() }).eq("id", doc.id);
       return json({ result });
