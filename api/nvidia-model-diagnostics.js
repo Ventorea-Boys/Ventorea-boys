@@ -5,11 +5,20 @@ export const config = { maxDuration: 300 };
 
 const ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
 const ADMIN_EMAIL = "alielbar615@gmail.com";
+
+// All entries below are listed by NVIDIA as Free Endpoint models.
 const MODELS = [
   "z-ai/glm-5.3-flash",
   "nvidia/nemotron-3-ultra-550b-a55b",
   "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "nvidia/nemotron-3.5-bolt-e4b",
+  "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "moonshotai/kimi-k3.1-pro",
+  "minimaxai/minimax-m3.1-flash",
+  "thinkingmachines/inkling-2-mini",
+  "thinkingmachines/inkling-2-small",
+  "stepfun-ai/step-5-preview"
 ];
 
 const MESSAGES = [
@@ -24,7 +33,7 @@ const MESSAGES = [
 ];
 
 function preview(value) {
-  return typeof value === "string" ? value.trim().slice(0, 900) : "";
+  return typeof value === "string" ? value.trim().slice(0, 700) : "";
 }
 
 export default async function handler(req, res) {
@@ -60,10 +69,10 @@ export default async function handler(req, res) {
           model,
           messages: MESSAGES,
           stream: false,
-          max_tokens: 220,
+          max_tokens: 160,
           temperature: 0.2
         }),
-        signal: AbortSignal.timeout(60000)
+        signal: AbortSignal.timeout(22000)
       });
 
       const elapsedMs = Date.now() - started;
@@ -101,7 +110,7 @@ export default async function handler(req, res) {
         ok: false,
         elapsedMs: Date.now() - started,
         error: error?.name === "TimeoutError" || error?.name === "AbortError"
-          ? "Request timed out after 60 seconds."
+          ? "Request timed out after 22 seconds."
           : "Could not connect to NVIDIA."
       });
     }
@@ -110,6 +119,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     testedAt: new Date().toISOString(),
     test: "Arabic study-summary prompt",
+    modelCount: MODELS.length,
     results
   });
 }
