@@ -12,9 +12,9 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const SITE = "https://www.efham.pro";
 
-async function generateBatch(text: string, count: number, previous: any[], total: number) {
+async function generateBatch(text: string, count: number, previous: any[], total: number, authHeader: string) {
   const response = await fetch(SITE + "/api/nvidia-exam", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: authHeader },
     body: JSON.stringify({
       text: selectExamExcerpt(text, previous.length, total),
       count, previousQuestions: previous.map(q => q.question)
@@ -50,9 +50,9 @@ async function readLegacyPdf(db: any, doc: any) {
   } finally { await pdf.destroy(); }
 }
 
-async function legacyStudy(mode: string, text: string, question: string) {
+async function legacyStudy(mode: string, text: string, question: string, authHeader: string) {
   const response = await fetch(SITE + "/api/nvidia-study", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: authHeader },
     body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
   });
   if (!response.ok) {
@@ -172,7 +172,7 @@ Deno.serve(async (req: Request) => {
         if (offset < previous.length || previous.length >= total) return progress(attempt, previous);
       }
       const count = Math.min(BATCH_SIZE, total - previous.length);
-      const batch = await generateBatch(text, count, previous, total);
+      const batch = await generateBatch(text, count, previous, total, auth);
       const questions = [...previous, ...batch];
       if (!attempt) {
         const title = "اختبار: " + String(doc.title || "المحاضرة").replace(/\.pdf$/i, "");
@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
       const question = String(body.question || "").slice(0, 4000);
       if (mode === "ask" && !question.trim()) return json({ error: "اكتب سؤالك أولًا." }, 400);
       const text = await readLegacyPdf(db, doc);
-      const result = await legacyStudy(mode, text, question);
+      const result = await legacyStudy(mode, text, question, auth);
       if (mode === "summary") await db.from("study_documents")
         .update({ summary: result, status: "ready", updated_at: new Date().toISOString() }).eq("id", doc.id);
       return json({ result });
