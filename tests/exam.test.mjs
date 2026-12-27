@@ -68,8 +68,10 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
     assert.equal(payload.questions[0].correct_index, 1);
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalKey === undefined) delete process.env.NVIDIA_API_KEY;
-    else process.env.NVIDIA_API_KEY = originalKey;
+    if (originalAccountId === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = originalAccountId;
+    if (originalKey === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = originalKey;
     if (originalServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     else process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceKey;
   }
