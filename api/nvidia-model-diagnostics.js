@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const user = await authorizeAndLimit(req, res, "nvidia-model-diagnostics-v2", 1, 3600);
+  const user = await authorizeAndLimit(req, res, "nvidia-model-diagnostics-v3", 3, 600);
   if (!user) return;
   if (!ADMIN_EMAILS.includes(String(user.email || "").trim().toLowerCase())) {
     return res.status(404).json({ error: "Not found." });
