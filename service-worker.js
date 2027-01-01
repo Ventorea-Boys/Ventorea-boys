@@ -4,12 +4,12 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-v82-offline";
+const CACHE_VERSION="studyhub-wallet-v83-offline";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
     ["login", "login.html"], ["register", "register.html"],
-    ["dashboard", "dashboard.html"], ["subjects", "subjects.html"],
+    ["dashboard", "dashboard.html"], ["subjects", "subjects.html"], ["wallet", "wallet.html"],
     ["materials", "materials.html"], ["quizzes", "quizzes.html"], ["ranking", "ranking.html"],
     ["profile", "profile.html"], ["admin", "admin.html"], ["admin.en", "admin.en.html"], ["welcome", "welcome.html"],
     ["privacy", "privacy.html"], ["terms", "terms.html"], ["contact", "contact.html"],
@@ -55,6 +55,7 @@ const APP_FILES = [
     "./study-nvidia.mjs",
     "./study-nvidia.mjs?v=summary-pipeline-20261227-parallel",
     "./study-nvidia.mjs?v=files-photos-only-20261227",
+    "./study-nvidia.mjs?v=wallet-credits-20270101",
     "./study-response.mjs",
     "./study-response.mjs?v=visual-study-aids-20261224",
     "./summary-report.mjs?v=visual-study-aids-20261224",
@@ -75,6 +76,13 @@ const APP_FILES = [
     "./subjects.js?v=lesson-input-photos-20261227",
     "./subjects.js?v=files-photos-only-20261227",
     "./subjects.js?v=free-storage-limit-20261224",
+    "./subjects.js?v=wallet-credits-20270101",
+    "./wallet.html",
+    "./wallet.js",
+    "./wallet-client.js",
+    "./wallet.js?v=wallet-credits-20270101",
+    "./wallet-client.js?v=wallet-credits-20270101",
+    "./auth.js?v=wallet-credits-20270101",
     "./quizzes.html",
     "./ranking.html",
     "./ranking.js",

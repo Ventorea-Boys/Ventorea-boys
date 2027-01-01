@@ -58,6 +58,9 @@ test("exam endpoint retries malformed output and returns a validated batch", asy
   globalThis.fetch = async (url) => {
     if (String(url).includes("/auth/v1/user")) return Response.json({ id: "test-user" });
     if (String(url).includes("/rpc/consume_ai_api_rate_limit")) return Response.json(true);
+    if (String(url).includes("/rest/v1/wallet_pricing_config")) return Response.json([{ feature_key: "ai_exams", credits: 8, enabled: true, label_ar: "اختبار" }]);
+    if (String(url).includes("/rpc/wallet_debit")) return Response.json({ debited: true, amount: 8, balance: 92 });
+    if (String(url).includes("/rpc/wallet_refund")) return Response.json({ refunded: true, amount: 8, balance: 100 });
     const content = ++calls === 1 ? "غير مكتمل" : JSON.stringify({ questions: [question(1)] });
     return Response.json({ choices: [{ message: { content }, finish_reason: "stop" }] });
   };
@@ -91,6 +94,9 @@ test("exam endpoint keeps valid questions and retries only missing ones", async 
   globalThis.fetch = async (url) => {
     if (String(url).includes("/auth/v1/user")) return Response.json({ id: "test-user" });
     if (String(url).includes("/rpc/consume_ai_api_rate_limit")) return Response.json(true);
+    if (String(url).includes("/rest/v1/wallet_pricing_config")) return Response.json([{ feature_key: "ai_exams", credits: 8, enabled: true, label_ar: "اختبار" }]);
+    if (String(url).includes("/rpc/wallet_debit")) return Response.json({ debited: true, amount: 8, balance: 92 });
+    if (String(url).includes("/rpc/wallet_refund")) return Response.json({ refunded: true, amount: 8, balance: 100 });
     const questions = ++calls === 1 ? [question(1), question(2)] : [question(3)];
     return Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) }, finish_reason: "stop" }] });
   };
