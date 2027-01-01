@@ -1,5 +1,5 @@
-const PDF_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
-const PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
+const PDF_MODULE = "./vendor/pdfjs/pdf.mjs?v=offline-vendor-1";
+const PDF_WORKER = "./vendor/pdfjs/pdf.worker.mjs?v=offline-vendor-1";
 const CHUNK_SIZE = 18000;
 
 export async function extractPdfText(file, onProgress = () => {}) {

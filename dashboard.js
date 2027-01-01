@@ -158,13 +158,35 @@ const Dashboard = (() => {
         });
         $("editStudyPlanButton")?.addEventListener("click",openOnboarding);
     }
+    const PROFILE_CACHE_PREFIX="efham-student-profile:";
+    function isOfflineFailure(error){
+        if(!navigator.onLine)return true;
+        return !!error&&(error.name==="AuthRetryableFetchError"||error.name==="TypeError"||/fetch|network|failed to/i.test(String(error.message||"")));
+    }
+    function readCachedProfile(userId){
+        try{const raw=localStorage.getItem(PROFILE_CACHE_PREFIX+userId);return raw?JSON.parse(raw):null;}catch{return null;}
+    }
+    function writeCachedProfile(userId,profile){
+        try{localStorage.setItem(PROFILE_CACHE_PREFIX+userId,JSON.stringify(profile));}catch{}
+    }
     async function loadStudentProfile(){
-        const {data,error}=await SupabaseClient.from("profiles").select("grade,academic_track,selected_subjects,available_days,study_hours_per_day,onboarding_completed").eq("id",currentUser.id).maybeSingle();
-        if(error)throw error;studentProfile=data;
+        let data=null,error=null;
+        try{({data,error}=await SupabaseClient.from("profiles").select("grade,academic_track,selected_subjects,available_days,study_hours_per_day,onboarding_completed").eq("id",currentUser.id).maybeSingle());}
+        catch(caught){error=caught;}
+        if(error){
+            const cached=isOfflineFailure(error)?readCachedProfile(currentUser.id):null;
+            if(!cached)throw error;
+            data=cached;
+        }else writeCachedProfile(currentUser.id,data);
+        studentProfile=data;
         if(!studentProfile?.onboarding_completed||new URLSearchParams(location.search).get("setup")==="1")openOnboarding();
         else buildPlan();
     }
-    async function refresh(){await Promise.all([loadStatistics(),loadSubjects(),loadActivity(),loadWarnings()]);}
+    // Each section loads independently so one offline failure does not blank the page
+    async function refresh(){
+        await Promise.all([loadStatistics(),loadSubjects(),loadActivity(),loadWarnings()].map(task=>
+            task.catch(error=>console.warn("Dashboard section unavailable:",error?.message||error))));
+    }
     async function init(){
         try{
             if(!window.Auth||!window.StudyHubDB||!window.SupabaseClient)throw new Error("تعذر تحميل مكونات المنصة.");

@@ -106,9 +106,41 @@
         return data;
     }
 
+    // True when a failure is caused by the network (offline, blocked or dropped),
+    // not by an invalid or expired account.
+    function isNetworkAuthError(error) {
+        if (!navigator.onLine) return true;
+        if (!error) return false;
+        return error.name === "AuthRetryableFetchError" || error.name === "TypeError" || error.status === 0
+            || /fetch|network|failed to/i.test(String(error.message || ""));
+    }
+
+    // Resolve the signed-in user. While offline, Supabase keeps the session in
+    // localStorage, so the cached user is used instead of asking the server.
+    async function resolveAuthUser() {
+        if (!navigator.onLine) {
+            const cached = await client.auth.getSession().catch(() => null);
+            return cached?.data?.session?.user || null;
+        }
+        try {
+            const { data, error } = await client.auth.getUser();
+            if (error && error.name !== "AuthSessionMissingError") throw error;
+            return data.user || null;
+        } catch (error) {
+            if (!isNetworkAuthError(error)) throw error;
+            console.warn("Offline: using the cached session.");
+            const cached = await client.auth.getSession().catch(() => null);
+            return cached?.data?.session?.user || null;
+        }
+    }
+
     async function init() {
-        const { data, error } = await client.auth.getSession();
-        if (error) throw error;
+        const { data, error } = await client.auth.getSession().catch(err => ({ data: null, error: err }));
+        if (error && !isNetworkAuthError(error)) throw error;
+        if (error) {
+            console.warn("Offline: continuing with the cached session.");
+            return true;
+        }
         if (data.session?.user) {
             try { await getProfile(data.session.user.id); }
             catch (profileError) { console.warn("Profile will be created by the signup trigger:", profileError.message); }
@@ -219,13 +251,12 @@
     }
 
     async function getCurrentUser() {
-        const { data, error } = await client.auth.getUser();
-        if (error && error.name !== "AuthSessionMissingError") throw error;
-        if (!data.user) return null;
+        const user = await resolveAuthUser();
+        if (!user) return null;
         let profile = null;
-        try { profile = await getProfile(data.user.id); }
+        try { profile = await getProfile(user.id); }
         catch (profileError) { console.warn("Could not load profile:", profileError.message); }
-        return toPublicUser(data.user, profile);
+        return toPublicUser(user, profile);
     }
 
     async function updateProfile({ name }) {
@@ -403,14 +434,13 @@
 
     async function getCurrentUserAfterReady() {
         await ready;
-        const { data, error } = await client.auth.getUser();
-        if (error && error.name !== "AuthSessionMissingError") throw error;
-        if (!data.user) return null;
+        const user = await resolveAuthUser();
+        if (!user) return null;
         let profile = null;
-        try { profile = await getProfile(data.user.id); }
+        try { profile = await getProfile(user.id); }
         catch (profileError) { console.warn("Could not load profile:", profileError.message); }
-        const publicUser = toPublicUser(data.user, profile);
-        recordSessionStarted(data.user.id);
+        const publicUser = toPublicUser(user, profile);
+        if (navigator.onLine) recordSessionStarted(user.id);
         addAdminNavigation(publicUser);
         return publicUser;
     }
