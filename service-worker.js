@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-neo-position-20270102";
+const CACHE_VERSION="studyhub-wallet-neo-css-20270102";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -50,6 +50,7 @@ const APP_FILES = [
     "./offline.html",
     "./offline.js",
     "./support.css",
+    "./support.css?v=neo-position-20270102",
     "./support.js",
     "./support.js?v=public-guest-chat-20261225",
     "./study-nvidia.mjs",
