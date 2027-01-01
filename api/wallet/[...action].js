@@ -3,7 +3,8 @@ const routes = {
   "prices": { handler: require("../../lib/wallet-actions/prices.js"), methods: ["GET"] },
   "quote-pdf": { handler: require("../../lib/wallet-actions/quote-pdf.js"), methods: ["POST"] },
   "confirm-pdf-quote": { handler: require("../../lib/wallet-actions/confirm-pdf-quote.js"), methods: ["POST"] },
-  "recharge": { handler: require("../../lib/wallet-actions/recharge.js"), methods: ["POST"] },\n  "custom-recharge": { handler: require("../../lib/wallet-actions/custom-recharge.js"), methods: ["POST"] },
+  "recharge": { handler: require("../../lib/wallet-actions/recharge.js"), methods: ["POST"] },
+  "custom-recharge": { handler: require("../../lib/wallet-actions/custom-recharge.js"), methods: ["POST"] },
   "refund": { handler: require("../../lib/wallet-actions/refund.js"), methods: ["POST"] },
   "admin": { handler: require("../../lib/wallet-actions/admin.js"), methods: ["POST"] }
 };
@@ -16,7 +17,7 @@ function normalizeAction(value) {
       try { return decodeURIComponent(item); }
       catch { return item; }
     })
-    .map(item => item.replace(/\\.js$/i, ""))
+    .map(item => item.replace(/\.js$/i, ""))
     .filter(Boolean)
     .join("/");
 }
