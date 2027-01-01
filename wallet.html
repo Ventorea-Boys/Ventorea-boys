@@ -9,7 +9,7 @@
 <style>
 .wallet-wrap{max-width:1050px}
 .wallet-card{padding:22px;margin:18px 0;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.04)}
-.wallet-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.wallet-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .wallet-stat{padding:18px;border:1px solid rgba(100,150,255,.22);border-radius:14px;background:rgba(52,120,246,.07)}
 .wallet-stat span{display:block;color:#aab8d0;font-size:13px;margin-bottom:8px}
 .wallet-stat strong{font-size:26px;color:#fff}
@@ -65,7 +65,7 @@
 <div class="wallet-stat"><span>الرصيد الكلي</span><strong id="walletBalance">—</strong><small id="walletSplit"></small></div>
 <div class="wallet-stat"><span>المنحة اليومية</span><strong id="walletDaily">100</strong><small>تتجدد كل يوم بتوقيت القاهرة</small></div>
 <div class="wallet-stat"><span>الحد الأقصى للرصيد المجاني</span><strong id="walletCap">200</strong><small>يتراكم الرصيد غير المستخدم</small></div>
-<div class="wallet-stat"><span>التجديد القادم</span><strong id="walletNext">—</strong><small id="walletLast"></small></div>
+<div class="wallet-stat"><span>المتاح إضافته للرصيد المجاني</span><strong id="walletFreeRoom">—</strong><small>حتى الحد الأقصى 200 رصيد مجاني</small></div>\n<div class="wallet-stat"><span>التجديد القادم</span><strong id="walletNext">—</strong><small id="walletLast"></small></div>
 </div>
 <div class="wallet-actions"><button id="walletRefresh" type="button">تحديث الرصيد</button></div>
 </section>
@@ -106,7 +106,7 @@
 </main>
 </div>
 <script src="./vendor/supabase/supabase.umd.js?v=offline-vendor-1"></script>
-<script src="auth.js?v=wallet-credits-20270101"></script>
+<script src="auth.js?v=wallet-custom-request-20270102"></script>
 <script src="wallet-client.js?v=wallet-credits-20270101"></script>
 <script src="wallet.js?v=wallet-credits-20270101"></script>
 <script src="support.js?v=public-guest-chat-20261225"></script>
