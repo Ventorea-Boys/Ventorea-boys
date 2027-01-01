@@ -1,18 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createWalletDouble, jsonResponse, makePdfBytes, streamResponse } from "./helpers/billing.mjs";
 
 const require = createRequire(import.meta.url);
 const walletLib = require("../lib/wallet.cjs");
-const summaryHandler = require("../api/wallet/summary.js");
-const pricesHandler = require("../api/wallet/prices.js");
-const quoteHandler = require("../api/wallet/quote-pdf.js");
-const confirmHandler = require("../api/wallet/confirm-pdf-quote.js");
-const rechargeHandler = require("../api/wallet/recharge.js");
-const refundHandler = require("../api/wallet/refund.js");
-const adminHandler = require("../api/wallet/admin.js");
+const summaryHandler = require("../lib/wallet-actions/summary.js");
+const pricesHandler = require("../lib/wallet-actions/prices.js");
+const quoteHandler = require("../lib/wallet-actions/quote-pdf.js");
+const confirmHandler = require("../lib/wallet-actions/confirm-pdf-quote.js");
+const rechargeHandler = require("../lib/wallet-actions/recharge.js");
+const refundHandler = require("../lib/wallet-actions/refund.js");
+const adminHandler = require("../lib/wallet-actions/admin.js");
 const examHandler = require("../api/nvidia-exam.js");
 import studyHandlerModule from "../api/nvidia-study.js";
 const studyHandler = studyHandlerModule;
@@ -289,8 +289,8 @@ test("insufficient credits stop the AI feature before any model call", async () 
 test("the wallet never lets the browser name a credit amount", async () => {
   const files = [
     "wallet.js", "wallet-client.js", "subjects.js",
-    "api/wallet/summary.js", "api/wallet/prices.js", "api/wallet/quote-pdf.js",
-    "api/wallet/confirm-pdf-quote.js", "api/wallet/recharge.js", "api/wallet/refund.js", "api/wallet/admin.js"
+    "lib/wallet-actions/summary.js", "lib/wallet-actions/prices.js", "lib/wallet-actions/quote-pdf.js",
+    "lib/wallet-actions/confirm-pdf-quote.js", "lib/wallet-actions/recharge.js", "lib/wallet-actions/refund.js", "lib/wallet-actions/admin.js"
   ];
   for (const file of files) {
     assert.ok(existsSync(new URL("../" + file, import.meta.url)), "missing wallet file: " + file);
@@ -300,7 +300,7 @@ test("the wallet never lets the browser name a credit amount", async () => {
     + readFileSync(new URL("../subjects.js", import.meta.url), "utf8");
   assert.doesNotMatch(browser, /body:\s*\{[^}]*credits:/, "the browser must never post a credit amount");
   assert.doesNotMatch(browser, /NVIDIA_API_KEY/);
-  const server = files.filter(file => file.startsWith("api/")).map(file => readFileSync(new URL("../" + file, import.meta.url), "utf8")).join("\n");
+  const server = files.filter(file => file.startsWith("lib/")).map(file => readFileSync(new URL("../" + file, import.meta.url), "utf8")).join("\n");
   assert.doesNotMatch(server, /body\.credits|body\.amount|req\.body\.credits/, "server code must not read client credit amounts");
 });
 
@@ -409,4 +409,31 @@ test("continuation batches of the same exam are not charged again", async () => 
   assert.equal(response.statusCode, 200);
   assert.deepEqual(double.state.debits, [], "a later batch of an already paid exam must not deduct credits");
   assert.equal(double.balance, 200);
+});
+
+test("the wallet runs behind one router so the host's function budget stays intact", async () => {
+  assert.ok(existsSync(new URL("../api/wallet/[...action].js", import.meta.url)));
+  assert.equal(readdirSync(new URL("../api/wallet", import.meta.url)).length, 1);
+  const router = require("../api/wallet/[...action].js");
+  const double = createWalletDouble();
+  const missing = await run(router, { method: "GET", body: undefined, headers: { authorization: "Bearer test-jwt" } }, double);
+  assert.equal(missing.statusCode, 404, "an unknown action must not reach the ledger");
+  const wrongMethod = jsonResponse();
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = double.fetchImpl;
+  await router({ method: "POST", headers: { authorization: "Bearer test-jwt" }, query: { action: ["summary"] }, body: "" }, wrongMethod);
+  globalThis.fetch = previousFetch;
+  assert.equal(wrongMethod.statusCode, 405);
+
+  const summary = jsonResponse();
+  const previousFetch2 = globalThis.fetch;
+  globalThis.fetch = double.fetchImpl;
+  await router({ method: "GET", headers: { authorization: "Bearer test-jwt" }, query: { action: ["summary"] } }, summary);
+  globalThis.fetch = previousFetch2;
+  assert.equal(summary.statusCode, 200);
+  assert.equal(summary.payload.wallet.free_credit_cap, 200);
+
+  const browser = readFileSync(new URL("../wallet-client.js", import.meta.url), "utf8");
+  assert.match(browser, /\/api\/wallet\//, "the browser client must call the wallet router");
 });
