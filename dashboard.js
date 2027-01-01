@@ -105,9 +105,14 @@ const Dashboard = (() => {
     }
     function renderSubjectChoices(grade,track,selected=[]){
         const wrap=$("subjectOptions");if(!wrap)return;wrap.replaceChildren();
-        subjectsFor(grade,track).forEach((name,index)=>{
+        const available=subjectsFor(grade,track);
+        // Preparatory grades use the general curriculum. Preselect those subjects
+        // so students are not blocked by an empty subject selection.
+        const defaults=Number(grade)>=7&&Number(grade)<=9?available:[];
+        const chosen=selected.length?selected:defaults;
+        available.forEach((name,index)=>{
             const label=document.createElement("label");label.className="onboarding-option";
-            const input=document.createElement("input");input.type="checkbox";input.name="studentSubject";input.value=name;input.checked=selected.includes(name);
+            const input=document.createElement("input");input.type="checkbox";input.name="studentSubject";input.value=name;input.checked=chosen.includes(name);
             const text=document.createElement("span");text.textContent=name;label.append(input,text);wrap.append(label);
         });
     }
