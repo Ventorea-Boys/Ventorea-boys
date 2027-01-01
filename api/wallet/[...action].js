@@ -3,7 +3,7 @@ const routes = {
   "prices": { handler: require("../../lib/wallet-actions/prices.js"), methods: ["GET"] },
   "quote-pdf": { handler: require("../../lib/wallet-actions/quote-pdf.js"), methods: ["POST"] },
   "confirm-pdf-quote": { handler: require("../../lib/wallet-actions/confirm-pdf-quote.js"), methods: ["POST"] },
-  "recharge": { handler: require("../../lib/wallet-actions/recharge.js"), methods: ["POST"] },
+  "recharge": { handler: require("../../lib/wallet-actions/recharge.js"), methods: ["POST"] },\n  "custom-recharge": { handler: require("../../lib/wallet-actions/custom-recharge.js"), methods: ["POST"] },
   "refund": { handler: require("../../lib/wallet-actions/refund.js"), methods: ["POST"] },
   "admin": { handler: require("../../lib/wallet-actions/admin.js"), methods: ["POST"] }
 };
