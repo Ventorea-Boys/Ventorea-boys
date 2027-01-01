@@ -12,12 +12,15 @@ const cors = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const SITE = "https://www.efham.pro";
 
-async function generateBatch(text: string, count: number, previous: any[], total: number, authHeader: string) {
+async function generateBatch(text: string, count: number, previous: any[], total: number, authHeader: string, billing: any = {}) {
   const response = await fetch(SITE + "/api/nvidia-exam", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: authHeader },
     body: JSON.stringify({
       text: selectExamExcerpt(text, previous.length, total),
-      count, previousQuestions: previous.map(q => q.question)
+      count, previousQuestions: previous.map(q => q.question),
+      // The wallet charges once per operation id and refunds it automatically
+      // when a batch fails, so every batch of one exam shares the same id.
+      purpose: billing.purpose || "ai_exams", operation_id: billing.operation_id || ""
     }),
     signal: AbortSignal.timeout(135000)
   });
@@ -50,10 +53,10 @@ async function readLegacyPdf(db: any, doc: any) {
   } finally { await pdf.destroy(); }
 }
 
-async function legacyStudy(mode: string, text: string, question: string, authHeader: string) {
+async function legacyStudy(mode: string, text: string, question: string, authHeader: string, operationId = "") {
   const response = await fetch(SITE + "/api/nvidia-study", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: authHeader },
-    body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(105000)
+    body: JSON.stringify({ mode, text, question, operation_id: operationId }), signal: AbortSignal.timeout(105000)
   });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
@@ -98,6 +101,16 @@ Deno.serve(async (req: Request) => {
       if (keyError || !key || !Array.isArray(key.questions))
         return json({ error: "تعذر تحميل الاختبار." }, 500);
       if (key.questions.length === Number(attempt.question_count)) return progress(attempt, key.questions);
+      // The student never saw a complete exam, so give the credits back. The wallet
+      // service refuses a second refund for the same operation id.
+      const cancelOperation = /^[A-Za-z0-9:_-]{8,160}$/.test(String(body.operation_id || "")) ? String(body.operation_id) : "";
+      if (cancelOperation) {
+        await fetch(url + "/rest/v1/rpc/wallet_refund", {
+          method: "POST",
+          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_user_id: userId, p_reference_id: cancelOperation, p_reason: "إلغاء إنشاء الاختبار" })
+        }).catch(() => {});
+      }
       const { error: deleteKeyError } = await db.from("exam_answer_keys").delete()
         .eq("attempt_id", attemptId).eq("user_id", userId);
       if (deleteKeyError) return json({ error: "تعذر إلغاء إنشاء الاختبار." }, 500);
@@ -172,7 +185,11 @@ Deno.serve(async (req: Request) => {
         if (offset < previous.length || previous.length >= total) return progress(attempt, previous);
       }
       const count = Math.min(BATCH_SIZE, total - previous.length);
-      const batch = await generateBatch(text, count, previous, total, auth);
+      const billing = {
+        purpose: String(body.purpose || "") === "question_generator" ? "question_generator" : "ai_exams",
+        operation_id: /^[A-Za-z0-9:_-]{8,160}$/.test(String(body.operation_id || "")) ? String(body.operation_id) : ""
+      };
+      const batch = await generateBatch(text, count, previous, total, auth, billing);
       const questions = [...previous, ...batch];
       if (!attempt) {
         const title = "اختبار: " + String(doc.title || "المحاضرة").replace(/\.pdf$/i, "");
@@ -201,7 +218,8 @@ Deno.serve(async (req: Request) => {
       const question = String(body.question || "").slice(0, 4000);
       if (mode === "ask" && !question.trim()) return json({ error: "اكتب سؤالك أولًا." }, 400);
       const text = await readLegacyPdf(db, doc);
-      const result = await legacyStudy(mode, text, question, auth);
+      const operationId = /^[A-Za-z0-9:_-]{8,160}$/.test(String(body.operation_id || "")) ? String(body.operation_id) : "";
+      const result = await legacyStudy(mode, text, question, auth, operationId);
       if (mode === "summary") await db.from("study_documents")
         .update({ summary: result, status: "ready", updated_at: new Date().toISOString() }).eq("id", doc.id);
       return json({ result });

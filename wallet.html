@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f24"><title>المحفظة | إفهم</title>
+<link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css">
+<script src="i18n.js?v=pdf-learning-1" defer></script>
+<style>
+.wallet-wrap{max-width:1050px}
+.wallet-card{padding:22px;margin:18px 0;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.04)}
+.wallet-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.wallet-stat{padding:18px;border:1px solid rgba(100,150,255,.22);border-radius:14px;background:rgba(52,120,246,.07)}
+.wallet-stat span{display:block;color:#aab8d0;font-size:13px;margin-bottom:8px}
+.wallet-stat strong{font-size:26px;color:#fff}
+.wallet-stat small{display:block;color:#8fa3c4;font-size:12px;margin-top:6px}
+.wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wallet-table{width:100%;border-collapse:collapse;font-size:14px}
+.wallet-table th,.wallet-table td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;vertical-align:top}
+.wallet-table th{color:#aab8d0;font-weight:600}
+.wallet-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wallet-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.wallet-pill.completed{background:rgba(46,160,90,.18);color:#6fe0a5}
+.wallet-pill.pending{background:rgba(220,170,60,.18);color:#f0cf7a}
+.wallet-pill.failed,.wallet-pill.rejected{background:rgba(200,70,80,.18);color:#ff9aa2}
+.wallet-pill.expired{background:rgba(140,150,170,.18);color:#c3ccdd}
+.wallet-packages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wallet-package{padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.045);display:grid;gap:10px;align-content:start}
+.wallet-package h4{margin:0}
+.wallet-package .credits{font-size:24px;font-weight:800;color:#7fb2ff}
+.wallet-package .price{color:#aab8d0}
+.wallet-package button{border:0;border-radius:10px;padding:11px 14px;background:#3478f6;color:#fff;font-weight:700;cursor:pointer}
+.wallet-package button:disabled{opacity:.5;cursor:not-allowed}
+.wallet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.wallet-actions button{border:0;border-radius:10px;padding:11px 15px;background:#3478f6;color:#fff;font-weight:700;cursor:pointer}
+.wallet-actions button.danger{background:#a83242}
+.wallet-input{width:100%;padding:11px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#111c35;color:#fff}
+.wallet-muted{color:#aab8d0;font-size:13px}
+.wallet-admin{display:none}
+.wallet-admin.open{display:block}
+.wallet-error{color:#ff9aa2;margin-top:10px}
+.wallet-spending{display:grid;gap:8px}
+.wallet-spending-row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}
+@media(max-width:820px){.wallet-hero{grid-template-columns:repeat(2,minmax(0,1fr))}.wallet-grid,.wallet-packages{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
+<script src="theme.js?v=appearance-global-20261215" defer></script>
+</head>
+<body class="dashboard-page">
+<div class="dashboard-layout">
+<aside class="dashboard-sidebar" id="sidebar">
+<a href="./dashboard" class="sidebar-brand"><img class="sidebar-logo" src="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png" alt="إفهم"><span>إفهم</span></a>
+<div class="sidebar-section"><p class="sidebar-section-title">القائمة الرئيسية</p><nav class="sidebar-nav">
+<a href="./dashboard">لوحة التحكم</a><a href="./subjects">المواد الدراسية</a><a href="./wallet" class="active">المحفظة</a><a href="./quizzes">الاختبارات</a><a href="./ranking">التصنيف</a><a href="./profile">الملف الشخصي</a>
+</nav></div><div class="sidebar-bottom"><button class="dashboard-button" id="logoutButton">تسجيل الخروج</button></div>
+</aside>
+<main class="dashboard-main">
+<header class="dashboard-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="menuButton" aria-label="افتح القائمة">☰</button><h1 class="topbar-title">محفظة رصيد إفهم</h1></div><div class="topbar-right"><div class="user-avatar" id="userAvatar">ط</div></div></header>
+<section class="dashboard-section wallet-wrap">
+<div class="section-heading"><div><h2>رصيدك الداخلي</h2><p>الرصيد يُستخدم لتشغيل ميزات الذكاء الاصطناعي داخل المنصة. جميع الأرصدة والمعاملات تُدار من الخادم.</p></div></div>
+<div id="walletMessage" class="wallet-error" role="alert" hidden></div>
+
+<section class="wallet-card">
+<div class="wallet-hero">
+<div class="wallet-stat"><span>الرصيد الكلي</span><strong id="walletBalance">—</strong><small id="walletSplit"></small></div>
+<div class="wallet-stat"><span>المنحة اليومية</span><strong id="walletDaily">100</strong><small>تتجدد كل يوم بتوقيت القاهرة</small></div>
+<div class="wallet-stat"><span>الحد الأقصى للرصيد المجاني</span><strong id="walletCap">200</strong><small>يتراكم الرصيد غير المستخدم</small></div>
+<div class="wallet-stat"><span>التجديد القادم</span><strong id="walletNext">—</strong><small id="walletLast"></small></div>
+</div>
+<div class="wallet-actions"><button id="walletRefresh" type="button">تحديث الرصيد</button></div>
+</section>
+
+<section class="wallet-card">
+<h3>توزيع الإنفاق</h3>
+<div id="walletSpending" class="wallet-spending"><p class="wallet-muted">جارٍ تحميل تفاصيل الإنفاق...</p></div>
+</section>
+
+<section class="wallet-card">
+<h3>شحن الرصيد</h3>
+<p class="wallet-muted">اختر باقة، وسجّل طلب الشحن. يُضاف الرصيد بعد مراجعة الإدارة وتأكيد الدفع.</p>
+<div id="walletPackages" class="wallet-packages"><p class="wallet-muted">جارٍ تحميل الباقات...</p></div>
+</section>
+
+<section class="wallet-card">
+<h3>سجل استخدام الرصيد</h3>
+<div id="walletTransactions"><p class="wallet-muted">جارٍ تحميل سجل المعاملات...</p></div>
+</section>
+
+<section class="wallet-card">
+<h3>طلبات الشحن</h3>
+<div id="walletRequests"><p class="wallet-muted">لا توجد طلبات شحن سابقة.</p></div>
+</section>
+
+<section class="wallet-card wallet-admin" id="walletAdmin">
+<h3>إعدادات الإدارة</h3>
+<p class="wallet-muted">تغيير الأسعار هنا ينعكس فورًا على الصفحة دون تعديل كود الواجهة.</p>
+<div class="wallet-grid">
+<div><h4>أسعار ميزات الذكاء الاصطناعي</h4><div id="walletFeaturePrices"></div></div>
+<div><h4>تسعير PDF الديناميكي</h4><div id="walletPdfPricing"></div></div>
+</div>
+<div class="wallet-actions"><button id="walletSavePrices" type="button">حفظ الأسعار</button></div>
+<h4 style="margin-top:22px">طلبات الشحن المعلّقة</h4>
+<div id="walletPendingRequests"></div>
+</section>
+</section>
+</main>
+</div>
+<script src="./vendor/supabase/supabase.umd.js?v=offline-vendor-1"></script>
+<script src="auth.js?v=wallet-credits-20270101"></script>
+<script src="wallet-client.js?v=wallet-credits-20270101"></script>
+<script src="wallet.js?v=wallet-credits-20270101"></script>
+<script src="support.js?v=public-guest-chat-20261225"></script>
+</body>
+</html>

@@ -1,11 +1,13 @@
 const { completeCloudflare, CloudflareError } = require("../lib/cloudflare.cjs");
 const { BATCH_SIZE, EXCERPT_SIZE, collectExamBatch, previousForPrompt } = require("../lib/exam.cjs");
 const { authorizeAndLimit } = require("../lib/request-guard.cjs");
+const wallet = require("../lib/wallet.cjs");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "طريقة الطلب غير مدعومة." });
-  if (!await authorizeAndLimit(req, res, "cloudflare-exam", 30, 600)) return;
+  const user = await authorizeAndLimit(req, res, "cloudflare-exam", 30, 600);
+  if (!user) return;
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); }
@@ -17,6 +19,29 @@ module.exports = async function handler(req, res) {
     ? body.previousQuestions.filter(x => typeof x === "string").slice(0, 200).map(x => x.slice(0, 1000)) : [];
   if (!text || text.length > EXCERPT_SIZE || !Number.isInteger(count) || count < 1 || count > BATCH_SIZE)
     return res.status(400).json({ error: "بيانات دفعة الأسئلة غير صالحة." });
+
+  // One exam is one paid operation even though it is generated in batches of six.
+  // When the caller supplies an operation id every batch shares it and the ledger
+  // charges once. The deployed Edge Function does not send an id yet, so the first
+  // batch of an exam (no previous questions) is the one that gets charged.
+  const clientOperation = wallet.REF_RE.test(String(body?.operation_id || "")) ? String(body.operation_id) : "";
+  const operationId = clientOperation || crypto.randomUUID();
+  const mustCharge = !!clientOperation || previous.length === 0;
+  const featureKey = body?.purpose === "question_generator" ? "question_generator" : "ai_exams";
+  let charged = false;
+  if (mustCharge) {
+    try {
+      await wallet.chargeFeature(user.id, featureKey, operationId, featureKey === "ai_exams" ? "توليد اختبار" : "مولّد الأسئلة");
+      charged = true;
+    } catch (error) {
+      return res.status(error.status || 502).json({ error: error.message || "تعذر خصم رصيد العملية." });
+    }
+  }
+  const refundOnce = async reason => {
+    if (!charged) return;
+    try { await wallet.refund(user.id, operationId, reason); }
+    catch (error) { console.error("wallet exam auto-refund failed", error?.message || error); }
+  };
   const system = "أنت مُعدّ اختبارات تعليمية بالعربية. التزم بمادة المحاضرة فقط. أعد JSON صالحًا فقط بلا Markdown أو نص إضافي.";
   const accepted = [], diagnostics = [], deadline = Date.now() + 115000;
   try {
@@ -48,8 +73,10 @@ module.exports = async function handler(req, res) {
     }
     if (accepted.length === count) return res.status(200).json({ questions: accepted });
     console.warn("NVIDIA exam batch incomplete", { count, accepted: accepted.length, diagnostics });
+    await refundOnce("لم يكتمل توليد دفعة الأسئلة");
     return res.status(502).json({ error: "تعذر إعداد أسئلة مختلفة مكتملة من هذا الجزء. جرّب عددًا أقل أو محاضرة أغنى بالمحتوى." });
   } catch (error) {
+    await refundOnce("فشل توليد الأسئلة");
     return res.status(error instanceof CloudflareError ? error.status : 502)
       .json({ error: error instanceof CloudflareError ? error.message : "تعذر إنشاء الأسئلة الآن." });
   }

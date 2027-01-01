@@ -97,7 +97,14 @@ async function getStudyAccessToken(client, forceRefresh = false) {
   return session.access_token;
 }
 
-export async function requestNvidia(mode, text, question = "", onText = () => {}) {
+// Every AI call carries a server-checked operation id so the wallet can make the
+// deduction idempotent and refund the exact same transaction when processing fails.
+function newStudyOperationId() {
+  try { return crypto.randomUUID(); }
+  catch { return "op-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12); }
+}
+
+export async function requestNvidia(mode, text, question = "", onText = () => {}, options = {}) {
   try {
     const client = window.SupabaseClient;
     if (!client?.auth) throw new Error("سجّل الدخول لاستخدام المساعد الدراسي.");
@@ -109,7 +116,7 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
         "Content-Type": "application/json",
         Authorization: "Bearer " + accessToken
       },
-      body: JSON.stringify({ mode, text, question }), signal: AbortSignal.timeout(285000)
+      body: JSON.stringify({ mode, text, question, operation_id: options.operationId }), signal: AbortSignal.timeout(285000)
     });
     let response = await makeRequest(token);
     if (response.status === 401) {
@@ -124,8 +131,11 @@ export async function requestNvidia(mode, text, question = "", onText = () => {}
   }
 }
 
-export async function summarizeText(text, onProgress = () => {}, onText = () => {}) {
+export async function summarizeText(text, onProgress = () => {}, onText = () => {}, operationId = "") {
   if (!text.trim() || text.length > 300000) throw new Error("أدخل نصًا لا يتجاوز 300000 حرف.");
+  // One operation id is shared by every chunk of the same summary so the wallet
+  // charges once and can refund the whole operation if a later chunk fails.
+  const options = { operationId: operationId || newStudyOperationId() };
   let parts = splitText(text);
   for (let round = 0; parts.length > 1 && round < 8; round++) {
     const notes = [];
@@ -134,7 +144,7 @@ export async function summarizeText(text, onProgress = () => {}, onText = () => 
       const batch = parts.slice(i, i + 2);
       onProgress("تلخيص الأجزاء " + (i + 1) + " إلى " + (i + batch.length) + " من " + parts.length + "...");
       const batchNotes = await Promise.all(
-        batch.map(part => requestNvidia("summary-notes", part))
+        batch.map(part => requestNvidia("summary-notes", part, "", () => {}, options))
       );
       notes.push(...batchNotes);
     }
@@ -142,7 +152,7 @@ export async function summarizeText(text, onProgress = () => {}, onText = () => 
   }
   if (parts.length !== 1) throw new Error("المادة طويلة على عملية التلخيص الحالية. قسّم PDF إلى فصول أصغر ثم أعد المحاولة.");
   onProgress("جارٍ إعداد الملخص النهائي...");
-  return requestNvidia("summary-final", parts[0], "", onText);
+  return requestNvidia("summary-final", parts[0], "", onText, options);
 }
 
 export function selectContext(text, question) {
@@ -155,7 +165,7 @@ export function selectContext(text, question) {
   return selected.sort((a, b) => a.index - b.index).map(x => x.part).join("\n\n");
 }
 
-export async function askAboutText(text, question, onText = () => {}) {
+export async function askAboutText(text, question, onText = () => {}, operationId = "") {
   if (!question.trim() || question.length > 4000) throw new Error("اكتب سؤالًا لا يتجاوز 4000 حرف.");
-  return requestNvidia("ask", selectContext(text, question), question, onText);
+  return requestNvidia("ask", selectContext(text, question), question, onText, { operationId: operationId || newStudyOperationId() });
 }

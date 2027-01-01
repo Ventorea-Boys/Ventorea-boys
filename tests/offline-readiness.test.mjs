@@ -67,7 +67,7 @@ test("every local script/stylesheet with a query string is precached with that e
 });
 
 test("service worker uses a new cache version and does not bypass same-origin assets", () => {
-  assert.match(serviceWorker, /const CACHE_VERSION="studyhub-v82-offline"/);
+  assert.match(serviceWorker, /const CACHE_VERSION="studyhub-wallet-v83-offline"/);
   assert.doesNotMatch(serviceWorker, /url\.origin !== self\.location\.origin\) return;\s*\n\s*\/\/ Never cache/);
 });
 
