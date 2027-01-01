@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-wallet-v83-offline";
+const CACHE_VERSION="studyhub-wallet-v84-api-network-only";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -214,8 +214,10 @@ self.addEventListener("fetch", event => {
     const url = new URL(request.url);
 
     // Every runtime dependency is vendored under ./vendor, so only same-origin
-    // requests are handled here. Supabase/API calls go to the network directly.
+    // static assets are handled here. API responses can contain authenticated user
+    // data and must never enter the shared service-worker cache.
     if (url.origin !== self.location.origin) return;
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
 
     // Navigation requests
     if (request.mode === "navigate") {
