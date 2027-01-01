@@ -165,12 +165,15 @@
             $("walletPendingRequests").innerHTML = '<p class="wallet-muted">لا توجد طلبات معلّقة.</p>';
             return;
         }
-        $("walletPendingRequests").innerHTML = rows.map(row =>
-            '<div class="wallet-spending-row" data-request="' + escapeHtml(row.id) + '"><span>' + escapeHtml(row.package_id) +
-            " · " + Number(row.credits || 0) + " رصيد · " + Number(row.price_egp || 0).toFixed(2) + " ج.م · " + formatDate(row.created_at) +
-            '</span><span><button type="button" data-approve="1" style="border:0;border-radius:8px;padding:7px 11px;background:#2ea05a;color:#fff;cursor:pointer">اعتماد</button> ' +
-            '<button type="button" data-approve="0" style="border:0;border-radius:8px;padding:7px 11px;background:#a83242;color:#fff;cursor:pointer">رفض</button></span></div>'
-        ).join("");
+        $("walletPendingRequests").innerHTML = rows.map(row => {
+            const custom = row.package_id === "custom";
+            const label = custom ? "طلب رصيد مخصص" : escapeHtml(row.package_id);
+            const price = custom ? "دون دفع إلكتروني" : Number(row.price_egp || 0).toFixed(2) + " ج.م";
+            return '<div class="wallet-spending-row" data-request="' + escapeHtml(row.id) + '"><span>' + label +
+                " · " + Number(row.credits || 0) + " رصيد · " + price + " · " + formatDate(row.created_at) +
+                '</span><span><button type="button" data-approve="1" style="border:0;border-radius:8px;padding:7px 11px;background:#2ea05a;color:#fff;cursor:pointer">اعتماد</button> ' +
+                '<button type="button" data-approve="0" style="border:0;border-radius:8px;padding:7px 11px;background:#a83242;color:#fff;cursor:pointer">رفض</button></span></div>';
+        }).join("");
         $("walletPendingRequests").querySelectorAll("button[data-approve]").forEach(button => {
             button.addEventListener("click", () => resolveRecharge(button.closest("[data-request]").dataset.request, button.dataset.approve === "1"));
         });
