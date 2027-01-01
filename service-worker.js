@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-v81";
+const CACHE_VERSION="studyhub-v82-offline";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -118,7 +118,45 @@ const APP_FILES = [
     "./admin.js?v=nvidia-model-test-20261227",
     "./admin.js?v=nvidia-diagnostics-fix-20261227",
     "./admin-en.js?v=admin-moderation-20261225",
-    "./dashboard.js?v=account-warnings-20261225"
+    "./dashboard.js?v=account-warnings-20261225",
+    "./materials.html",
+    "./reset-password.html",
+    "./service-worker.js",
+    "./vendor/katex/katex.min.css?v=offline-vendor-1",
+    "./vendor/katex/katex.mjs?v=offline-vendor-1",
+    "./vendor/pdfjs/pdf.mjs?v=offline-vendor-1",
+    "./vendor/pdfjs/pdf.worker.mjs?v=offline-vendor-1",
+    "./vendor/supabase/supabase.umd.js?v=offline-vendor-1",
+    "./vendor/tus/tus.min.js?v=offline-vendor-1",
+    "./study-nvidia.mjs?v=cloudflare-web-search-20261227",
+    "./study-response.mjs?v=20261224-mathfix",
+    "./study-response.mjs?v=quiz-aids-details-20261224",
+    "./vendor/katex/katex.min.css",
+    "./vendor/katex/katex.mjs",
+    "./vendor/pdfjs/pdf.mjs",
+    "./vendor/pdfjs/pdf.worker.mjs",
+    "./vendor/supabase/supabase.umd.js",
+    "./vendor/tus/tus.min.js",
+    "./vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+    "./vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+    "./vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+    "./vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+    "./vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+    "./vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+    "./vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+    "./vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+    "./vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+    "./vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+    "./vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2"
 ];
 
 // Install and cache local files
@@ -167,10 +205,8 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(request.url);
 
-    // PDF.js may be loaded from the CDN when a document is opened.
-    if (url.origin !== self.location.origin) return;
-
-    // Never cache external websites
+    // Every runtime dependency is vendored under ./vendor, so only same-origin
+    // requests are handled here. Supabase/API calls go to the network directly.
     if (url.origin !== self.location.origin) return;
 
     // Navigation requests

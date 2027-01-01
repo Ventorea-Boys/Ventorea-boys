@@ -130,18 +130,82 @@ const StudyHubDB = (() => {
         });
     }
 
+    // Network failures (offline, blocked, or dropped connection)
+    function isNetworkFailure(error) {
+        if (!navigator.onLine) return true;
+        if (!error) return false;
+        if (error.name === "AuthRetryableFetchError" || error.name === "TypeError") return true;
+        return /fetch|network|failed to|load failed|offline/i.test(String(error.message || ""));
+    }
+
+    // Copy rows from the cloud into the local store so they are available offline
+    async function mirrorToLocal(storeName, rows) {
+        try {
+            const store = await getStore(storeName, "readwrite");
+            await new Promise((resolve, reject) => {
+                const tx = store.transaction;
+                store.clear();
+                rows.forEach(row => { if (row && row.id !== undefined) store.put(row); });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        } catch (error) {
+            console.warn("Could not mirror cloud data locally:", error);
+        }
+    }
+
+    const CLOUD_READERS = {
+        [STORES.progress]: {
+            table: "student_progress", order: "updated_at",
+            map: row => ({
+                id: row.id, userId: row.user_id, lessonId: row.lesson_id,
+                subjectId: row.subject_id, completed: row.completed,
+                completedAt: row.completed_at, completedCount: row.completed_count,
+                total: row.total_count, percentage: row.percentage
+            })
+        },
+        [STORES.quizResults]: {
+            table: "quiz_results", order: "completed_at",
+            map: row => ({
+                id: row.id, userId: row.user_id, quizId: row.quiz_id,
+                subjectId: row.subject_id, title: row.title, score: Number(row.score),
+                total: Number(row.total), percentage: row.percentage,
+                completedAt: row.completed_at
+            })
+        },
+        [STORES.activity]: {
+            table: "study_activity", order: "occurred_at",
+            map: row => ({
+                id: row.id, userId: row.user_id, title: row.title,
+                type: row.type, date: row.occurred_at
+            })
+        }
+    };
+
+    // Read a store from Supabase; on network failure fall back to the local mirror
+    async function readCloudOrLocal(storeName, fetchAll) {
+        const reader = CLOUD_READERS[storeName];
+        try {
+            const rows = await fetchAll(reader);
+            await mirrorToLocal(storeName, rows);
+            return rows;
+        } catch (error) {
+            if (!isNetworkFailure(error)) throw error;
+            return null;
+        }
+    }
+
     // Get one record
     async function get(storeName, id) {
         if (storeName === STORES.progress && window.SupabaseClient) {
-            const { data, error } = await window.SupabaseClient
-                .from("student_progress").select("*").eq("id", id).maybeSingle();
-            if (error) throw error;
-            return data ? {
-                id: data.id, userId: data.user_id, lessonId: data.lesson_id,
-                subjectId: data.subject_id, completed: data.completed,
-                completedAt: data.completed_at, completedCount: data.completed_count,
-                total: data.total_count, percentage: data.percentage
-            } : null;
+            const cloud = await readCloudOrLocal(storeName, async reader => {
+                const { data, error } = await window.SupabaseClient
+                    .from(reader.table).select("*").eq("id", id).maybeSingle();
+                if (error) throw error;
+                return data ? [reader.map(data)] : [];
+            });
+            if (cloud) return cloud[0] || null;
         }
         const store = await getStore(storeName);
         return new Promise((resolve, reject) => {
@@ -153,34 +217,14 @@ const StudyHubDB = (() => {
 
     // Get all records
     async function getAll(storeName) {
-        if (window.SupabaseClient && storeName === STORES.progress) {
-            const { data, error } = await window.SupabaseClient.from("student_progress").select("*").order("updated_at", { ascending: false });
-            if (error) throw error;
-            return (data || []).map(row => ({
-                id: row.id, userId: row.user_id, lessonId: row.lesson_id,
-                subjectId: row.subject_id, completed: row.completed,
-                completedAt: row.completed_at, completed: row.completed,
-                completedCount: row.completed_count, total: row.total_count,
-                percentage: row.percentage
-            }));
-        }
-        if (window.SupabaseClient && storeName === STORES.quizResults) {
-            const { data, error } = await window.SupabaseClient.from("quiz_results").select("*").order("completed_at", { ascending: false });
-            if (error) throw error;
-            return (data || []).map(row => ({
-                id: row.id, userId: row.user_id, quizId: row.quiz_id,
-                subjectId: row.subject_id, title: row.title, score: Number(row.score),
-                total: Number(row.total), percentage: row.percentage,
-                completedAt: row.completed_at
-            }));
-        }
-        if (window.SupabaseClient && storeName === STORES.activity) {
-            const { data, error } = await window.SupabaseClient.from("study_activity").select("*").order("occurred_at", { ascending: false });
-            if (error) throw error;
-            return (data || []).map(row => ({
-                id: row.id, userId: row.user_id, title: row.title,
-                type: row.type, date: row.occurred_at
-            }));
+        if (window.SupabaseClient && CLOUD_READERS[storeName]) {
+            const cloud = await readCloudOrLocal(storeName, async reader => {
+                const { data, error } = await window.SupabaseClient
+                    .from(reader.table).select("*").order(reader.order, { ascending: false });
+                if (error) throw error;
+                return (data || []).map(reader.map);
+            });
+            if (cloud) return cloud;
         }
         const store = await getStore(storeName);
         return new Promise((resolve, reject) => {

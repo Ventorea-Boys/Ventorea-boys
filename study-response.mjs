@@ -33,12 +33,12 @@ function loadKatex() {
     const css = new Promise((resolve, reject) => {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css";
+      link.href = "./vendor/katex/katex.min.css?v=offline-vendor-1";
       link.onload = resolve;
       link.onerror = reject;
       document.head.append(link);
     });
-    katexPromise = Promise.all([import("https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.mjs"), css])
+    katexPromise = Promise.all([import("./vendor/katex/katex.mjs?v=offline-vendor-1"), css])
       .then(([module]) => module.default || module);
   }
   return katexPromise;
