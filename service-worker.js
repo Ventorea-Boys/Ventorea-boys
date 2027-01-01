@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-wallet-neo-css-20270102";
+const CACHE_VERSION="studyhub-prep-subjects-20270102";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -129,6 +129,7 @@ const APP_FILES = [
     "./admin.js?v=nvidia-diagnostics-fix-20261227",
     "./admin-en.js?v=admin-moderation-20261225",
     "./dashboard.js?v=account-warnings-20261225",
+    "./dashboard.js?v=prep-subject-defaults-20270102",
     "./materials.html",
     "./reset-password.html",
     "./service-worker.js",
