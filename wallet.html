@@ -75,10 +75,18 @@
 <div id="walletSpending" class="wallet-spending"><p class="wallet-muted">جارٍ تحميل تفاصيل الإنفاق...</p></div>
 </section>
 
+
 <section class="wallet-card">
-<h3>شحن الرصيد</h3>
-<p class="wallet-muted">اختر باقة، وسجّل طلب الشحن. يُضاف الرصيد بعد مراجعة الإدارة وتأكيد الدفع.</p>
-<div id="walletPackages" class="wallet-packages"><p class="wallet-muted">جارٍ تحميل الباقات...</p></div>
+<h3>إضافة رصيد</h3>
+<p class="wallet-muted">الدفع الإلكتروني غير متاح حاليًا. لن يُطلب منك دفع أي مبلغ من خلال هذه الصفحة.</p>
+<div class="wallet-package" style="max-width:560px">
+<label for="customWalletCredits">كم رصيدًا تريد طلبه؟</label>
+<input class="wallet-input" id="customWalletCredits" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="مثال: 250">
+<p class="wallet-muted">أرسل طلبًا مخصصًا من 1 إلى 5000 رصيد. ستراجعه الإدارة، ولن يُضاف الرصيد إلا بعد الموافقة.</p>
+<div class="wallet-actions"><button id="walletCustomRequest" type="button">إرسال طلب رصيد مخصص</button></div>
+<div id="walletCustomMessage" class="wallet-muted" role="status"></div>
+</div>
+<div id="walletPackages" hidden></div>
 </section>
 
 <section class="wallet-card">
@@ -106,9 +114,9 @@
 </main>
 </div>
 <script src="./vendor/supabase/supabase.umd.js?v=offline-vendor-1"></script>
-<script src="auth.js?v=wallet-custom-request-20270102"></script>
+<script src="auth.js?v=wallet-credits-20270101"></script>
 <script src="wallet-client.js?v=wallet-credits-20270101"></script>
-<script src="wallet.js?v=wallet-credits-20270101"></script>
+<script src="wallet.js?v=wallet-custom-request-20270102"></script>
 <script src="support.js?v=public-guest-chat-20261225"></script>
 </body>
 </html>
