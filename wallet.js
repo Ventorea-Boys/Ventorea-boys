@@ -68,7 +68,7 @@
     function renderBalance(wallet) {
         $("walletBalance").textContent = Number(wallet.balance || 0);
         $("walletSplit").textContent = "مجاني: " + Number(wallet.free_credits || 0) + " · مدفوع: " + Number(wallet.paid_credits || 0);
-        $("walletDaily").textContent = Number(wallet.daily_allowance ?? 100);
+        $("walletDaily").textContent = Number(wallet.daily_allowance ?? 50);
         $("walletCap").textContent = Number(wallet.free_credit_cap ?? 200);
         $("walletFreeRoom").textContent = Math.max(0, Number(wallet.free_credit_cap ?? 200) - Number(wallet.free_credits || 0));
         $("walletNext").textContent = formatCountdown(wallet.next_refresh_at);
