@@ -108,14 +108,18 @@
 
     function renderRequests(rows) {
         if (!rows?.length) {
-            $("walletRequests").innerHTML = '<p class="wallet-muted">لا توجد طلبات شحن سابقة.</p>';
+            $("walletRequests").innerHTML = '<p class="wallet-muted">لا توجد طلبات سابقة.</p>';
             return;
         }
-        $("walletRequests").innerHTML = rows.map(row =>
-            "<div class=\"wallet-spending-row\"><span>" + escapeHtml(row.package_id) + " · " + Number(row.credits || 0) +
-            " رصيد (" + Number(row.price_egp || 0).toFixed(2) + " ج.م)</span>" +
-            "<span class=\"wallet-pill " + escapeHtml(row.status) + "\">" + escapeHtml(STATUS_LABELS[row.status] || row.status) + "</span></div>"
-        ).join("");
+        $("walletRequests").innerHTML = rows.map(row => {
+            const custom = row.package_id === "custom";
+            const label = custom ? "طلب رصيد مخصص" : escapeHtml(row.package_id);
+            const price = custom ? "دون دفع إلكتروني" : Number(row.price_egp || 0).toFixed(2) + " ج.م";
+            return "<div class=\"wallet-spending-row\"><span>" + label + " · " + Number(row.credits || 0) +
+                " رصيد (" + price + ")</span>" +
+                "<span class=\"wallet-pill " + escapeHtml(row.status) + "\">" +
+                escapeHtml(STATUS_LABELS[row.status] || row.status) + "</span></div>";
+        }).join("");
     }
 
     function renderPackages(packages) {
