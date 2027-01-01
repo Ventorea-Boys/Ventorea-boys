@@ -69,7 +69,8 @@
         $("walletBalance").textContent = Number(wallet.balance || 0);
         $("walletSplit").textContent = "مجاني: " + Number(wallet.free_credits || 0) + " · مدفوع: " + Number(wallet.paid_credits || 0);
         $("walletDaily").textContent = Number(wallet.daily_allowance ?? 100);
-        $("walletCap").textContent = Number(wallet.free_credit_cap ?? 200);\n        $("walletFreeRoom").textContent = Math.max(0, Number(wallet.free_credit_cap ?? 200) - Number(wallet.free_credits || 0));
+        $("walletCap").textContent = Number(wallet.free_credit_cap ?? 200);
+        $("walletFreeRoom").textContent = Math.max(0, Number(wallet.free_credit_cap ?? 200) - Number(wallet.free_credits || 0));
         $("walletNext").textContent = formatCountdown(wallet.next_refresh_at);
         $("walletLast").textContent = wallet.last_daily_reward_date
             ? "آخر منحة: " + formatDate(wallet.last_daily_reward_date)
@@ -214,7 +215,30 @@
         }
     }
 
-    async function requestCustomBalance() {\n        const input = $("customWalletCredits");\n        const button = $("walletCustomRequest");\n        const message = $("walletCustomMessage");\n        const credits = Number(input.value);\n        if (!Number.isInteger(credits) || credits < 1 || credits > 5000) {\n            message.textContent = "أدخل عددًا صحيحًا من 1 إلى 5000 رصيد.";\n            return;\n        }\n        button.disabled = true;\n        message.textContent = "جارٍ إرسال الطلب...";\n        try {\n            await window.EfhamWallet.api("custom-recharge", { method: "POST", body: { credits } });\n            input.value = "";\n            message.textContent = "تم إرسال طلبك. لا يوجد دفع إلكتروني حاليًا، وستراجعه الإدارة قبل إضافة الرصيد.";\n            await loadWallet();\n        } catch (error) {\n            message.textContent = error.message || "تعذر إرسال الطلب.";\n        } finally {\n            button.disabled = false;\n        }\n    }\n\n    async function resolveRecharge(requestId, approve) {
+    async function requestCustomBalance() {
+        const input = $("customWalletCredits");
+        const button = $("walletCustomRequest");
+        const message = $("walletCustomMessage");
+        const credits = Number(input.value);
+        if (!Number.isInteger(credits) || credits < 1 || credits > 5000) {
+            message.textContent = "أدخل عددًا صحيحًا من 1 إلى 5000 رصيد.";
+            return;
+        }
+        button.disabled = true;
+        message.textContent = "جارٍ إرسال الطلب...";
+        try {
+            await window.EfhamWallet.api("custom-recharge", { method: "POST", body: { credits } });
+            input.value = "";
+            message.textContent = "تم إرسال طلبك. لا يوجد دفع إلكتروني حاليًا، وستراجعه الإدارة قبل إضافة الرصيد.";
+            await loadWallet();
+        } catch (error) {
+            message.textContent = error.message || "تعذر إرسال الطلب.";
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function resolveRecharge(requestId, approve) {
         try {
             await window.EfhamWallet.api("admin", {
                 method: "POST", body: { action: "resolve_recharge", request_id: requestId, approve }
@@ -264,7 +288,8 @@
             if (ADMIN_EMAILS.has(String(user.email || "").trim().toLowerCase())) await loadAdmin();
             $("logoutButton").addEventListener("click", () => window.Auth.logout());
             $("menuButton").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-            $("walletRefresh").addEventListener("click", () => loadWallet().catch(error => showError(error.message)));\n            $("walletCustomRequest").addEventListener("click", requestCustomBalance);
+            $("walletRefresh").addEventListener("click", () => loadWallet().catch(error => showError(error.message)));
+            $("walletCustomRequest").addEventListener("click", requestCustomBalance);
             $("walletSavePrices").addEventListener("click", savePrices);
         } catch (error) {
             showError(error.message || "تعذر تحميل المحفظة.");
