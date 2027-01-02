@@ -86,11 +86,11 @@ body{background:#f7f8f4!important;color:#18251f!important}
 <section class="wallet-card">
 <div class="wallet-hero">
 <div class="wallet-stat"><span>الرصيد الكلي</span><strong id="walletBalance">—</strong><small id="walletSplit"></small></div>
-<div class="wallet-stat"><span>المنحة الأسبوعية</span><strong id="walletDaily">50</strong><small>تُضاف 50 رصيدًا مجانيًا كل 7 أيام بعد انتهاء التجربة</small></div>
+<div class="wallet-stat" id="walletWeeklyStat"><span>المنحة الأسبوعية</span><strong id="walletDaily">50</strong><small>تُضاف 50 رصيدًا مجانيًا كل 7 أيام بعد انتهاء التجربة</small></div>
 <div class="wallet-stat"><span>الحد الأقصى للرصيد المجاني</span><strong id="walletCap">بدون حد</strong><small>الرصيد غير المستخدم يتراكم دون سقف</small></div>
 <div class="wallet-stat"><span>المتاح إضافته للرصيد المجاني</span><strong id="walletFreeRoom">∞</strong><small>لا يوجد حد أقصى للرصيد</small></div>
-<div class="wallet-stat"><span>حالة التجربة</span><strong id="walletTrial">—</strong><small id="walletLast"></small></div>
-<div class="wallet-stat"><span>المنحة القادمة</span><strong id="walletNext">—</strong><small>50 رصيدًا كل 7 أيام</small></div>
+<div class="wallet-stat" id="walletTrialStat"><span>حالة التجربة</span><strong id="walletTrial">—</strong><small id="walletLast"></small></div>
+<div class="wallet-stat" id="walletNextStat"><span>المنحة القادمة</span><strong id="walletNext">—</strong><small>50 رصيدًا كل 7 أيام</small></div>
 </div>
 <div class="wallet-actions"><button id="walletRefresh" type="button">تحديث الرصيد</button></div>
 </section>
@@ -141,7 +141,7 @@ body{background:#f7f8f4!important;color:#18251f!important}
 <script src="./vendor/supabase/supabase.umd.js?v=offline-vendor-1"></script>
 <script src="auth.js?v=wallet-credits-20270101"></script>
 <script src="wallet-client.js?v=wallet-credits-20270101"></script>
-<script src="wallet.js?v=trial-weekly-20270102"></script>
+<script src="wallet.js?v=unlimited-balance-20270102"></script>
 <script src="support.js?v=public-guest-chat-20261225"></script>
 </body>
 </html>
