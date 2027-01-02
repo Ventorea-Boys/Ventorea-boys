@@ -6,6 +6,7 @@
     const ADMIN_EMAILS = new Set(["yoyo.mohammed.zakarea@gmail.com", "alielbar615@gmail.com"]);
     let prices = {};
     let adminMode = false;
+    let accountHasUnlimitedCredits = false;
 
     const KIND_LABELS = {
         daily_reward: "منحة سابقة",
@@ -67,7 +68,13 @@
     }
 
     function renderBalance(wallet) {
-        $("walletBalance").textContent = Number(wallet.balance || 0);
+        const unlimited = accountHasUnlimitedCredits || wallet.unlimited_credits === true;
+        $("walletBalance").textContent = unlimited ? "∞" : Number(wallet.balance || 0);
+        $("walletSplit").hidden = unlimited;
+        ["walletWeeklyStat", "walletTrialStat", "walletNextStat"].forEach(id => {
+            const card = $(id);
+            if (card) card.hidden = unlimited;
+        });
         $("walletSplit").textContent = "مجاني: " + Number(wallet.free_credits || 0) + " · مدفوع: " + Number(wallet.paid_credits || 0);
         $("walletDaily").textContent = Number(wallet.weekly_allowance ?? 50);
         $("walletCap").textContent = "بدون حد";
@@ -289,6 +296,7 @@
             const user = await window.Auth.getCurrentUser();
             if (!user) { window.location.href = "./login"; return; }
             $("userAvatar").textContent = (user.name || "ط").charAt(0);
+            accountHasUnlimitedCredits = String(user.email || "").trim().toLowerCase() === "yoyo.mohammed.zakarea@gmail.com";
             await loadWallet();
             if (ADMIN_EMAILS.has(String(user.email || "").trim().toLowerCase())) await loadAdmin();
             $("logoutButton").addEventListener("click", () => window.Auth.logout());
