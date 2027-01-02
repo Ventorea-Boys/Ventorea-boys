@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-wallet-green-numbers-20270102";
+const CACHE_VERSION="studyhub-wallet-unlimited-balance-20270102";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
@@ -79,9 +79,11 @@ const APP_FILES = [
     "./subjects.js?v=free-storage-limit-20261224",
     "./subjects.js?v=wallet-credits-20270101",
     "./wallet.html?v=wallet-green-numbers-20270102",
+    "./wallet.html?v=unlimited-balance-20270102",
     "./wallet.js",
     "./wallet-client.js",
     "./wallet.js?v=trial-weekly-20270102",
+    "./wallet.js?v=unlimited-balance-20270102",
     "./wallet.js?v=wallet-credits-20270101",
     "./wallet-client.js?v=wallet-credits-20270101",
     "./auth.js?v=wallet-credits-20270101",
