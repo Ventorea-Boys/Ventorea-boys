@@ -793,3 +793,64 @@ html[data-theme="light"] .theme-toggle {
 .contact-direct { margin-top: 22px; color: var(--text-secondary); font-size: 13px; text-align: center; }
 .contact-direct a { color: var(--primary-light); }
 @media (max-width: 480px) { .contact-actions .btn { width: 100%; } }
+
+
+/* EFHAM BOTANICAL GREEN + CREAM DESIGN SYSTEM */
+:root,html[data-theme="dark"],html[data-theme="light"]{
+ color-scheme:light!important;
+ --green:#174f3f;--green-2:#246b56;--mint:#dceae4;--cream:#f4f5ef;
+ --line:#e4e7df;--ink:#18251f;--muted:#7a847e;--peach:#efdccf;--white:#fff;
+ --ef-bg:#f7f8f4;--ef-surface:#fff;--ef-surface-2:#f4f5ef;--ef-text:#18251f;
+ --ef-muted:#7a847e;--ef-border:#e4e7df;--dash-bg:#f7f8f4;--dash-text:#18251f;
+ --dash-primary:#174f3f;--primary:#174f3f;--primary-hover:#246b56;
+ --efham-glow:rgba(23,79,63,.07);--efham-glow-strong:rgba(23,79,63,.13);
+ --efham-glass:#fbfcf9;--efham-glass-border:#e4e7df;
+}
+html,body,body.auth-page,body.dashboard-page{
+ background:#f7f8f4!important;background-image:none!important;color:#18251f!important;
+ font-family:"Tajawal",Arial,sans-serif!important;
+}
+button,input,select,textarea{font-family:"Tajawal",Arial,sans-serif!important}
+p,label,small,.muted{color:#65736b}
+a{color:#174f3f}
+.dashboard-sidebar,.sidebar,.navbar,.dashboard-topbar,.topbar{
+ background:#fbfcf9!important;color:#18251f!important;border-color:#e4e7df!important;
+ box-shadow:0 8px 26px rgba(24,37,31,.045)!important;
+}
+.dashboard-sidebar a,.sidebar a,.navbar a,.dashboard-topbar a{color:#526158}
+.sidebar-nav a.active,.nav-item.active{background:#edf3ef!important;color:#174f3f!important}
+.dashboard-card,.stat-card,.subject-card,.progress-card,.activity-item,.profile-card,
+.appearance-card,.learning-card,.quiz-card,.quiz-question,.ranking-stat,.ranking-panel,
+.empty-state,.offline-container,.card,.auth-card,.panel,.result-card,.exam-card,
+.wallet-card,.book-card,main.card,.admin-panel,.admin-card,.exam-modal{
+ background:#fff!important;color:#18251f!important;border:1px solid #e4e7df!important;
+ box-shadow:0 10px 28px rgba(24,37,31,.055)!important;
+}
+input,select,textarea,.learning-input,.learning-select,.quiz-toolbar input,
+.quiz-toolbar select,.ranking-grade-picker select{
+ background:#fff!important;color:#18251f!important;border:1px solid #dce2d9!important;
+}
+input::placeholder,textarea::placeholder{color:#929b95}
+input:focus,select:focus,textarea:focus{border-color:#246b56!important;box-shadow:0 0 0 3px rgba(36,107,86,.12)!important;outline:none}
+.dashboard-button,.study-plan-edit,.learning-actions button,.learning-button,
+.auth-form button,.auth-submit,.btn-primary,.primary-button{
+ background:#174f3f!important;border-color:#174f3f!important;color:#fff!important;box-shadow:none!important;
+}
+.dashboard-button:hover,.study-plan-edit:hover,.learning-actions button:hover,
+.learning-button:hover,.auth-form button:hover,.auth-submit:hover,.btn-primary:hover,
+.primary-button:hover{background:#246b56!important;border-color:#246b56!important}
+.btn-secondary,.secondary-button,.row-button,.week-button,.filter-chip{
+ background:#f4f5ef!important;border:1px solid #e4e7df!important;color:#174f3f!important;
+}
+.filter-chip.active{background:#174f3f!important;color:#fff!important}
+.hero-card,.dashboard-hero{background:linear-gradient(135deg,#174f3f,#2b6955)!important}
+.auth-heading h1,.auth-heading h2,.auth-brand,.topbar-title{color:#18251f!important}
+.form-group label{color:#526158!important}
+.progress-ring{background:conic-gradient(#174f3f calc(var(--progress)*1%),#e4e7df 0)!important}
+.progress-ring::before{background:#fff!important}
+.mini-bar{background:#e4e7df!important}.mini-bar i{background:#174f3f!important}
+.drop-zone,.upload-zone{background:#fbfcf9!important;border-color:#b9c7bf!important;color:#18251f!important}
+.quiz-option,.answer-option,.learning-doc,.ranking-row{background:#fbfcf9!important;color:#18251f!important;border-color:#e4e7df!important}
+.status-pill,.offline-status,.exam-card-status.upcoming,.trend{background:#edf3ef!important;color:#174f3f!important}
+.toast{background:#18251f!important;color:#fff!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #246b56!important;outline-offset:3px}
