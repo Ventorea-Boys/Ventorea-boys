@@ -4,6 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080f24"><title>المحفظة | إفهم</title>
 <link rel="icon" href="./Efham%20Education%20Logo%20with%20Book%20and%20Cap.png">
+<link rel="stylesheet" href="theme.css?v=wallet-green-numbers-20270102">
 <link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="auth.css">
 <script src="i18n.js?v=pdf-learning-1" defer></script>
 <style>
@@ -42,6 +43,27 @@
 .wallet-spending{display:grid;gap:8px}
 .wallet-spending-row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}
 @media(max-width:820px){.wallet-hero{grid-template-columns:repeat(2,minmax(0,1fr))}.wallet-grid,.wallet-packages{grid-template-columns:1fr}}
+
+/* Wallet page: align every balance and statistic with Efham's green theme. */
+body{background:#f7f8f4!important;color:#18251f!important}
+.wallet-card{background:#fff!important;border:1px solid #e4e7df!important;box-shadow:0 10px 28px rgba(24,37,31,.055)!important}
+.wallet-stat{background:#fbfcf9!important;border:1px solid #e4e7df!important}
+.wallet-stat span{color:#526158!important}
+.wallet-stat strong{display:block!important;color:#174f3f!important;font-size:28px!important;font-weight:800!important;line-height:1.35!important;visibility:visible!important;opacity:1!important}
+.wallet-stat small{color:#7a847e!important}
+.wallet-table th{color:#526158!important}
+.wallet-table td{color:#18251f!important;border-bottom-color:#e4e7df!important}
+.wallet-table th,.wallet-table td{border-bottom:1px solid #e4e7df!important}
+.wallet-package{background:#fbfcf9!important;border-color:#e4e7df!important;color:#18251f!important}
+.wallet-package .credits{color:#174f3f!important}
+.wallet-package .price,.wallet-muted{color:#7a847e!important}
+.wallet-spending-row{background:#fbfcf9!important;border-color:#e4e7df!important;color:#18251f!important}
+.wallet-input{background:#fff!important;color:#18251f!important;border-color:#dce2d9!important}
+.wallet-input::placeholder{color:#929b95!important}
+.wallet-actions button,.wallet-package button{background:#174f3f!important;color:#fff!important}
+.wallet-actions button:hover,.wallet-package button:hover{background:#246b56!important}
+.wallet-error{color:#a83242!important}
+@media(max-width:520px){.wallet-hero{grid-template-columns:1fr 1fr}.wallet-stat{padding:13px}.wallet-stat strong{font-size:22px!important}}
 </style>
 <link rel="stylesheet" href="theme.css?v=appearance-global-20261215">
 <link rel="stylesheet" href="support.css?v=neo-position-20270102">
