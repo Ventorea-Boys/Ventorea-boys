@@ -199,3 +199,42 @@ input:focus,select:focus,textarea:focus{border-color:#246b56!important;box-shado
 .status-pill,.offline-status,.exam-card-status.upcoming,.trend{background:#edf3ef!important;color:#174f3f!important}
 .toast{background:#18251f!important;color:#fff!important}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #246b56!important;outline-offset:3px}
+
+
+/* DASHBOARD MATCHES THE SHARED EFHAM BOTANICAL THEME */
+body.dashboard-page{background:#f7f8f4!important;color:#18251f!important}
+body.dashboard-page .dashboard-sidebar{background:#fbfcf9!important;border-left:1px solid #e4e7df!important;color:#18251f!important}
+body.dashboard-page .sidebar-brand h2,body.dashboard-page .sidebar-brand span{color:#18251f!important}
+body.dashboard-page .sidebar-section-title{color:#7a847e!important}
+body.dashboard-page .sidebar-nav a,body.dashboard-page .sidebar-bottom a,body.dashboard-page .sidebar-bottom button{color:#526158!important}
+body.dashboard-page .sidebar-nav a:hover,body.dashboard-page .sidebar-bottom button:hover{background:#f4f5ef!important;color:#174f3f!important}
+body.dashboard-page .sidebar-nav a.active{background:#edf3ef!important;color:#174f3f!important;box-shadow:inset -3px 0 0 #174f3f!important}
+body.dashboard-page .dashboard-topbar{background:#fbfcf9!important;border:1px solid #e4e7df!important;color:#18251f!important;box-shadow:0 8px 26px rgba(24,37,31,.045)!important}
+body.dashboard-page .topbar-title,body.dashboard-page .topbar-title h1{color:#18251f!important}
+body.dashboard-page .topbar-title p,body.dashboard-page .section-heading p{color:#7a847e!important}
+body.dashboard-page .topbar-icon,body.dashboard-page .mobile-menu-button{background:#fff!important;border:1px solid #e4e7df!important;color:#174f3f!important}
+body.dashboard-page .user-avatar{background:linear-gradient(135deg,#174f3f,#246b56)!important;color:#fff!important}
+body.dashboard-page .welcome-banner{background:linear-gradient(125deg,#174f3f,#246b56)!important;border:1px solid #174f3f!important;color:#fff!important;box-shadow:0 12px 28px rgba(23,79,63,.12)!important}
+body.dashboard-page .welcome-banner h2{color:#fff!important}
+body.dashboard-page .welcome-banner p{color:#e1eee8!important}
+body.dashboard-page .stat-card,body.dashboard-page .subject-card,body.dashboard-page .progress-card,body.dashboard-page .activity-item,body.dashboard-page .empty-state,body.dashboard-page .appearance-card{background:#fff!important;border:1px solid #e4e7df!important;color:#18251f!important;box-shadow:0 10px 28px rgba(24,37,31,.055)!important}
+body.dashboard-page .stat-card h3,body.dashboard-page .subject-card h3,body.dashboard-page .activity-details h4,body.dashboard-page .empty-state h3{color:#18251f!important}
+body.dashboard-page .stat-card p,body.dashboard-page .subject-card p,body.dashboard-page .activity-details p,body.dashboard-page .empty-state p{color:#7a847e!important}
+body.dashboard-page .stat-icon,body.dashboard-page .subject-icon,body.dashboard-page .activity-icon{background:#dceae4!important;color:#174f3f!important}
+body.dashboard-page .subject-card:hover,body.dashboard-page .stat-card:hover{border-color:#b9cfc2!important;box-shadow:0 12px 30px rgba(23,79,63,.10)!important}
+body.dashboard-page .progress-bar{background:#e4e7df!important}
+body.dashboard-page .progress-fill{background:linear-gradient(90deg,#174f3f,#4d8a70)!important}
+body.dashboard-page .progress-info span:last-child,body.dashboard-page .section-heading a{color:#174f3f!important}
+body.dashboard-page .dashboard-button,body.dashboard-page .study-plan-edit{background:#174f3f!important;color:#fff!important;border-color:#174f3f!important;box-shadow:none!important}
+body.dashboard-page .dashboard-button:hover,body.dashboard-page .study-plan-edit:hover{background:#246b56!important}
+body.dashboard-page .study-plan-card,body.dashboard-page .study-plan-day{background:#fff!important;border:1px solid #e4e7df!important;color:#18251f!important}
+body.dashboard-page .study-plan-subject{border-color:#e4e7df!important}
+body.dashboard-page .onboarding-overlay{background:rgba(24,37,31,.48)!important}
+body.dashboard-page .onboarding-panel{background:#fff!important;color:#18251f!important;border:1px solid #e4e7df!important;box-shadow:0 24px 70px rgba(24,37,31,.18)!important}
+body.dashboard-page .onboarding-panel h2,body.dashboard-page .onboarding-field label,body.dashboard-page .onboarding-label{color:#18251f!important}
+body.dashboard-page .onboarding-panel>p,body.dashboard-page .onboarding-help{color:#65736b!important}
+body.dashboard-page .onboarding-field select,body.dashboard-page .onboarding-field input[type=number]{background:#fff!important;color:#18251f!important;border:1px solid #dce2d9!important}
+body.dashboard-page .onboarding-option{background:#fbfcf9!important;color:#18251f!important;border:1px solid #e4e7df!important}
+body.dashboard-page .onboarding-option input{accent-color:#174f3f!important}
+body.dashboard-page .onboarding-actions button{background:#174f3f!important;color:#fff!important}
+body.dashboard-page .onboarding-message{color:#a83242!important}
