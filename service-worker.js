@@ -4,7 +4,7 @@
    OFFLINE CACHE SYSTEM
 ======================================== */
 
-const CACHE_VERSION="studyhub-profile-green-only-20270102";
+const CACHE_VERSION="studyhub-profile-admin-green-only-20270102";
 
 const CLEAN_ROUTE_PAGES = new Map([
     ["ai-study", "ai-study.html"],
