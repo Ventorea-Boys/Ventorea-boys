@@ -8,7 +8,8 @@
     let adminMode = false;
 
     const KIND_LABELS = {
-        daily_reward: "منحة يومية",
+        daily_reward: "منحة سابقة",
+        weekly_reward: "منحة أسبوعية",
         debit: "خصم عملية",
         refund: "استرداد",
         recharge: "شحن رصيد"
@@ -68,13 +69,17 @@
     function renderBalance(wallet) {
         $("walletBalance").textContent = Number(wallet.balance || 0);
         $("walletSplit").textContent = "مجاني: " + Number(wallet.free_credits || 0) + " · مدفوع: " + Number(wallet.paid_credits || 0);
-        $("walletDaily").textContent = Number(wallet.daily_allowance ?? 50);
-        $("walletCap").textContent = Number(wallet.free_credit_cap ?? 200);
-        $("walletFreeRoom").textContent = Math.max(0, Number(wallet.free_credit_cap ?? 200) - Number(wallet.free_credits || 0));
+        $("walletDaily").textContent = Number(wallet.weekly_allowance ?? 50);
+        $("walletCap").textContent = "بدون حد";
+        $("walletFreeRoom").textContent = "∞";
         $("walletNext").textContent = formatCountdown(wallet.next_refresh_at);
-        $("walletLast").textContent = wallet.last_daily_reward_date
-            ? "آخر منحة: " + formatDate(wallet.last_daily_reward_date)
-            : "لم تُمنح منحة اليوم بعد";
+        $("walletLast").textContent = wallet.trial_active
+            ? "التجربة المجانية تنتهي: " + formatDate(wallet.trial_ends_at)
+            : "المنحة الأسبوعية القادمة: " + formatDate(wallet.next_refresh_at);
+        const trial = $("walletTrial");
+        if (trial) trial.textContent = wallet.trial_active
+            ? "تجربة مجانية نشطة"
+            : "انتهت التجربة المجانية";
     }
 
     function renderSpending(breakdown) {
